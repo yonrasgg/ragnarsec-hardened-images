@@ -46,5 +46,4 @@ RUN sed -i 's/^#LocalSocket /LocalSocket /' /etc/clamav/clamd.conf && \
 WORKDIR /var/lib/clamav
 USER clamav
 
-ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["/usr/local/bin/clamav-entrypoint.sh"]
