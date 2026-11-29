@@ -23,6 +23,8 @@ ACTIONS_CHECK = 'Verify exact promotion candidate (Actions)'
 ACTIONS_WORKFLOW = 'check-promotion-candidate.yml'
 ANSIBLE_APP_ID = 5929884
 ANSIBLE_CHECK = 'ansible/validate'
+STAGING_APP_ID = 5969096
+STAGING_CHECK = 'ragnarsec/staging-promotion-verified'
 
 
 class MainRouteHold(Hold):
@@ -36,23 +38,42 @@ class MainRouteHold(Hold):
                             next_action='prepare-reviewed-correction-or-protected-policy-update')
 
 
-def latest_check(get, head, name, app_id):
+def latest_check(get, head, name, app_id, *, suite_id=None):
     query = urlencode(dict(check_name=name, filter='latest', per_page=100))
     response = get(f'commits/{head}/check-runs?{query}')
     require(response.get('total_count', 100) < 100, 'incomplete-check-list')
     checks = [check for check in response.get('check_runs', [])
               if check.get('name') == name and check.get('head_sha') == head
               and (check.get('app') or {}).get('id') == app_id]
+    if suite_id is not None and checks:
+        checks = [check for check in checks if (check.get('check_suite') or {}).get('id') == suite_id]
+        require(checks, 'actions-run-not-bound-to-staging-review')
     require(len(checks) == 1 and type(checks[0].get('id')) is int and checks[0]['id'] > 0,
             'missing-or-ambiguous-trusted-check')
     return checks[0]
 
 
-def verify_actions(get, number, head, parent, merged_at):
-    """Require the latest real run, not a name-only or PR-defined success."""
-    check = latest_check(get, head, ACTIONS_CHECK, ACTIONS_APP_ID)
+def verify_staging_actions_attestation(get, pr, tree, run_id):
+    """Bind a closed PR if GitHub omitted the run's PR association."""
+    number, pr_id = pr['number'], pr.get('id')
+    head, parent = pr['head']['sha'], pr['base']['sha']
+    require(type(pr_id) is int and pr_id > 0, 'staging-attestation-pr-unavailable')
+    check = latest_check(get, head, STAGING_CHECK, STAGING_APP_ID)
+    summary = (f'PR #{number}; head {head}; base {parent}; tree {tree}. '
+               f'[Actions #{run_id}](https://github.com/{REPO}/actions/runs/{run_id}), ')
     require(check.get('status') == 'completed' and check.get('conclusion') == 'success'
-            and before_merge(check, merged_at), 'actions-missing-pre-merge-success')
+            and before_merge(check, pr.get('merged_at'))
+            and check.get('details_url') == f'https://github.com/{REPO}/pull/{number}'
+            and re.fullmatch(rf'ragnarsec:staging:{pr_id}:[a-f0-9]{{64}}', check.get('external_id') or '')
+            and ((check.get('output') or {}).get('summary') or '').startswith(summary),
+            'staging-attestation-does-not-bind-actions')
+    return check['id']
+
+
+def verify_actions(get, pr, tree):
+    """Require the latest real run, not a name-only or PR-defined success."""
+    number, merged_at = pr['number'], pr.get('merged_at')
+    head, parent = pr['head']['sha'], pr['base']['sha']
     workflow = get(f'actions/workflows/{ACTIONS_WORKFLOW}')
     workflow_id = workflow.get('id')
     require(type(workflow_id) is int and workflow_id > 0, 'actions-workflow-unavailable')
@@ -67,17 +88,25 @@ def verify_actions(get, number, head, parent, merged_at):
     run_id = latest.get('id')
     require(type(run_id) is int and run_id > 0, 'actions-latest-run-unavailable')
     run = get(f'actions/runs/{run_id}')
-    associated = run.get('pull_requests') or []
+    associated = run.get('pull_requests', [])
+    suite_id = run.get('check_suite_id')
     require(run.get('id') == run_id and run.get('workflow_id') == workflow_id
             and run.get('path') == f'.github/workflows/{ACTIONS_WORKFLOW}'
             and run.get('event') == 'pull_request' and run.get('head_sha') == head
             and run.get('status') == 'completed' and run.get('conclusion') == 'success'
             and local_repo(run.get('repository')) and local_repo(run.get('head_repository'))
-            and type(run.get('check_suite_id')) is int
-            and run['check_suite_id'] == (check.get('check_suite') or {}).get('id')
-            and any(pr.get('number') == number and (pr.get('head') or {}).get('sha') == head
-                    and (pr.get('base') or {}).get('sha') == parent for pr in associated),
+            and type(suite_id) is int and suite_id > 0 and isinstance(associated, list),
             'actions-run-not-bound-to-staging-review')
+    attestation = None
+    if associated:
+        require(any(link.get('number') == number and (link.get('head') or {}).get('sha') == head
+                    and (link.get('base') or {}).get('sha') == parent for link in associated),
+                'actions-run-not-bound-to-staging-review')
+    else:
+        attestation = verify_staging_actions_attestation(get, pr, tree, run_id)
+    check = latest_check(get, head, ACTIONS_CHECK, ACTIONS_APP_ID, suite_id=suite_id)
+    require(check.get('status') == 'completed' and check.get('conclusion') == 'success'
+            and before_merge(check, merged_at), 'actions-missing-pre-merge-success')
     attempt = run.get('run_attempt')
     require(type(attempt) is int and attempt > 0, 'actions-run-attempt-unavailable')
     response = get(f'actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100')
@@ -97,8 +126,11 @@ def verify_actions(get, number, head, parent, merged_at):
     require(protected.get('type') == candidate.get('type') == 'file'
             and oid(protected.get('sha')) and protected['sha'] == candidate.get('sha'),
             'actions-workflow-differs-from-protected-base')
-    return dict(check=check['id'], run=run_id, attempt=attempt, policy=parent,
-                workflow_blob=protected['sha'])
+    proof = dict(check=check['id'], run=run_id, attempt=attempt, policy=parent,
+                 workflow_blob=protected['sha'])
+    if attestation is not None:
+        proof['staging_attestation'] = attestation
+    return proof
 
 
 def staging_upstream(get, source, parent, tree):
@@ -223,7 +255,7 @@ def plan_draft(get, staging, route=ordinary_route):
             'staging-review-does-not-start-from-current-main-tree')
     require(tree != main_tree, 'nothing-new-for-main')
     status = verify_jenkins_status(get, head, pr.get('merged_at'))
-    actions = verify_actions(get, number, head, parent, pr.get('merged_at'))
+    actions = verify_actions(get, pr, tree)
     upstream = staging_upstream(get, src, parent, tree)
     ansible = inherited_ansible(get, upstream, tree, pr.get('merged_at'))
     require(get(OPEN_MAIN) == [], 'main-pr-already-open')
