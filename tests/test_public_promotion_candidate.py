@@ -181,6 +181,27 @@ class PromotionCandidate(unittest.TestCase):
         with patch('promotion_candidate.OWNER_SSH_PUBLIC_KEY', public_key):
             self.assertEqual(self.run_assessment(event), (1, 'exact-tree-ordinary-route-not-conflicted'))
 
+    def test_staging_accepts_clean_exact_tree_when_protected_history_diverged(self):
+        # Both protected branches integrated identical content via separate squashes.
+        self.base = self.commit('same content', 'shared', 'target')
+        self.head = self.commit('same content', 'shared', 'head')
+        event, public_key = self.sync_candidate(conflict=False)
+        with patch('promotion_candidate.OWNER_SSH_PUBLIC_KEY', public_key):
+            self.assertEqual(self.run_assessment(event), (0, 'pass-strict-base-exact-tree'))
+        ordinary, strict = self.repo.phases
+        self.assertTrue(ordinary['source_tree_matches'])
+        self.assertEqual(ordinary['tree'], strict['tree'])
+        self.assertEqual(strict['lane'], 'development-to-staging-strict-base')
+        self.assertEqual(strict['base_sha'], self.base)
+
+    def test_staging_rejects_clean_candidate_that_would_drop_target_content(self):
+        self.base = self.commit('target-only content', 'target-only', 'target')
+        event, public_key = self.sync_candidate(conflict=False)
+        with patch('promotion_candidate.OWNER_SSH_PUBLIC_KEY', public_key):
+            self.assertEqual(self.run_assessment(event),
+                             (1, 'exact-tree-ordinary-tree-differs-or-is-no-op'))
+        self.assertFalse(self.repo.phases[0]['source_tree_matches'])
+
     def test_exact_tree_is_rejected_when_owner_signature_is_untrusted(self):
         event, _ = self.sync_candidate()
         with self.assertRaisesRegex(RouteUnavailable, 'exact-tree-owner-signature-invalid'):

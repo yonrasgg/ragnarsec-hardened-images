@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = 'ghcr.io/yonrasgg/'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import image_policy as policy  # noqa: E402
+import trivy_java_db  # noqa: E402
 
 # Default keeps the previous behaviour explicit instead of implicit.
 DEFAULT_PLATFORMS = ('linux/amd64', 'linux/arm64')
@@ -289,7 +290,7 @@ def build_proxy_args():
 def trivy_db_args():
     if staging_egress_required():
         return ('--db-repository', 'ghcr.io/aquasecurity/trivy-db:2',
-                '--java-db-repository', 'ghcr.io/aquasecurity/trivy-java-db:1')
+                '--java-db-repository', trivy_java_db.JAVA_DB)
     return ()
 
 
@@ -416,6 +417,9 @@ def validate(selected, tag, output):
     overrides_path = ROOT / 'budget-overrides.json'
     if overrides_path.is_file():
         budgeted_images.update(json.loads(overrides_path.read_text()))
+    if db_args and selected == 'ragnarsec-rabbitmq' and targets == ['linux/amd64']:
+        # Keep each request below the transfer duration observed on this runner.
+        trivy_java_db.prefetch(os.environ['TRIVY_CACHE_DIR'])
     for image in plan(selected):
         name = image['name']
         test = ROOT / 'tests' / (name + '.yaml')
