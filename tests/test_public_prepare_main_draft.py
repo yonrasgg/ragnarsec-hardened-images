@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from prepare_main_draft import (  # noqa: E402
     ACTIONS_APP_ID, ACTIONS_CHECK, ACTIONS_WORKFLOW, ANSIBLE_APP_ID, ANSIBLE_CHECK,
-    Hold, MainRouteHold, OPEN_MAIN, OWNER_ID, REPO, REPO_ID, SYNC_TRAILER,
+    Hold, MainRouteHold, OPEN_MAIN, OWNER_ID, REPO, REPO_ID, STAGING_APP_ID, STAGING_CHECK, SYNC_TRAILER,
     create_once, fingerprint, ordinary_route, plan_draft, staging_notification,
 )
 from ansible_receipt_gate import GIT_TREE_SCHEMA, git_tree_sha, reviewed_tree_sha  # noqa: E402
@@ -271,6 +271,34 @@ class MainDraftTests(unittest.TestCase):
         self.data['actions/runs/42'] = run
         self.data[f'contents/.github/workflows/{ACTIONS_WORKFLOW}?ref={self.head}']['sha'] = '6' * 40
         with self.assertRaisesRegex(Hold, 'actions-workflow-differs-from-protected-base'):
+            self.plan()
+
+    def test_actions_uses_only_the_latest_runs_check_suite(self):
+        response = self.data[self.actions_path]
+        latest = response['check_runs'][0]
+        response['check_runs'].insert(0, dict(latest, id=39, check_suite=dict(id=40)))
+        response['total_count'] = 2
+        self.assertEqual(self.plan()['staging_actions']['check'], latest['id'])
+        latest['conclusion'] = 'failure'
+        with self.assertRaisesRegex(Hold, 'actions-missing-pre-merge-success'):
+            self.plan()
+
+    def test_actions_requires_a_bound_attestation_if_the_run_lost_its_pr_association(self):
+        self.data['actions/runs/42']['pull_requests'] = []
+        self.data['pulls/27']['id'] = 50
+        staging_path = self.checks_path(self.head, STAGING_CHECK)
+        check = dict(
+            id=51, app=dict(id=STAGING_APP_ID), name=STAGING_CHECK, head_sha=self.head,
+            status='completed', conclusion='success', completed_at='2026-11-23T18:00:00Z',
+            external_id=f'ragnarsec:staging:50:{"0" * 64}',
+            details_url=f'https://github.com/{REPO}/pull/27',
+            output=dict(summary=f'PR #27; head {self.head}; base {self.parent}; tree {self.tree}. '
+                        f'[Actions #42](https://github.com/{REPO}/actions/runs/42), other evidence'),
+        )
+        self.data[staging_path] = dict(total_count=1, check_runs=[check])
+        self.assertEqual(self.plan()['staging_actions']['staging_attestation'], 51)
+        check['output']['summary'] = check['output']['summary'].replace('/runs/42', '/runs/39')
+        with self.assertRaisesRegex(Hold, 'staging-attestation-does-not-bind-actions'):
             self.plan()
 
     def test_actions_refuses_ambiguous_or_truncated_proof(self):
