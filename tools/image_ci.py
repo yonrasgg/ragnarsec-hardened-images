@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = 'ghcr.io/yonrasgg/'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import image_policy as policy  # noqa: E402
+import trivy_java_db  # noqa: E402
 
 # Default keeps the previous behaviour explicit instead of implicit.
 DEFAULT_PLATFORMS = ('linux/amd64', 'linux/arm64')
@@ -86,8 +87,8 @@ def plan(selected, images=None):
     return ordered
 
 
-def command(*args, capture=False, env=None):
-    return subprocess.run(args, cwd=ROOT, check=True, text=True, capture_output=capture, env=env)
+def command(*args, capture=False):
+    return subprocess.run(args, cwd=ROOT, check=True, text=True, capture_output=capture)
 
 
 def archive_layer_bytes(fileobj, platform):
@@ -289,7 +290,7 @@ def build_proxy_args():
 def trivy_db_args():
     if staging_egress_required():
         return ('--db-repository', 'ghcr.io/aquasecurity/trivy-db:2',
-                '--java-db-repository', 'ghcr.io/aquasecurity/trivy-java-db:1')
+                '--java-db-repository', trivy_java_db.JAVA_DB)
     return ()
 
 
@@ -417,13 +418,8 @@ def validate(selected, tag, output):
     if overrides_path.is_file():
         budgeted_images.update(json.loads(overrides_path.read_text()))
     if db_args and selected == 'ragnarsec-rabbitmq' and targets == ['linux/amd64']:
-        # The native AMD64 runner saw recurring HTTP/2 resets during Java DB
-        # downloads from GHCR. Populate this build's cache over HTTPS/1.1.
-        download_env = os.environ.copy()
-        godebug = download_env.get('GODEBUG')
-        download_env['GODEBUG'] = f'{godebug},http2client=0' if godebug else 'http2client=0'
-        command('trivy', 'image', *db_args, '--download-java-db-only',
-                '--timeout', '25m', env=download_env)
+        # Keep each request below the transfer duration observed on this runner.
+        trivy_java_db.prefetch(os.environ['TRIVY_CACHE_DIR'])
     for image in plan(selected):
         name = image['name']
         test = ROOT / 'tests' / (name + '.yaml')
