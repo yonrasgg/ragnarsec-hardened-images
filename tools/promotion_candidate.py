@@ -91,15 +91,29 @@ def assess(event, repo, read_live=live, run_git=git):
     run_git('fetch', '--no-tags', '--no-write-fetch-head', '--refmap=', 'origin', *refs)
     repo.check_inputs(inputs)
     lane = f'{upstream}-to-{target}'
+    qualification = 'pass'
     if upstream_head:
         validate_exact_tree(repo, run_git, upstream, upstream_head, target, base, head)
         try:
             repo.squash(lane, base, upstream_head)
         except RouteConflict:
             lane += '-reconciliation'
+            qualification = 'pass-reconciled-exact-tree'
         else:
-            assert_pins()
-            return 1, 'exact-tree-ordinary-route-not-conflicted'
+            # Staging's required check also enforces ancestry. A clean squash
+            # across divergent histories still needs a candidate based on staging.
+            ancestry = repo.git('merge-base', '--is-ancestor', base, upstream_head)
+            if ancestry.returncode not in (0, 1):
+                raise PreflightError('Could not determine protected source ancestry')
+            if target != 'staging' or ancestry.returncode == 0:
+                assert_pins()
+                return 1, 'exact-tree-ordinary-route-not-conflicted'
+            ordinary = repo.phases[-1]
+            if not ordinary['source_tree_matches'] or ordinary['no_op']:
+                assert_pins()
+                return 1, 'exact-tree-ordinary-tree-differs-or-is-no-op'
+            lane += '-strict-base'
+            qualification = 'pass-strict-base-exact-tree'
     try:
         repo.squash(lane, base, head)
     except RouteConflict:
@@ -109,7 +123,7 @@ def assess(event, repo, read_live=live, run_git=git):
     phase = repo.phases[-1]
     if not phase['source_tree_matches'] or phase['no_op']:
         return 1, 'unexpected-candidate-tree' if not phase['source_tree_matches'] else 'no-op'
-    return 0, 'pass-reconciled-exact-tree' if upstream_head else 'pass'
+    return 0, qualification
 
 
 def main():
