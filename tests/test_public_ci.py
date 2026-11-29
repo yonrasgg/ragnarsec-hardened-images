@@ -233,6 +233,53 @@ class ImagePlanning(unittest.TestCase):
                     platform)
                 self.assertTrue((output / 'validated.json').is_file())
 
+    def test_rabbitmq_prefetches_java_db_with_http1_on_native_amd64(self):
+        for platform, failure in (('linux/amd64', False), ('linux/amd64', True),
+                                  ('linux/arm64', False)):
+            with self.subTest(platform=platform, failure=failure), tempfile.TemporaryDirectory() as tmp, \
+                 patch.dict(ci.os.environ, {'PLATFORMS': platform,
+                                             'RAGNARSEC_REQUIRE_STAGE_EGRESS': '1',
+                                             'GODEBUG': 'netdns=go'}), \
+                 patch.object(ci, 'build_proxy_args', return_value=()), \
+                 patch.object(ci, 'require_platforms_available'), \
+                 patch.object(ci, 'require_local_parent_builder'), \
+                 patch.object(ci, 'image_layer_bytes', return_value=1024):
+                output = Path(tmp) / 'validated'
+
+                def fake(*args, capture=False, env=None):
+                    if '--download-java-db-only' in args and failure:
+                        raise subprocess.CalledProcessError(1, args)
+                    if args[:3] == ('docker', 'image', 'inspect'):
+                        return subprocess.CompletedProcess([], 0, stdout='sha256:local-image-id')
+                    if args[:2] == ('trivy', 'image') and '--output' in args:
+                        Path(args[args.index('--output') + 1]).write_text('{}')
+                    return subprocess.CompletedProcess([], 0, stdout='')
+
+                with patch.object(ci, 'command', side_effect=fake) as cmd:
+                    if failure:
+                        with self.assertRaises(subprocess.CalledProcessError):
+                            ci.validate('ragnarsec-rabbitmq', 'test', output)
+                    else:
+                        ci.validate('ragnarsec-rabbitmq', 'test', output)
+
+                trivy = [call for call in cmd.call_args_list if call.args[:2] == ('trivy', 'image')]
+                downloads = [call for call in trivy if '--download-java-db-only' in call.args]
+                scans = [call for call in trivy if '--severity' in call.args]
+                self.assertEqual(len(downloads), int(platform == 'linux/amd64'))
+                if downloads:
+                    download, = downloads
+                    self.assertEqual(trivy[0], download)
+                    self.assertIn('ghcr.io/aquasecurity/trivy-java-db:1', download.args)
+                    self.assertEqual(download.kwargs['env']['GODEBUG'], 'netdns=go,http2client=0')
+                self.assertEqual(ci.os.environ['GODEBUG'], 'netdns=go')
+                self.assertEqual(len(scans), 0 if failure else 2)
+                for scan in scans:
+                    self.assertIn('HIGH,CRITICAL', scan.args)
+                    self.assertIn('vuln,secret,misconfig', scan.args)
+                    self.assertNotIn('--skip-java-db-update', scan.args)
+                    self.assertNotIn('env', scan.kwargs)
+                self.assertEqual((output / 'validated.json').is_file(), not failure)
+
     def test_base_min_sbom_requires_only_shipped_apk_packages(self):
         expected = ci.BASE_MIN_APK_PACKAGES
         components = [{'name': 'alpine', 'version': '3.21.9'}] + [
