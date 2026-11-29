@@ -1,0 +1,23 @@
+{
+  "bases": {
+    "development": "cc0f523b66c9633eb50f48071c4d694383aac21f",
+    "main": "e7de1c69fccbb1c1d723482942aa05541ba46368",
+    "staging": "18bc638d0aecb4c944a4c3532ac5d28a7ccd5f16"
+  },
+  "conflict_paths": [
+    "tests/test_public_promotion_candidate.py",
+    "tools/promotion_candidate.py"
+  ],
+  "guard_files": [
+    "tests/test_public_promotion_candidate.py",
+    "tools/promotion_candidate.py"
+  ],
+  "parent": "cc0f523b66c9633eb50f48071c4d694383aac21f",
+  "pr": "271",
+  "reviewed_head": "b7cee2d674385ef6a89410429ec90878435fca13",
+  "reviewed_tree": "5d2f5badbf102690f469e42345105d479f5f4c80",
+  "run_id": "promotion-route-reconciliation-pr271-b7cee2d6",
+  "schema_version": 1,
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgx64W+hzyYvq53wSS+Ax1PL3BPY\nyCBGmSXMD0AtWQgREAAAAlcmFnbmFyc2VjLXByb21vdGlvbi1yZWNvbmNpbGlhdGlvbi12\nMQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBBC/S+3BcRLFMeDzwFHr\nSC0p7quO7iDF+Nda4guD6t2l/ED4qvzN1cnnpUutU9cC3sUp0p+5QNv+fIpe/FRJkI\n-----END SSH SIGNATURE-----\n",
+  "source_branch": "fix/staging-strict-promotion"
+}
