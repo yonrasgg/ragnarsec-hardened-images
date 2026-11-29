@@ -1,0 +1,25 @@
+{
+  "bases": {
+    "development": "fd6f5dc090c18eb2072e73647b109e2bac72a286",
+    "main": "e7de1c69fccbb1c1d723482942aa05541ba46368",
+    "staging": "18bc638d0aecb4c944a4c3532ac5d28a7ccd5f16"
+  },
+  "conflict_paths": [
+    "tests/test_public_promotion_candidate.py",
+    "tools/image_ci.py",
+    "tools/promotion_candidate.py"
+  ],
+  "guard_files": [
+    "tests/test_public_ci.py",
+    "tools/image_ci.py",
+    "tools/trivy_java_db.py"
+  ],
+  "parent": "fd6f5dc090c18eb2072e73647b109e2bac72a286",
+  "pr": "276",
+  "reviewed_head": "a9cd833c07c9317a2a052aa8098a3bd34f110ef4",
+  "reviewed_tree": "57cb90f987bf67a4e23a1cd1379c93a640f51661",
+  "run_id": "promotion-route-reconciliation-pr276-a9cd833c",
+  "schema_version": 1,
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgx64W+hzyYvq53wSS+Ax1PL3BPY\nyCBGmSXMD0AtWQgREAAAAlcmFnbmFyc2VjLXByb21vdGlvbi1yZWNvbmNpbGlhdGlvbi12\nMQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBssLG+vhU4sNIkuilPTq\nIVMIQyHFDk98T/e+479q2Hid/hFUqXpLNjxJy5MOj083dH8FqsHXnIYG7UNkDNKAoM\n-----END SSH SIGNATURE-----\n",
+  "source_branch": "fix/resumable-trivy-java-db-proxy"
+}
