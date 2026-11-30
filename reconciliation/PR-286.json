@@ -1,0 +1,23 @@
+{
+  "bases": {
+    "development": "e809df2937d31aa4692c46ac736fce426283d3ce",
+    "main": "2eee54e97dce4465a74425f6489ea85fd70cebc4",
+    "staging": "6763d229977133b7326274b0f1aabb1f2a7c80a6"
+  },
+  "conflict_paths": [
+    "Jenkinsfile",
+    "tests/test_public_ci.py"
+  ],
+  "guard_files": [
+    "Jenkinsfile",
+    "tests/test_public_ci.py"
+  ],
+  "parent": "e809df2937d31aa4692c46ac736fce426283d3ce",
+  "pr": 286,
+  "reviewed_head": "bc1e1507af02103ec02bcfd918af488866875b91",
+  "reviewed_tree": "5661895e4e89e9288668fbf4ed505bba590995c7",
+  "run_id": "20261130T013602Z-arcane-b3-pr286",
+  "schema_version": 1,
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgx64W+hzyYvq53wSS+Ax1PL3BPY\nyCBGmSXMD0AtWQgREAAAAlcmFnbmFyc2VjLXByb21vdGlvbi1yZWNvbmNpbGlhdGlvbi12\nMQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBAE1Z2JthlVh1mK7Z5I8\n9ht5Tfxt8Uu4INuKc9cRhAgRtq24U6P9JBNU3WOUW0Vr+8DTd6nm45sxMyFRvRD5AI\n-----END SSH SIGNATURE-----\n",
+  "source_branch": "fix/arcane-b3-socket-proxy"
+}
