@@ -1,0 +1,33 @@
+schemaVersion: 2.0.0
+metadataTest:
+  user: '1000:1000'
+  entrypoint: ['/usr/local/bin/docker-entrypoint.sh']
+  exposedPorts: ['2375']
+  envVars:
+    - key: SOCKET_PATH
+      value: '/var/run/docker.sock'
+    - key: POST
+      value: '0'
+fileExistenceTests:
+  - name: 'HAProxy config template'
+    path: '/usr/local/etc/haproxy/haproxy.cfg.template'
+    shouldExist: true
+  - name: 'Executable entrypoint'
+    path: '/usr/local/bin/docker-entrypoint.sh'
+    shouldExist: true
+    permissions: '-r-xr-xr-x'
+  - name: 'Upstream license'
+    path: '/usr/share/doc/ragnarsec-socket-proxy/LICENSE.txt'
+    shouldExist: true
+  - name: 'Upstream attribution'
+    path: '/usr/share/doc/ragnarsec-socket-proxy/NOTICE.txt'
+    shouldExist: true
+  - name: 'No embedded Docker socket'
+    path: '/var/run/docker.sock'
+    shouldExist: false
+commandTests:
+  - name: 'HAProxy version'
+    command: 'haproxy'
+    args: ['-v']
+    exitCode: 0
+    expectedOutput: ['HAProxy version 3[.]4[.]7']
