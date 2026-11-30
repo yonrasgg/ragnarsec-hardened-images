@@ -1,4 +1,4 @@
-"""Prepare only the development-to-staging draft after exact Ansible proof."""
+"""Prepare a mergeable staging draft after exact Ansible and route proof."""
 import argparse
 from datetime import datetime
 import hashlib
@@ -10,6 +10,9 @@ import subprocess
 from urllib.parse import urlencode
 
 from ansible_receipt_gate import GIT_TREE_SCHEMA, SCHEMA, canonical_evidence_ref, git_tree_sha, reviewed_tree_sha
+from jenkins_promotion_route import RouteUnavailable
+from promotion_candidate import SYNC_TRAILER, validate_exact_tree
+from promotion_route import PreflightError, Repository, RouteConflict
 
 
 REPO = 'yonrasgg/ragnarsec-hardened-images'
@@ -17,7 +20,7 @@ REPO_ID = 1426336836
 JENKINS_APP_ID = 5736684
 JENKINS_CONTEXT = 'continuous-integration/jenkins/pr-head'
 JENKINS_ISSUER = 'ragnarsec-jenkins-ci[bot]'
-OPEN_DRAFTS = 'pulls?state=open&base=staging&head=yonrasgg%3Adevelopment&per_page=100'
+OPEN_DRAFTS = 'pulls?state=open&base=staging&per_page=100'
 RECEIPT_REF = re.compile(r'\breceipt_ref=([^\s]+)\b')
 RECEIPT_SCHEMA = re.compile(r'^receipt_schema=(.*)$', re.M)
 RECEIPT_SHA = re.compile(r'\breceipt_sha256=([a-f0-9]{64})\b')
@@ -32,6 +35,16 @@ class Hold(Exception):
 
 class Correct(Exception):
     """A confirmed failure on the exact reviewed inputs."""
+
+
+class StagingRouteHold(Hold):
+    def __init__(self, development, staging, tree, source, conflicts):
+        super().__init__('signed-staging-candidate-required')
+        self.details = dict(
+            development=development, staging=staging, tree=tree, source=source,
+            trailer=f'{SYNC_TRAILER}: development@{development} -> staging',
+            conflict_paths=conflicts,
+        )
 
 
 def require(test, reason):
@@ -115,7 +128,53 @@ def receipt_binding(check, tree, tree_entries):
                 target_commit_sha=commit.group(1))
 
 
-def plan_draft(get, number, check_name, app_id):
+def staging_route(get, development, staging, tree, repository=None):
+    repo = Repository('.') if repository is None else repository
+    try:
+        repo.check_inputs({'development': development, 'staging': staging})
+        require(repo.require_oid('rev-parse', f'{development}^{{tree}}') == tree,
+                'staging-source-tree-mismatch')
+        conflicts = []
+        try:
+            repo.squash('development-to-staging', staging, development)
+        except RouteConflict:
+            conflicts = repo.phases[-1]['conflict_paths']
+        else:
+            ordinary = repo.phases[-1]
+            require(ordinary['source_tree_matches'] and not ordinary['no_op'],
+                    'ordinary-staging-route-changes-reviewed-tree-or-is-no-op')
+            ancestry = repo.git('merge-base', '--is-ancestor', staging, development)
+            if ancestry.returncode == 0:
+                return dict(source='development', head=development, route='ordinary')
+            require(ancestry.returncode == 1, 'staging-route-ancestry-unavailable')
+
+        source = f'sync/development-to-staging-{development}'
+        ref = f'refs/heads/{source}'
+        matches = get(f'git/matching-refs/heads/{source}')
+        require(isinstance(matches, list), 'signed-staging-ref-unavailable')
+        candidate = next((entry['object']['sha'] for entry in matches if entry.get('ref') == ref), None)
+        if candidate is None:
+            raise StagingRouteHold(development, staging, tree, source, conflicts)
+        require(oid(candidate), 'signed-staging-ref-unavailable')
+        repo.check_inputs({'candidate': candidate})
+
+        def run_git(*args):
+            result = repo.git(*args)
+            result.check_returncode()
+            return result.stdout.decode()
+
+        validate_exact_tree(repo, run_git, 'development', development, 'staging', staging, candidate)
+        repo.squash('development-to-staging-signed', staging, candidate)
+        phase = repo.phases[-1]
+        require(phase['source_tree_matches'] and not phase['no_op'], 'signed-staging-route-tree-mismatch')
+        return dict(source=source, head=candidate, route='signed-exact-tree')
+    except RouteUnavailable as exc:
+        raise Hold(str(exc)) from exc
+    except (PreflightError, RouteConflict, OSError, subprocess.SubprocessError) as exc:
+        raise Hold('staging-route-verification-unavailable') from exc
+
+
+def plan_draft(get, number, check_name, app_id, route=staging_route):
     require(type(number) is int and 0 < number < 10**10 and type(app_id) is int and app_id > 0
             and isinstance(check_name, str) and 0 < len(check_name) <= 100,
             'trusted-ansible-binding-not-configured')
@@ -182,27 +241,35 @@ def plan_draft(get, number, check_name, app_id):
     require(receipt['target_commit_sha'] == head_parents[0],
             'ansible-receipt-not-bound-to-reviewed-parent')
     require(get(f'git/commits/{stage}')['tree']['sha'] != tree, 'nothing-new-for-staging')
+    selection = route(get, dev, stage, tree)
+    require(get('git/ref/heads/development')['object']['sha'] == dev
+            and get('git/ref/heads/staging')['object']['sha'] == stage, 'staging-route-refs-moved')
     require(get(OPEN_DRAFTS) == [], 'staging-pr-already-open')
     return dict(pr=number, head=head, development=dev, staging=stage,
                 jenkins_status=jenkins_status, ansible_check=check['id'], ansible_receipt=receipt['external_id'],
                 ansible_receipt_ref=receipt['receipt_ref'],
                 ansible_receipt_tree=receipt['target_tree_sha'],
                 ansible_receipt_head_tree=receipt['head_tree_sha'],
-                ansible_receipt_commit=receipt['target_commit_sha'])
+                ansible_receipt_commit=receipt['target_commit_sha'], selection=selection)
 
 
-def create_once(get, post, number, check_name, app_id, expected):
-    plan = plan_draft(get, number, check_name, app_id)
+def create_once(get, post, number, check_name, app_id, expected, route=staging_route):
+    plan = plan_draft(get, number, check_name, app_id, route)
     require(fingerprint(plan) == expected, 'draft-plan-changed')
+    selection = plan['selection']
+    require(get(f"git/ref/heads/{selection['source']}")['object']['sha'] == selection['head']
+            and get('git/ref/heads/staging')['object']['sha'] == plan['staging'],
+            'staging-route-refs-moved')
     new = post('pulls', {
         'title': 'Review development for promotion to staging',
-        'head': 'development',
+        'head': selection['source'],
         'base': 'staging',
         'draft': True,
         'body': (
             f"Development `{plan['development']}` has a verified Ansible validation "
             f"receipt for tree `{plan['ansible_receipt_tree']}` accepted by check "
-            f"`{plan['ansible_check']}` (receipt `{plan['ansible_receipt']}`).\n\n"
+            f"`{plan['ansible_check']}` (receipt `{plan['ansible_receipt']}`). "
+            f"Candidate `{selection['head']}` uses the `{selection['route']}` route.\n\n"
             "Review the current diff and applicable checks. A human marks it ready and "
             "performs **Squash and merge** only when the review passes. A confirmed failure "
             "returns through a new `fix/*` branch into `development`. "
@@ -211,8 +278,8 @@ def create_once(get, post, number, check_name, app_id, expected):
     })
     src, dest = new.get('head') or {}, new.get('base') or {}
     require(new.get('draft') is True and all(local_repo(s.get('repo')) for s in (src, dest))
-            and src.get('ref') == 'development' and dest.get('ref') == 'staging'
-            and src.get('sha') == plan['development'] and dest.get('sha') == plan['staging'],
+            and src.get('ref') == selection['source'] and dest.get('ref') == 'staging'
+            and src.get('sha') == selection['head'] and dest.get('sha') == plan['staging'],
             'draft-response-moved-review-required')
     return new['number']
 
@@ -269,7 +336,7 @@ def run():
         check = os.environ.get('ANSIBLE_CHECK_NAME', '')
         get = lambda path: api('GET', path)
         if args.create_plan is None:
-            plan = plan_draft(get, number, check, int(raw_app))
+            plan = plan_draft(get, number, check, int(raw_app), staging_route)
             with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as f:
                 f.write(f'plan={fingerprint(plan)}\n')
             print(json.dumps(dict(plan, result='human-staging-draft-preflight')))
@@ -281,13 +348,14 @@ def run():
             def post(path, body):
                 return api('POST', path, body, token=token)
 
-            draft = create_once(get, post, number, check, int(raw_app), args.create_plan)
+            draft = create_once(get, post, number, check, int(raw_app), args.create_plan, staging_route)
             print(json.dumps(dict(result='draft-created-awaiting-human-review', pull_request=draft)))
     except Correct as exc:
         print(json.dumps({'result': 'new-fix-required', 'route': str(exc)}))
         return 1
     except Hold as exc:
-        print(json.dumps({'result': 'held', 'reason': str(exc)}))
+        details = exc.details if isinstance(exc, StagingRouteHold) else {}
+        print(json.dumps({'result': 'held', 'reason': str(exc), **details}))
         return 2 if args.create_plan is not None else 0
     return 0
 
