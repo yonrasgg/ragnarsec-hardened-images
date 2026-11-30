@@ -65,6 +65,7 @@ pipeline {
         'ragnarsec-rabbitmq',
         'ragnarsec-redis-exporter',
         'ragnarsec-scanopy',
+        'ragnarsec-socket-proxy',
         'ragnarsec-trivy',
         'ragnarsec-valkey',
         'ragnarsec-wgdashboard'
