@@ -10,6 +10,13 @@
   ],
   "guard_files": [
     "Jenkinsfile",
+    "socket-proxy/Dockerfile",
+    "socket-proxy/LICENSE.txt",
+    "socket-proxy/NOTICE.txt",
+    "socket-proxy/README.md",
+    "socket-proxy/docker-entrypoint.sh",
+    "socket-proxy/haproxy.cfg",
+    "tests/ragnarsec-socket-proxy.yaml",
     "tests/test_public_ci.py"
   ],
   "parent": "e809df2937d31aa4692c46ac736fce426283d3ce",
@@ -18,6 +25,6 @@
   "reviewed_tree": "5661895e4e89e9288668fbf4ed505bba590995c7",
   "run_id": "20261130T013602Z-arcane-b3-pr286",
   "schema_version": 1,
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgx64W+hzyYvq53wSS+Ax1PL3BPY\nyCBGmSXMD0AtWQgREAAAAlcmFnbmFyc2VjLXByb21vdGlvbi1yZWNvbmNpbGlhdGlvbi12\nMQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBAE1Z2JthlVh1mK7Z5I8\n9ht5Tfxt8Uu4INuKc9cRhAgRtq24U6P9JBNU3WOUW0Vr+8DTd6nm45sxMyFRvRD5AI\n-----END SSH SIGNATURE-----\n",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgx64W+hzyYvq53wSS+Ax1PL3BPY\nyCBGmSXMD0AtWQgREAAAAlcmFnbmFyc2VjLXByb21vdGlvbi1yZWNvbmNpbGlhdGlvbi12\nMQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAECg4sI/UWjEJczrna7NEa\neYYrUTrPR5b/gLAikRMizvvuzP95x8Yv9Yz5Su19Q87QPfNoWPFtJtFxE+ba41PUYJ\n-----END SSH SIGNATURE-----\n",
   "source_branch": "fix/arcane-b3-socket-proxy"
 }
