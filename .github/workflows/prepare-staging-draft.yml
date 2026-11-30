@@ -117,6 +117,7 @@ jobs:
         with:
           ref: refs/heads/main
           persist-credentials: false
+          fetch-depth: 0
       - id: plan
         name: Verify the integrated Ansible proof (read-only)
         env:
@@ -148,6 +149,7 @@ jobs:
         with:
           ref: ${{ needs.preflight.outputs.policy }}
           persist-credentials: false
+          fetch-depth: 0
       # POST /repos/{owner}/{repo}/pulls needs an installation access token
       # carrying "Pull requests" repository permission (write). GITHUB_TOKEN is
       # refused with HTTP 403 when "Allow GitHub Actions to create and approve
