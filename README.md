@@ -76,6 +76,8 @@ required build parents**. On `development`, it runs the contract and secret
 checks and prints the image plan; full image validation runs on `staging` and
 `main`. Validation builds a local image for each requested platform, then
 checks the built bytes before any registry push.
+Promotion builds accept an explicit image only if it matches a recipe changed
+by the PR, or the PR changes shared files alone.
 
 | Gate | What to verify |
 |---|---|
