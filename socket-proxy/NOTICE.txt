@@ -1,0 +1,12 @@
+RagnarSec Docker socket proxy
+
+Upstream: Tecnativa/docker-socket-proxy
+Source commit: 2e118a0c0c66e1831f68b7afd6d49ad3e2f96b5d
+Source URL: https://github.com/Tecnativa/docker-socket-proxy
+License: Apache-2.0 (see LICENSE.txt)
+
+docker-entrypoint.sh and LICENSE.txt are unmodified from the pinned upstream
+commit. haproxy.cfg is modified for route A: server-state-file and
+load-server-state-from-file were removed, "$SOCKET_PATH" is quoted per HAProxy
+3.4 manual section 2.3, and an exec deny was added before the broad /containers
+allow; see the checked-in haproxy.cfg. The PID file uses the writable /tmp tmpfs. The wrapper is distributed under Apache-2.0.

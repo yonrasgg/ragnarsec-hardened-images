@@ -38,6 +38,31 @@ def load(name):
 ci, install = load('image_ci'), load('install_ci_tools')
 policy = load('image_policy')
 
+
+class SocketProxyBuildMetadata(unittest.TestCase):
+    def test_metadata_identifies_same_checkout_on_both_platforms(self):
+        image = ci.catalog()['ragnarsec-socket-proxy']
+        revision, epoch = ci.command('git', 'show', '-s', '--format=%H%n%ct',
+                                     'HEAD', capture=True).stdout.splitlines()
+        build_date = '2026-12-01T00:12:14Z'
+        with patch.dict('os.environ', {'GIT_COMMIT': revision, 'BUILD_DATE': build_date},
+                        clear=True), patch.object(ci, 'build_proxy_args', return_value=()):
+            for platform, suffix in ci.ALLOWED_PLATFORMS.items():
+                with self.subTest(platform=platform):
+                    args = ci._build_args(image, 'ci-' + suffix, platform)
+                    self.assertEqual(args[-3:], ('-f', 'socket-proxy/Dockerfile', 'socket-proxy'))
+                    self.assertEqual(set(args[1:-3:2]), {
+                        'VERSION=sha-' + revision, 'SOURCE_DATE_EPOCH=' + epoch,
+                        'VCS_REF=' + revision, 'BUILD_DATE=' + build_date, 'BASE_TAG=ci-' + suffix,
+                    })
+
+    def test_rejects_revision_different_from_checkout(self):
+        image = ci.catalog()['ragnarsec-socket-proxy']
+        with patch.dict('os.environ', {'GIT_COMMIT': '0' * 40}, clear=True):
+            with self.assertRaisesRegex(ValueError, 'socket-proxy-build-revision-mismatch'):
+                ci._build_args(image, 'ci-amd64', 'linux/amd64')
+
+
 class NpmRuntimeSbom(unittest.TestCase):
     def _verify(self, valid):
         snapshot = {'metadata': {'component': {'bom-ref': 'image'}},
@@ -136,7 +161,8 @@ class ImagePlanning(unittest.TestCase):
 
     def test_all_recipes_and_multistage_parents_have_closed_plans(self):
         images = ci.catalog()
-        self.assertEqual(len(images),24)
+        self.assertEqual(len(images), 25)
+        self.assertIn('ragnarsec-socket-proxy', images)
         self.assertNotIn('ragnarsec-zap', images)
         for selected in images:
             seen = set()
@@ -820,7 +846,7 @@ class JenkinsBoundaries(unittest.TestCase):
         reviewed = {
             'check-promotion-candidate.yml': '1ca716b9086f37995c835dee85f3f0c8493f655c3b962253e6dc48c86b1e80bd',
             'jenkins-observer.yml': 'c228368c3ce269964eca70739ab10b2ccfd6f0e28367d24e942084f8d28322be',
-            'prepare-staging-draft.yml': 'd21ce465574b2cf1f2581f1a0fafb61a883c7cd61e4707003b4bf932cb824141',
+            'prepare-staging-draft.yml': '9cee8e7d9938b541241dff0a8699e1439dfd0a2997986b0063f6526de21c9461',
             'promotion-route-preflight.yml': '96332ab904393044443589a67569979a283a6076f0010cbd0cf5c71261517205',
             'publish-ansible-check.yml': '50350767e9bb71a66a95647486c25a7912c1badf09e081eb83cf468a3ad48352',
             'staging-draft-merge-trigger.yml': '904d30bc54ac515e11e659c4e8c630428950a1c6c43d2f75ee336b79c6ad3f5c',
@@ -917,6 +943,8 @@ class JenkinsBoundaries(unittest.TestCase):
     def test_jenkins_plan_stage_infers_image_and_runs_egress_gate(self):
         plan = self.pipeline.split("stage('Plan')", 1)[1].split("stage('Validate')", 1)[0]
         self.assertIn('tools/select_image.py --image "${IMAGE:-}"', plan)
+        self.assertIn('set -- --require-changed-image', plan)
+        self.assertIn('--head HEAD "$@"', plan)
         self.assertIn('[ -z "${IMAGE:-}" ]', plan)
         self.assertLess(plan.index('select_image.py'), plan.index('image_ci.py plan'))
         self.assertIn('env.CI_VALIDATION_IMAGE', plan)
