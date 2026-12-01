@@ -38,6 +38,31 @@ def load(name):
 ci, install = load('image_ci'), load('install_ci_tools')
 policy = load('image_policy')
 
+
+class SocketProxyBuildMetadata(unittest.TestCase):
+    def test_metadata_identifies_same_checkout_on_both_platforms(self):
+        image = ci.catalog()['ragnarsec-socket-proxy']
+        revision, epoch = ci.command('git', 'show', '-s', '--format=%H%n%ct',
+                                     'HEAD', capture=True).stdout.splitlines()
+        build_date = '2026-12-01T00:12:14Z'
+        with patch.dict('os.environ', {'GIT_COMMIT': revision, 'BUILD_DATE': build_date},
+                        clear=True), patch.object(ci, 'build_proxy_args', return_value=()):
+            for platform, suffix in ci.ALLOWED_PLATFORMS.items():
+                with self.subTest(platform=platform):
+                    args = ci._build_args(image, 'ci-' + suffix, platform)
+                    self.assertEqual(args[-3:], ('-f', 'socket-proxy/Dockerfile', 'socket-proxy'))
+                    self.assertEqual(set(args[1:-3:2]), {
+                        'VERSION=sha-' + revision, 'SOURCE_DATE_EPOCH=' + epoch,
+                        'VCS_REF=' + revision, 'BUILD_DATE=' + build_date, 'BASE_TAG=ci-' + suffix,
+                    })
+
+    def test_rejects_revision_different_from_checkout(self):
+        image = ci.catalog()['ragnarsec-socket-proxy']
+        with patch.dict('os.environ', {'GIT_COMMIT': '0' * 40}, clear=True):
+            with self.assertRaisesRegex(ValueError, 'socket-proxy-build-revision-mismatch'):
+                ci._build_args(image, 'ci-amd64', 'linux/amd64')
+
+
 class NpmRuntimeSbom(unittest.TestCase):
     def _verify(self, valid):
         snapshot = {'metadata': {'component': {'bom-ref': 'image'}},
@@ -918,6 +943,8 @@ class JenkinsBoundaries(unittest.TestCase):
     def test_jenkins_plan_stage_infers_image_and_runs_egress_gate(self):
         plan = self.pipeline.split("stage('Plan')", 1)[1].split("stage('Validate')", 1)[0]
         self.assertIn('tools/select_image.py --image "${IMAGE:-}"', plan)
+        self.assertIn('set -- --require-changed-image', plan)
+        self.assertIn('--head HEAD "$@"', plan)
         self.assertIn('[ -z "${IMAGE:-}" ]', plan)
         self.assertLess(plan.index('select_image.py'), plan.index('image_ci.py plan'))
         self.assertIn('env.CI_VALIDATION_IMAGE', plan)
