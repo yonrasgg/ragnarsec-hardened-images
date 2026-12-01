@@ -204,10 +204,20 @@ def add_npm_runtime_components(image_id, sbom):
 
 
 def _build_args(image, tag, platform):
-    return (*build_proxy_args(), '--build-arg', 'BASE_TAG=' + tag,
+    revision = os.environ.get('GIT_COMMIT') or os.environ.get('GITHUB_SHA')
+    metadata = ()
+    if image['dockerfile'] == 'socket-proxy/Dockerfile':
+        checkout, epoch = command('git', 'show', '-s', '--format=%H%n%ct', 'HEAD',
+                                  capture=True).stdout.splitlines()
+        if revision and revision != checkout:
+            raise ValueError('socket-proxy-build-revision-mismatch')
+        revision = checkout
+        metadata = ('--build-arg', 'VERSION=sha-' + revision,
+                    '--build-arg', 'SOURCE_DATE_EPOCH=' + epoch)
+    return (*build_proxy_args(), *metadata, '--build-arg', 'BASE_TAG=' + tag,
             '--build-arg', 'BUILD_DATE=' + os.environ.get('BUILD_DATE', '1970-01-01T00:00:00Z'),
-            '--build-arg', 'VCS_REF=' + (os.environ.get('GIT_COMMIT') or os.environ.get('GITHUB_SHA') or 'local'),
-              '-f', image['dockerfile'], image['context'])
+            '--build-arg', 'VCS_REF=' + (revision or 'local'),
+            '-f', image['dockerfile'], image['context'])
 
 
 EGRESS_MANIFEST = ROOT / 'tools' / 'build-egress.json'

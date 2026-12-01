@@ -1,7 +1,9 @@
 """Infer the catalog image a change request touches, so PR builds need no human parameter.
 
 Rules (first match wins):
-1. ``--image`` explicitly given and not empty -> use it (manual builds keep working).
+1. ``--image`` explicitly given and not empty -> use it. With
+   ``--require-changed-image``, reject a selection outside the changed recipes
+   when the diff names one or more recipes.
 2. Changed paths under exactly one recipe directory (``<dir>/Dockerfile`` exists) -> that image.
 3. Changed paths under several recipe directories -> fail: one image per build is the
    pipeline contract; the author splits the PR or dispatches manually.
@@ -52,10 +54,14 @@ def images_for_paths(paths, catalog):
     return sorted(hit)
 
 
-def select(explicit, paths, catalog):
+def select(explicit, paths, catalog, *, require_changed_image=False):
     if explicit:
         if explicit not in catalog:
             raise ValueError('unknown-image:' + explicit)
+        if require_changed_image:
+            changed = images_for_paths(paths, catalog)
+            if changed and explicit not in changed:
+                raise ValueError(f'unrelated-promotion-image:{explicit};changed={",".join(changed)}')
         return explicit, 'explicit'
     hit = images_for_paths(paths, catalog)
     if len(hit) == 1:
@@ -68,12 +74,16 @@ def select(explicit, paths, catalog):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--image', default='')
+    parser.add_argument('--require-changed-image', action='store_true')
     parser.add_argument('--base', required=True, help='base ref, e.g. origin/development')
     parser.add_argument('--head', default='HEAD')
     args = parser.parse_args()
     catalog = _catalog()
     paths = changed_paths(args.base, args.head)
-    image, reason = select(args.image, paths, catalog)
+    try:
+        image, reason = select(args.image, paths, catalog, require_changed_image=args.require_changed_image)
+    except ValueError as exc:
+        parser.error(str(exc))
     print(json.dumps({'image': image, 'reason': reason, 'changed_paths': len(paths)}))
     print(image, file=sys.stderr)
 

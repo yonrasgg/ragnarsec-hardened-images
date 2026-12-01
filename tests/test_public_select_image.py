@@ -26,6 +26,17 @@ class SelectImage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unknown-image:ragnarsec-nope'):
             sel.select('ragnarsec-nope', [], CATALOG)
 
+    def test_promotion_rejects_unrelated_explicit_image(self):
+        with self.assertRaisesRegex(
+                ValueError, 'unrelated-promotion-image:ragnarsec-base-min;changed=ragnarsec-socket-proxy'):
+            sel.select('ragnarsec-base-min', ['socket-proxy/Dockerfile'], CATALOG, require_changed_image=True)
+
+    def test_promotion_accepts_explicit_image_for_matching_recipe_or_shared_change(self):
+        for paths in (['socket-proxy/Dockerfile'], ['tools/image_ci.py']):
+            with self.subTest(paths=paths):
+                self.assertEqual(sel.select('ragnarsec-socket-proxy', paths, CATALOG, require_changed_image=True),
+                                 ('ragnarsec-socket-proxy', 'explicit'))
+
     def test_single_recipe_is_inferred_from_any_file_in_its_context(self):
         paths = ['nginx-proxy-manager/layout.cjs', 'nginx-proxy-manager/README.md',
                  'tests/ragnarsec-nginx-proxy-manager.yaml']
