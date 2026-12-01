@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -13,8 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from ansible_receipt_gate import GIT_TREE_SCHEMA, git_tree_sha, reviewed_tree_sha
 from prepare_staging_draft import (
     Correct, Hold, JENKINS_APP_ID, JENKINS_CONTEXT, JENKINS_ISSUER, OPEN_DRAFTS, REPO, REPO_ID,
-    create_once, fingerprint, plan_draft, receipt_binding, run,
+    StagingRouteHold, create_once, fingerprint, plan_draft, receipt_binding, run, staging_route,
 )
+from promotion_route import Repository
 
 
 class StagingDraftTests(unittest.TestCase):
@@ -78,14 +80,18 @@ class StagingDraftTests(unittest.TestCase):
 
     def post(self, path, body):
         self.posts.append((path, body))
-        return dict(number=18, draft=True, head=dict(ref='development', sha=self.dev, repo=self.repo),
+        head = self.data[f"git/ref/heads/{body['head']}"]['object']['sha']
+        return dict(number=18, draft=True, head=dict(ref=body['head'], sha=head, repo=self.repo),
                     base=dict(ref='staging', sha=self.staging, repo=self.repo))
 
+    def route(self, get, development, staging, tree):
+        return dict(source='development', head=development, route='ordinary')
+
     def plan(self):
-        return plan_draft(self.get, 17, self.name, self.app)
+        return plan_draft(self.get, 17, self.name, self.app, self.route)
 
     def create(self, plan):
-        return create_once(self.get, self.post, 17, self.name, self.app, fingerprint(plan))
+        return create_once(self.get, self.post, 17, self.name, self.app, fingerprint(plan), self.route)
 
     def test_creates_only_development_to_staging_draft(self):
         plan = self.plan()
@@ -103,6 +109,60 @@ class StagingDraftTests(unittest.TestCase):
         with self.assertRaisesRegex(Hold, 'staging-pr-already-open'):
             self.create(plan)
         self.assertFalse(self.posts)
+
+    def test_creates_draft_from_verified_signed_route(self):
+        source = f'sync/development-to-staging-{self.dev}'
+        head = '9' * 40
+        self.data[f'git/ref/heads/{source}'] = dict(object=dict(sha=head))
+        self.route = lambda *args: dict(source=source, head=head, route='signed-exact-tree')
+        self.assertEqual(self.create(self.plan()), 18)
+        self.assertEqual(self.posts[0][1]['head'], source)
+        self.assertTrue(self.posts[0][1]['draft'])
+
+    def test_conflicted_direct_route_requires_signed_candidate(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work)
+            repo = Repository(work)
+            subprocess.run(['git', 'init', '-q', work], check=True)
+
+            def commit(content, parent=None):
+                (path / 'Jenkinsfile').write_text(content)
+                repo.git('add', '--', 'Jenkinsfile').check_returncode()
+                tree = repo.require_oid('write-tree')
+                parents = [] if parent is None else ['-p', parent]
+                return repo.require_oid('commit-tree', tree, *parents, '-m', content)
+
+            common = commit('old')
+            staging = commit('staging', common)
+            fast_forward = commit('development', staging)
+            fast_forward_tree = repo.require_oid('rev-parse', f'{fast_forward}^{{tree}}')
+            self.assertEqual(staging_route(None, fast_forward, staging, fast_forward_tree, repo),
+                             dict(source='development', head=fast_forward, route='ordinary'))
+
+            development = commit('development', common)
+            tree = repo.require_oid('rev-parse', f'{development}^{{tree}}')
+            with self.assertRaisesRegex(StagingRouteHold, 'signed-staging-candidate-required') as caught:
+                staging_route(lambda path: [], development, staging, tree, repo)
+            self.assertEqual(caught.exception.details['conflict_paths'], ['Jenkinsfile'])
+            self.assertEqual(caught.exception.details['tree'], tree)
+
+            source = f'sync/development-to-staging-{development}'
+            trailer = f'RagnarSec-Promotion-Source: development@{development} -> staging'
+            unsigned = repo.require_oid('commit-tree', tree, '-p', staging,
+                                       '-m', 'Reconcile staging', '-m', trailer)
+            refs = [dict(ref=f'refs/heads/{source}', object=dict(sha=unsigned))]
+            with self.assertRaisesRegex(Hold, 'exact-tree-owner-signature-required'):
+                staging_route(lambda path: refs, development, staging, tree, repo)
+
+            key = path / 'signing'
+            subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(key)], check=True)
+            signed = repo.require_oid('-c', 'gpg.format=ssh', '-c', f'user.signingkey={key}',
+                                     'commit-tree', '-S', tree, '-p', staging,
+                                     '-m', 'Reconcile staging', '-m', trailer)
+            refs[0]['object']['sha'] = signed
+            with patch('promotion_candidate.OWNER_SSH_PUBLIC_KEY', key.with_suffix('.pub').read_text().strip()):
+                selection = staging_route(lambda path: refs, development, staging, tree, repo)
+            self.assertEqual(selection, dict(source=source, head=signed, route='signed-exact-tree'))
 
     def test_jenkins_check_cannot_substitute_for_ansible(self):
         gate = self.data['rules/branches/development'][0]['parameters']['required_status_checks'][0]
@@ -290,6 +350,7 @@ class StagingDraftTests(unittest.TestCase):
             with patch.dict(os.environ, env, clear=True), \
                  patch('sys.argv', ['prepare_staging_draft.py']), \
                  patch('sys.stdout', out), \
+                 patch('prepare_staging_draft.staging_route', self.route), \
                  patch('prepare_staging_draft.api',
                        side_effect=lambda method, p, body=None: self.get(p)):
                 rc = run()
