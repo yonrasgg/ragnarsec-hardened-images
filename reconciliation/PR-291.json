@@ -1,0 +1,29 @@
+{
+  "bases": {
+    "development": "209ec7fa1ffd701957b2addab51aa1563fd47cc9",
+    "main": "2eee54e97dce4465a74425f6489ea85fd70cebc4",
+    "staging": "6763d229977133b7326274b0f1aabb1f2a7c80a6"
+  },
+  "conflict_paths": [
+    ".github/workflows/prepare-staging-draft.yml",
+    "Jenkinsfile",
+    "tests/test_public_ci.py",
+    "tests/test_public_prepare_staging_draft.py",
+    "tools/prepare_staging_draft.py"
+  ],
+  "guard_files": [
+    "Jenkinsfile",
+    "README.md",
+    "tests/test_public_ci.py",
+    "tests/test_public_select_image.py",
+    "tools/select_image.py"
+  ],
+  "parent": "209ec7fa1ffd701957b2addab51aa1563fd47cc9",
+  "pr": 291,
+  "reviewed_head": "e1b70a712789372a5239c77633dc468f5184b2e1",
+  "reviewed_tree": "f26af2d4f8ca6014ffc0845ba3d0077414bd1653",
+  "run_id": "20261201T020812Z-promotion-image-pr291",
+  "schema_version": 1,
+  "source_branch": "fix/bind-promotion-image-to-changed-recipes",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgx64W+hzyYvq53wSS+Ax1PL3BPY\nyCBGmSXMD0AtWQgREAAAAlcmFnbmFyc2VjLXByb21vdGlvbi1yZWNvbmNpbGlhdGlvbi12\nMQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBrKXR5fRPd6gb2ga2lk3\n2bt4GC4IymOds0vUdPbD7k3JodaDkAOF00J1Aaw/8e3QE0uz/guFFd5Cf2+/hTPZYJ\n-----END SSH SIGNATURE-----\n"
+}
