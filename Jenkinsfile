@@ -257,8 +257,10 @@ GITLEAKS_CONFIG
               echo 'STOP: the legacy NATIVE_ARM64 flag must be false.' >&2
               exit 2
             }
+            set --
             case "$target" in
               staging|main)
+                set -- --require-changed-image
                 python3 -c 'from tools.image_ci import platforms; import sys; sys.exit(set(platforms()) != {"linux/amd64", "linux/arm64"})' || {
                   echo 'STOP: promotion requires both native platforms.' >&2
                   exit 2
@@ -275,7 +277,7 @@ GITLEAKS_CONFIG
               fi
               base=HEAD
             fi
-            selection="$(python3 tools/select_image.py --image "${IMAGE:-}" --base "$base" --head HEAD)"
+            selection="$(python3 tools/select_image.py --image "${IMAGE:-}" --base "$base" --head HEAD "$@")"
             resolved="$(printf '%s' "$selection" | python3 -c 'import json,sys; print(json.load(sys.stdin)["image"])')"
             echo "Resolved image: ${resolved}"
             printf '%s\\n' "$resolved" > "$CI_ROOT/image"
