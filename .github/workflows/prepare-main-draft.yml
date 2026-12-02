@@ -1,7 +1,7 @@
 name: Prepare the main promotion draft
 
 # The staging notification supplies only GitHub event metadata. The protected
-# main revision verifies the staging squash, current refs and ordinary route.
+# main revision verifies the staging merge, current refs and ordinary route.
 "on":
   workflow_run:
     workflows: ["Staging promotion notification"]
@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: plan
-        name: Verify the staging squash and simulate the main promotion
+        name: Verify the staging merge and simulate the main promotion
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B tools/prepare_main_draft.py

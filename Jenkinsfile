@@ -146,7 +146,7 @@ pipeline {
             target="${CHANGE_TARGET:-$BRANCH_NAME}"
             if [ -n "${CHANGE_TARGET:-}" ]; then
               source="${CHANGE_BRANCH#yonrasgg:}"
-              head="$(git rev-parse --verify HEAD^2 2>/dev/null || git rev-parse HEAD)"
+              head="$(git --no-replace-objects rev-parse --verify HEAD)"
               case "$target" in
                 staging|main)
                   # Both ordinary and exact-tree candidates use the target's
