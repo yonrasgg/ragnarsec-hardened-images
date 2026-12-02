@@ -135,6 +135,8 @@ trusted policy. One image's successful status cannot approve a multi-image
 promotion. Formal deployment additionally requires signed digests, a batch
 preflight, and per-service acceptance and rollback checks.
 
+<a id="reusable-reconciliation-contract"></a>
+
 ### Protected promotion checks
 
 Actions loads `tools/promotion_candidate.py` from the protected target. Jenkins
