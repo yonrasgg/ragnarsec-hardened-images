@@ -1,3 +1,5 @@
+import base64
+from contextlib import contextmanager
 from copy import deepcopy
 import io
 import json
@@ -11,12 +13,54 @@ from unittest.mock import patch
 from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from ansible_receipt_gate import GIT_TREE_SCHEMA, git_tree_sha, reviewed_tree_sha
+from ansible_receipt_gate import GIT_TREE_SCHEMA, git_tree_sha, reviewed_tree_sha, versioned_receipt_path
+from jenkins_promotion_route import SIGN_NAMESPACE, canonical_manifest
 from prepare_staging_draft import (
-    Correct, Hold, JENKINS_APP_ID, JENKINS_CONTEXT, JENKINS_ISSUER, OPEN_DRAFTS, REPO, REPO_ID,
+    Correct, Hold, JENKINS_APP_ID, JENKINS_CONTEXT, JENKINS_ISSUER, OPEN_DRAFTS, OWNER_ID, REPO, REPO_ID,
     StagingRouteHold, create_once, fingerprint, plan_draft, receipt_binding, run, staging_route,
 )
 from promotion_route import Repository
+
+
+@contextmanager
+def signed_alignment(data, number, integrated):
+    """Provide the GitHub object responses for a merge with a real test-only signature."""
+    pr = data[f'pulls/{number}']
+    head, base = pr['head']['sha'], pr['base']['sha']
+    pr['merged_by'] = dict(id=OWNER_ID)
+    data[f'git/commits/{integrated}']['parents'] = [dict(sha=base), dict(sha=head)]
+    reviewed, reviewed_tree, stage, main = [value * 40 for value in '7890']
+    path = f'reconciliation/PR-{number}.json'
+    manifest = dict(schema_version=1, pr=number, source_branch=pr['head']['ref'], parent=base,
+                    reviewed_head=reviewed, reviewed_tree=reviewed_tree,
+                    bases=dict(development=base, staging=stage, main=main),
+                    conflict_paths=['Jenkinsfile'], run_id='fixture-alignment')
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        key = root / 'signing'
+        payload = root / 'manifest'
+        payload.write_bytes(canonical_manifest(manifest))
+        subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', key],
+                       check=True, capture_output=True)
+        subprocess.run(['ssh-keygen', '-Y', 'sign', '-f', key, '-n', SIGN_NAMESPACE, payload],
+                       check=True, capture_output=True)
+        manifest['signature'] = (root / 'manifest.sig').read_text()
+        encoded = base64.b64encode(json.dumps(manifest).encode()).decode()
+        manifest_key = f'contents/{path}?ref={head}'
+        data[manifest_key] = dict(type='file', path=path, encoding='base64', sha='5' * 40, content=encoded)
+        data[f'git/commits/{reviewed}'] = dict(sha=reviewed, parents=[dict(sha=base)],
+                                               tree=dict(sha=reviewed_tree))
+        parent = data[f'git/commits/{head}']['parents'][0]['sha']
+        delta_key = f'compare/{reviewed}...{head}?per_page=1'
+        data[delta_key] = dict(status='ahead', merge_base_commit=dict(sha=reviewed), files=[
+            dict(filename=path, status='added', sha='5' * 40),
+            dict(filename=versioned_receipt_path(parent), status='added'),
+        ])
+        for target in (main, stage):
+            data[f'compare/{target}...{head}?per_page=1'] = dict(status='ahead', merge_base_commit=dict(sha=target))
+            data[f'compare/{target}...{base}?per_page=1'] = dict(status='diverged', merge_base_commit=dict(sha='4' * 40))
+        with patch('jenkins_promotion_route.OWNER_SSH_PUBLIC_KEY', key.with_suffix('.pub').read_text().strip()):
+            yield manifest_key, delta_key, main, stage
 
 
 class StagingDraftTests(unittest.TestCase):
@@ -48,12 +92,12 @@ class StagingDraftTests(unittest.TestCase):
         self.data = {
             'pulls/17': dict(number=17, merged=True, state='closed', merge_commit_sha=self.dev,
                              head=dict(sha=self.fix, ref='fix/repair', repo=self.repo),
-                             base=dict(ref='development', repo=self.repo),
+                             base=dict(ref='development', sha=self.prior, repo=self.repo),
                              merged_at='2026-11-23T18:01:00Z'),
             'git/ref/heads/development': dict(object=dict(sha=self.dev)),
             'git/ref/heads/staging': dict(object=dict(sha=self.staging)),
-            f'commits/{self.dev}': dict(sha=self.dev, parents=[dict(sha=self.prior)], commit=dict(
-                tree=dict(sha=self.tree), verification=dict(verified=True, reason='valid'))),
+            f'git/commits/{self.dev}': dict(sha=self.dev, parents=[dict(sha=self.prior)],
+                tree=dict(sha=self.tree), verification=dict(verified=True, reason='valid')),
             f'git/commits/{self.fix}': dict(tree=dict(sha=self.tree),
                                             parents=[dict(sha=self.reviewed_parent)]),
             f'git/commits/{self.staging}': dict(tree=dict(sha='2' * 40)),
@@ -103,6 +147,32 @@ class StagingDraftTests(unittest.TestCase):
                          ('pulls', 'development', 'staging', True))
         self.assertIn('A human marks it ready', body['body'])
         self.assertIn('merges with both parents', body['body'])
+
+    def test_signed_owner_alignment_can_create_the_normal_staging_draft(self):
+        with signed_alignment(self.data, 17, self.dev):
+            self.assertEqual(self.create(self.plan()), 18)
+            self.assertEqual(self.posts[0][1]['head'], 'development')
+
+    def test_entry_merge_rejects_unbound_manifest_tree_or_ancestry(self):
+        with signed_alignment(self.data, 17, self.dev) as (metadata, delta, main, stage):
+            cases = [
+                ('pulls/17', 'merged_by', dict(id=OWNER_ID + 1), 'integration-not-verified'),
+                (f'git/commits/{self.dev}', 'parents', [dict(sha=self.fix), dict(sha=self.prior)], 'integration-not-verified'),
+                (metadata, 'content', base64.b64encode(b'{}').decode(), 'manifest-invalid'),
+                (delta, 'files', [*self.data[delta]['files'], dict(filename='Jenkinsfile', status='modified')],
+                 'head-differs-from-reviewed-tree'),
+                (f'compare/{main}...{self.fix}?per_page=1', 'status', 'diverged', 'adds-no-protected-ancestry'),
+            ]
+            for path, field, value, reason in cases:
+                with self.subTest(field=field), patch.dict(self.data[path], {field: value}):
+                    with self.assertRaisesRegex(Hold, reason):
+                        self.plan()
+            for target in (main, stage):
+                self.data[f'compare/{target}...{self.prior}?per_page=1'] = dict(
+                    status='ahead', merge_base_commit=dict(sha=target))
+            with self.assertRaisesRegex(Hold, 'adds-no-protected-ancestry'):
+                self.plan()
+        self.assertEqual(self.posts, [])
 
     def test_does_not_create_duplicate_or_touch_existing_review(self):
         plan = self.plan()

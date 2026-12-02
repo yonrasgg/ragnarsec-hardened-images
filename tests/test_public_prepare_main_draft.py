@@ -13,6 +13,7 @@ from prepare_main_draft import (  # noqa: E402
 )
 from ansible_receipt_gate import GIT_TREE_SCHEMA, git_tree_sha, reviewed_tree_sha  # noqa: E402
 from prepare_staging_draft import JENKINS_CONTEXT, JENKINS_ISSUER  # noqa: E402
+from test_public_prepare_staging_draft import signed_alignment
 
 
 class MainDraftTests(unittest.TestCase):
@@ -298,6 +299,18 @@ class MainDraftTests(unittest.TestCase):
         jobs['jobs'][0]['completed_at'] = '2026-11-23T18:02:00Z'
         with self.assertRaisesRegex(Hold, 'actions-check-not-from-latest-attempt'):
             self.plan()
+
+    def test_main_inherits_ansible_through_the_signed_two_parent_development_integration(self):
+        with signed_alignment(self.data, 26, self.head) as (metadata, _, _, _):
+            plan = self.plan()
+            self.assertEqual(plan['ansible_provenance']['integration_head'], self.fix_head)
+            check = self.data[self.ansible_path]['check_runs'][0]
+            with patch.dict(check['output'], dict(summary=f'pr=26;base={self.dev_parent};head={self.main}')):
+                with self.assertRaisesRegex(Hold, 'ansible-missing-bound-pre-merge-success'):
+                    self.plan()
+            with patch.dict(self.data[metadata], {'encoding': 'text'}):
+                with self.assertRaisesRegex(Hold, 'development-alignment-manifest-unavailable'):
+                    self.plan()
 
     def test_inherited_ansible_does_not_accept_other_issuer_or_wrong_receipt_parent(self):
         check = self.data[self.ansible_path]['check_runs'][0]

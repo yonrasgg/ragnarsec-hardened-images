@@ -71,6 +71,11 @@ Feature pull requests must use **Squash and merge**; do not rebase unsigned
 commits into `development`. Do not use GitHub Rebase and Merge as a substitute
 for the verified signature required on a promotion.
 
+A one-time ancestry alignment enters through a PR to `development`. The draft
+planners admit its two-parent integration only with the owner as merger, the
+exact reviewed tree, a verified alignment manifest and the required Ansible
+receipt. The ordinary feature squash path still applies.
+
 Only the owner reviews and merges into `staging`; automation prepares
 that draft and its validation, never its merge.
 

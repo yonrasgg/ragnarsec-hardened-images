@@ -9,14 +9,14 @@ from urllib.parse import urlencode
 
 from jenkins_promotion_route import SOURCE, RouteUnavailable
 from prepare_staging_draft import (
-    Hold, REPO, REPO_ID, api, before_merge, fingerprint, local_repo, oid,
+    Hold, OWNER_ID, REPO, REPO_ID, api, before_merge, development_integration_tree,
+    fingerprint, local_repo, oid,
     receipt_binding, require, verify_jenkins_status,
 )
 from promotion_candidate import assess
 from promotion_route import PreflightError, Repository
 
 
-OWNER_ID = 87682163
 OPEN_MAIN = 'pulls?state=open&base=main&per_page=100'
 ACTIONS_APP_ID = 15368
 ACTIONS_CHECK = 'Verify exact promotion candidate (Actions)'
@@ -154,16 +154,11 @@ def inherited_ansible(get, upstream, tree, staging_merged_at):
             and oid(head) and oid(base)
             and before_merge({'completed_at': pr.get('merged_at')}, staging_merged_at),
             'ansible-origin-is-not-an-integrated-fix')
-    integrated = get(f'git/commits/{upstream}')
-    signature = integrated.get('verification') or {}
     receipt_head = get(f'git/commits/{head}')
     parents = [p.get('sha') for p in receipt_head.get('parents', [])]
-    require(integrated.get('sha') == upstream
-            and signature.get('verified') is True and signature.get('reason') == 'valid'
-            and [p.get('sha') for p in integrated.get('parents', [])] == [base]
-            and (integrated.get('tree') or {}).get('sha') == tree
-            and (receipt_head.get('tree') or {}).get('sha') == tree
-            and len(parents) == 1 and oid(parents[0]), 'ansible-origin-tree-or-parent-mismatch')
+    reason = 'ansible-origin-tree-or-parent-mismatch'
+    require(development_integration_tree(get, pr, upstream, receipt_head, reason) == tree
+            and len(parents) == 1 and oid(parents[0]), reason)
     check = latest_check(get, head, ANSIBLE_CHECK, ANSIBLE_APP_ID)
     require(check.get('status') == 'completed' and check.get('conclusion') == 'success'
             and before_merge(check, pr.get('merged_at'))
