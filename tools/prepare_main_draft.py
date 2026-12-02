@@ -1,4 +1,4 @@
-"""Prepare a main promotion draft from a verified, owner-reviewed staging squash."""
+"""Prepare a main promotion draft from a verified, owner-reviewed staging merge."""
 import argparse
 import json
 import os
@@ -7,16 +7,16 @@ import re
 import subprocess
 from urllib.parse import urlencode
 
-from jenkins_promotion_route import RouteUnavailable
+from jenkins_promotion_route import SOURCE, RouteUnavailable
 from prepare_staging_draft import (
-    Hold, REPO, REPO_ID, api, before_merge, fingerprint, local_repo, oid,
+    Hold, OWNER_ID, REPO, REPO_ID, api, before_merge, development_integration_tree,
+    fingerprint, local_repo, oid,
     receipt_binding, require, verify_jenkins_status,
 )
-from promotion_candidate import SYNC_TRAILER, assess, sync_revision
+from promotion_candidate import assess
 from promotion_route import PreflightError, Repository
 
 
-OWNER_ID = 87682163
 OPEN_MAIN = 'pulls?state=open&base=main&per_page=100'
 ACTIONS_APP_ID = 15368
 ACTIONS_CHECK = 'Verify exact promotion candidate (Actions)'
@@ -133,30 +133,6 @@ def verify_actions(get, pr, tree):
     return proof
 
 
-def staging_upstream(get, source, parent, tree):
-    """Recover the immutable reviewed development commit, not its live tip."""
-    name, head = source['ref'], source['sha']
-    if name == 'development':
-        return head
-    upstream = sync_revision(name, 'staging')
-    require(upstream is not None, 'unsupported-staging-source')
-    candidate = get(f'git/commits/{head}')
-    verification = candidate.get('verification') or {}
-    trailers = (candidate.get('message') or '').rstrip('\n').split('\n\n')[-1].splitlines()
-    values = [line.partition(':')[2].strip() for line in trailers
-              if line.partition(':')[0] == SYNC_TRAILER]
-    require(candidate.get('sha') == head
-            and [p.get('sha') for p in candidate.get('parents', [])] == [parent]
-            and verification.get('verified') is True and verification.get('reason') == 'valid'
-            and (verification.get('signature') or '').startswith('-----BEGIN SSH SIGNATURE-----')
-            and values == [f'development@{upstream} -> staging']
-            and get(f'git/commits/{upstream}')['tree']['sha'] == tree,
-            'reconciled-staging-source-not-bound')
-    # The exact-head Actions proof separately verifies this SSH signature with
-    # the owner key pinned in protected target policy. No new signature is made.
-    return upstream
-
-
 def inherited_ansible(get, upstream, tree, staging_merged_at):
     """Trace the accepted integration receipt; do not emit a promotion check."""
     associated = get(f'commits/{upstream}/pulls?per_page=100')
@@ -173,21 +149,16 @@ def inherited_ansible(get, upstream, tree, staging_merged_at):
     require(pr.get('number') == number and pr.get('merged') is True
             and pr.get('state') == 'closed' and pr.get('merge_commit_sha') == upstream
             and target.get('ref') == 'development'
-            and re.fullmatch(r'fix/[A-Za-z0-9][A-Za-z0-9._-]*', source.get('ref', ''))
+            and SOURCE.fullmatch(source.get('ref', ''))
             and all(local_repo(side.get('repo')) for side in (source, target))
             and oid(head) and oid(base)
             and before_merge({'completed_at': pr.get('merged_at')}, staging_merged_at),
             'ansible-origin-is-not-an-integrated-fix')
-    integrated = get(f'git/commits/{upstream}')
-    signature = integrated.get('verification') or {}
     receipt_head = get(f'git/commits/{head}')
     parents = [p.get('sha') for p in receipt_head.get('parents', [])]
-    require(integrated.get('sha') == upstream
-            and signature.get('verified') is True and signature.get('reason') == 'valid'
-            and [p.get('sha') for p in integrated.get('parents', [])] == [base]
-            and (integrated.get('tree') or {}).get('sha') == tree
-            and (receipt_head.get('tree') or {}).get('sha') == tree
-            and len(parents) == 1 and oid(parents[0]), 'ansible-origin-tree-or-parent-mismatch')
+    reason = 'ansible-origin-tree-or-parent-mismatch'
+    require(development_integration_tree(get, pr, upstream, receipt_head, reason) == tree
+            and len(parents) == 1 and oid(parents[0]), reason)
     check = latest_check(get, head, ANSIBLE_CHECK, ANSIBLE_APP_ID)
     require(check.get('status') == 'completed' and check.get('conclusion') == 'success'
             and before_merge(check, pr.get('merged_at'))
@@ -236,19 +207,19 @@ def plan_draft(get, staging, route=ordinary_route):
             and pr.get('state') == 'closed' and pr.get('draft') is False
             and pr.get('merge_commit_sha') == staging
             and (pr.get('merged_by') or {}).get('id') == OWNER_ID
-            and isinstance(src.get('ref'), str) and dest.get('ref') == 'staging'
+            and src.get('ref') == 'development' and dest.get('ref') == 'staging'
             and all(local_repo(side.get('repo')) for side in (src, dest))
             and oid(src.get('sha')) and oid(dest.get('sha')),
-            'not-an-owner-reviewed-staging-squash')
+            'not-an-owner-reviewed-staging-merge')
     head, parent = src['sha'], dest['sha']
     integrated = get(f'git/commits/{staging}')
     signature = integrated.get('verification') or {}
     tree = (integrated.get('tree') or {}).get('sha')
     require(integrated.get('sha') == staging and oid(tree)
-            and [commit.get('sha') for commit in integrated.get('parents', [])] == [parent]
+            and [commit.get('sha') for commit in integrated.get('parents', [])] == [parent, head]
             and signature.get('verified') is True and signature.get('reason') == 'valid'
             and get(f'git/commits/{head}')['tree']['sha'] == tree,
-            'staging-squash-not-signed-with-reviewed-tree')
+            'staging-merge-not-signed-with-reviewed-parents-and-tree')
 
     main_tree = get(f'git/commits/{main}')['tree']['sha']
     require(oid(main_tree) and get(f'git/commits/{parent}')['tree']['sha'] == main_tree,
@@ -256,8 +227,7 @@ def plan_draft(get, staging, route=ordinary_route):
     require(tree != main_tree, 'nothing-new-for-main')
     status = verify_jenkins_status(get, head, pr.get('merged_at'))
     actions = verify_actions(get, pr, tree)
-    upstream = staging_upstream(get, src, parent, tree)
-    ansible = inherited_ansible(get, upstream, tree, pr.get('merged_at'))
+    ansible = inherited_ansible(get, head, tree, pr.get('merged_at'))
     require(get(OPEN_MAIN) == [], 'main-pr-already-open')
     require(route(staging, main) == tree, 'ordinary-main-route-tree-mismatch')
     require(get('git/ref/heads/staging')['object']['sha'] == staging
