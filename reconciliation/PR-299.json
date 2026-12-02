@@ -1,0 +1,42 @@
+{
+  "bases": {
+    "development": "c7c7626f7546bf7c5a495d7fa584b919679491b5",
+    "main": "56d7ca00343bbc983d973cef4681c7a8f83385e6",
+    "staging": "42a3c9ca13278da6365917bab67b2cbfc1cf2044"
+  },
+  "conflict_paths": [
+    ".github/workflows/prepare-main-draft.yml",
+    ".github/workflows/prepare-staging-draft.yml",
+    ".github/workflows/promotion-route-preflight.yml",
+    ".github/workflows/staging-draft-merge-trigger.yml",
+    "CONTRIBUTING.md",
+    "Jenkinsfile",
+    "README.md",
+    "socket-proxy/Dockerfile",
+    "socket-proxy/README.md",
+    "socket-proxy/haproxy.cfg",
+    "tests/test_public_ci.py",
+    "tests/test_public_docs.py",
+    "tests/test_public_prepare_main_draft.py",
+    "tests/test_public_prepare_staging_draft.py",
+    "tests/test_public_promotion_candidate.py",
+    "tests/test_public_protected_policy_adapter.py",
+    "tools/jenkins_promotion_route.py",
+    "tools/prepare_main_draft.py",
+    "tools/prepare_staging_draft.py",
+    "tools/promotion_candidate.py",
+    "tools/promotion_route.py",
+    "tools/promotion_signatures.py",
+    "tools/resolve_ansible_check.py",
+    "tools/verify_protected_promotion.sh"
+  ],
+  "guard_files": [],
+  "parent": "c7c7626f7546bf7c5a495d7fa584b919679491b5",
+  "pr": 299,
+  "reviewed_head": "f69193898953cb65b0f4e1624b09683c7d9ea3fd",
+  "reviewed_tree": "8f926156ceafe23483303dc1611d4ef64067699d",
+  "run_id": "20261202T021404Z-promotion-ancestry-pr299",
+  "schema_version": 1,
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgx64W+hzyYvq53wSS+Ax1PL3BPY\nyCBGmSXMD0AtWQgREAAAAlcmFnbmFyc2VjLXByb21vdGlvbi1yZWNvbmNpbGlhdGlvbi12\nMQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEANriqEOsF6kR3N8qUaOj\nFNFKKPE6Sh+WhVPOm9WfaPBmX/PLTVZWs1baEcjt5uAjgTs/SpyqYP0z6GZe2Ck94D\n-----END SSH SIGNATURE-----\n",
+  "source_branch": "fix/promotion-ancestry-alignment"
+}
