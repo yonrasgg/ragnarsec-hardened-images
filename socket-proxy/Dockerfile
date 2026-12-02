@@ -21,6 +21,10 @@ COPY --chown=0:0 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 COPY --chown=0:0 haproxy.cfg /usr/local/etc/haproxy/haproxy.cfg.template
 COPY --chown=0:0 LICENSE.txt NOTICE.txt /usr/share/doc/ragnarsec-socket-proxy/
 USER 0:0
+
+# Apply the Alpine security update to the OpenSSL libraries inherited from HAProxy.
+RUN apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0
+
 RUN chmod 0555 /usr/local/bin/docker-entrypoint.sh \
  && chmod 0444 /usr/local/etc/haproxy/haproxy.cfg.template \
     /usr/share/doc/ragnarsec-socket-proxy/LICENSE.txt \
