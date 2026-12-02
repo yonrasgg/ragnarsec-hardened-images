@@ -1,0 +1,23 @@
+{
+  "bases": {
+    "development": "e4abbb3c10fd1b9191fd92e7d29f05f6c959d1ae",
+    "main": "56d7ca00343bbc983d973cef4681c7a8f83385e6",
+    "staging": "42a3c9ca13278da6365917bab67b2cbfc1cf2044"
+  },
+  "conflict_paths": [
+    "socket-proxy/Dockerfile",
+    "socket-proxy/README.md",
+    "socket-proxy/haproxy.cfg"
+  ],
+  "guard_files": [
+    "socket-proxy/Dockerfile"
+  ],
+  "parent": "e4abbb3c10fd1b9191fd92e7d29f05f6c959d1ae",
+  "pr": 296,
+  "reviewed_head": "594342bd968afdd5e7981bcc822dac7cf6fdbf58",
+  "reviewed_tree": "85512bf6c03d3b75963ab50ebb8518444af4f195",
+  "run_id": "20261202T001449Z-socket-proxy-openssl-pr296",
+  "schema_version": 1,
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgx64W+hzyYvq53wSS+Ax1PL3BPY\nyCBGmSXMD0AtWQgREAAAAlcmFnbmFyc2VjLXByb21vdGlvbi1yZWNvbmNpbGlhdGlvbi12\nMQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA9KmPxb9/U7SUrq+9Vq3\nKB1DKQtXREQs/ZqEBz7Cg0uotN6A8rdvred5FpK+rQ4yDldy2X151F/fDuz03ksY8K\n-----END SSH SIGNATURE-----\n",
+  "source_branch": "fix/socket-proxy-pin-patched-openssl"
+}
