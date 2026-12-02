@@ -282,6 +282,9 @@ GITLEAKS_CONFIG
               base=HEAD
             fi
             umask 077
+            # Jenkins may omit empty environment values on the first automatic
+            # build. Export the selector's auto mode for the Python observer too.
+            export IMAGE="${IMAGE:-}"
             python3 tools/select_image.py --image "${IMAGE:-}" --plan --base "$base" --head HEAD "$@" > "$CI_ROOT/validation-plan.json"
             python3 -c 'import json,sys; roots=json.load(open(sys.argv[1]))["selected_images"]; print(roots[0] if len(roots)==1 else "")' "$CI_ROOT/validation-plan.json" > "$CI_ROOT/image"
             python3 tools/image_ci.py plan --plan-file "$CI_ROOT/validation-plan.json"
