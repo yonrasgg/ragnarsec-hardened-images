@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from prepare_main_draft import (  # noqa: E402
     ACTIONS_APP_ID, ACTIONS_CHECK, ACTIONS_WORKFLOW, ANSIBLE_APP_ID, ANSIBLE_CHECK,
-    Hold, MainRouteHold, OPEN_MAIN, OWNER_ID, REPO, REPO_ID, STAGING_APP_ID, STAGING_CHECK, SYNC_TRAILER,
+    Hold, MainRouteHold, OPEN_MAIN, OWNER_ID, REPO, REPO_ID, STAGING_APP_ID, STAGING_CHECK,
     create_once, fingerprint, ordinary_route, plan_draft, staging_notification,
 )
 from ansible_receipt_gate import GIT_TREE_SCHEMA, git_tree_sha, reviewed_tree_sha  # noqa: E402
@@ -39,7 +39,7 @@ class MainDraftTests(unittest.TestCase):
                              head=dict(ref='development', sha=self.head, repo=self.repo),
                              base=dict(ref='staging', sha=self.parent, repo=self.repo)),
             self.integrated: dict(sha=self.staging, tree=dict(sha=self.tree),
-                                  parents=[dict(sha=self.parent)],
+                                  parents=[dict(sha=self.parent), dict(sha=self.head)],
                                   verification=dict(verified=True, reason='valid')),
             f'git/commits/{self.head}': dict(sha=self.head, tree=dict(sha=self.tree),
                                            parents=[dict(sha='3' * 40)],
@@ -114,19 +114,6 @@ class MainDraftTests(unittest.TestCase):
                 output=dict(summary=f'pr=26;base={self.dev_parent};head={self.fix_head}', text=text))]),
         })
 
-    def reconcile_staging(self):
-        candidate = '4' * 40
-        self.data['pulls/27']['head'] = dict(
-            ref=f'sync/development-to-staging-{self.head}', sha=candidate, repo=self.repo)
-        self.data[f'git/commits/{candidate}'] = dict(
-            sha=candidate, tree=dict(sha=self.tree), parents=[dict(sha=self.parent)],
-            verification=dict(verified=True, reason='valid',
-                              signature='-----BEGIN SSH SIGNATURE-----\nfixture'),
-            message=f'Exact tree\n\n{SYNC_TRAILER}: development@{self.head} -> staging')
-        self.data[f'commits/{candidate}/statuses?per_page=100'] = deepcopy(self.data[self.statuses])
-        self.bind_actions(candidate)
-        return candidate
-
     def get(self, path):
         return deepcopy(self.data[path])
 
@@ -177,15 +164,15 @@ class MainDraftTests(unittest.TestCase):
 
     def test_owner_signature_and_reviewed_tree_are_required(self):
         self.data['pulls/27']['merged_by'] = {'id': OWNER_ID + 1}
-        with self.assertRaisesRegex(Hold, 'not-an-owner-reviewed-staging-squash'):
+        with self.assertRaisesRegex(Hold, 'not-an-owner-reviewed-staging-merge'):
             self.plan()
         self.data['pulls/27']['merged_by'] = {'id': OWNER_ID}
         self.data[self.integrated]['verification']['verified'] = False
-        with self.assertRaisesRegex(Hold, 'staging-squash-not-signed-with-reviewed-tree'):
+        with self.assertRaisesRegex(Hold, 'staging-merge-not-signed-with-reviewed-parents-and-tree'):
             self.plan()
         self.data[self.integrated]['verification']['verified'] = True
         self.data[f'git/commits/{self.head}']['tree']['sha'] = self.old_tree
-        with self.assertRaisesRegex(Hold, 'staging-squash-not-signed-with-reviewed-tree'):
+        with self.assertRaisesRegex(Hold, 'staging-merge-not-signed-with-reviewed-parents-and-tree'):
             self.plan()
 
     def test_stale_push_rerun_cannot_create_a_draft(self):
@@ -211,28 +198,19 @@ class MainDraftTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaisesRegex(Hold, 'ignored-staging-notification'):
                 staging_notification({'workflow_run': dict(run, **{field: value})})
 
-    def test_generic_reconciliation_uses_pinned_upstream_not_live_development(self):
-        candidate = self.reconcile_staging()
-        self.data['git/ref/heads/development'] = dict(object=dict(sha='0' * 40))
-        plan = self.plan()
-        self.assertEqual(plan['ansible_provenance']['development'], self.head)
-        self.assertNotEqual(plan['ansible_provenance']['integration_head'], candidate)
-        self.assertEqual(self.create(plan), 28)
-
-    def test_reconciliation_rejects_wrong_parent_signature_or_lane(self):
-        candidate = self.reconcile_staging()
-        key = f'git/commits/{candidate}'
-        original = deepcopy(self.data[key])
-        for field, value in [('parents', [dict(sha=self.main)]),
-                             ('verification', dict(verified=False, reason='invalid')),
-                             ('message', f'{SYNC_TRAILER}: development@{self.head} -> main')]:
-            with self.subTest(field=field):
-                self.data[key] = dict(original, **{field: value})
-                with self.assertRaisesRegex(Hold, 'reconciled-staging-source-not-bound'):
+    def test_merge_parent_order_and_reviewed_source_are_required(self):
+        integrated = self.data[self.integrated]
+        for parents in ([self.parent], [self.head, self.parent],
+                        [self.parent, self.main], [self.parent, self.head, self.main]):
+            with self.subTest(parents=parents):
+                integrated['parents'] = [dict(sha=sha) for sha in parents]
+                with self.assertRaisesRegex(Hold, 'staging-merge-not-signed-with-reviewed-parents-and-tree'):
                     self.plan()
-        self.data[key] = original
-        self.data['pulls/27']['head']['ref'] = 'sync/development-to-staging-old-exception'
-        with self.assertRaisesRegex(Hold, 'unsupported-staging-source'):
+        self.assertEqual(self.posted, [])
+
+    def test_rejects_promotions_from_an_alternate_branch_even_with_the_same_head(self):
+        self.data['pulls/27']['head']['ref'] = f'sync/development-to-staging-{self.head}'
+        with self.assertRaisesRegex(Hold, 'not-an-owner-reviewed-staging-merge'):
             self.plan()
         self.assertEqual(self.posted, [])
 

@@ -117,14 +117,12 @@ mutable `latest` promotion is configured.
 
 The order is never skipped. Failed promotions return to `development` for a
 corrected change; no image is published merely because a pull request merged.
-Check both protected squash transitions before promotion. The owner reviews and
-squashes into `staging`; promotion to `main` is intended to be automatic only
+Check both protected transitions before promotion. The owner reviews and merges into `staging`; promotion to `main` is intended to be automatic only
 after the required GitHub enforcement is proven. See the
 [promotion preflight](CONTRIBUTING.md#promotion-preflight).
 
-Actions and Jenkins share a protected-target evaluator for ordinary promotions
-and signed reconciliations that reproduce an actual conflict and the exact
-upstream tree. The opt-in main draft also checks Actions/Jenkins review evidence
+Actions and Jenkins share a protected-target evaluator that accepts only the
+expected upstream protected branch and exact source tree. The opt-in main draft also checks Actions/Jenkins review evidence
 and the original integrated Ansible receipt. These tools prepare and qualify
 candidates; they do not activate protected policy, merge, or publish by
 themselves. See the [reconciliation contract](CONTRIBUTING.md#reusable-reconciliation-contract)
