@@ -891,7 +891,8 @@ class JenkinsBoundaries(unittest.TestCase):
         self.assertIn('%T',provenance)
         self.assertIn('grep -x "$tree" >/dev/null', provenance)
         self.assertNotIn('grep -qx "$tree"', provenance)
-        self.assertIn('HEAD^2',provenance)
+        self.assertIn('head="$(git --no-replace-objects rev-parse --verify HEAD)"', provenance)
+        self.assertNotIn('HEAD^2', provenance)
 
 
     def test_every_promotion_pr_uses_the_protected_policy_adapter(self):
