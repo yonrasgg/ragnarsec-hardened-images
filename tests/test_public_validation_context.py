@@ -2,6 +2,7 @@
 from contextlib import redirect_stderr
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -102,6 +103,101 @@ class ValidationContext(unittest.TestCase):
                 ctx.capture_plan_inputs('ragnarsec-base-min', env)
                 paths.assert_called_once_with('b'*40, 'a'*40)
             self.assertEqual(json.loads(artifact.read_text()), ctx.build_context(**self.inputs))
+
+
+    def test_complete_plan_context_is_versioned_only_for_multiple_roots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(CHANGE_TARGET='development', CHANGE_ID='150', BUILD_NUMBER='1',
+                       CI_PUBLISH_REQUESTED='false', CI_ROOT=tmp, IMAGE='',
+                       PLATFORMS='linux/amd64,linux/arm64', CI_NATIVE_ARM64='false')
+            artifact = Path(tmp) / 'validation-context.json'
+            plan = dict(head_sha='a'*40, base_sha='b'*40,
+                        platforms=['linux/amd64', 'linux/arm64'],
+                        selected_images=['ragnarsec-base-min'], reason='fallback-shared-change')
+            with patch.object(ctx, 'resolve_revision', side_effect=['b'*40, 'a'*40]):
+                ctx.capture_complete_plan(plan, env)
+            singleton = json.loads(artifact.read_text())
+            effective = singleton.pop('effective_parameters')
+            self.assertEqual(singleton, ctx.build_context(**self.inputs))
+            self.assertEqual(effective, dict(IMAGE='', PLATFORMS='linux/amd64,linux/arm64',
+                                             NATIVE_ARM64=False, PUBLISH=False))
+            artifact.unlink()
+            plan['selected_images'] = ['ragnarsec-clamav', 'ragnarsec-rabbitmq']
+            with patch.object(ctx, 'resolve_revision', side_effect=['b'*40, 'a'*40]):
+                ctx.capture_complete_plan(plan, env)
+            multi = json.loads(artifact.read_text())
+            self.assertEqual(multi['schema_version'], 2)
+            self.assertEqual(multi['images'], plan['selected_images'])
+            self.assertNotIn('image', multi)
+            artifact.unlink()
+            with self.assertRaisesRegex(ValueError, 'pr-publication-forbidden'):
+                ctx.capture_complete_plan(plan, dict(env, CI_PUBLISH_REQUESTED='true'))
+            plan['platforms'] = ['linux/amd64']
+            with self.assertRaisesRegex(ValueError, 'both-native-platforms'):
+                ctx.capture_complete_plan(plan, env)
+
+
+    def test_effective_first_build_parameters_require_actual_values_and_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(CHANGE_TARGET='development', CHANGE_ID='150', BUILD_NUMBER='1',
+                       CI_PUBLISH_REQUESTED='false', CI_ROOT=tmp, IMAGE='',
+                       PLATFORMS='linux/amd64,linux/arm64', CI_NATIVE_ARM64='false')
+            plan = dict(head_sha='a'*40, base_sha='b'*40, reason='fallback-shared-change',
+                        platforms=['linux/amd64', 'linux/arm64'], selected_images=['ragnarsec-base-min'])
+            for key in ('IMAGE', 'PLATFORMS', 'CI_NATIVE_ARM64'):
+                missing = dict(env)
+                del missing[key]
+                with self.subTest(missing=key), self.assertRaises(ValueError):
+                    ctx.capture_complete_plan(plan, missing)
+            for key, value in (('IMAGE', False), ('IMAGE', 'ragnarsec-clamav'),
+                               ('PLATFORMS', []), ('PLATFORMS', 'linux/amd64'),
+                               ('PLATFORMS', 'linux/amd64,linux/arm64,linux/amd64'),
+                               ('CI_NATIVE_ARM64', False), ('CI_NATIVE_ARM64', 'true'),
+                               ('CI_PUBLISH_REQUESTED', False)):
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    ctx.capture_complete_plan(plan, dict(env, **{key: value}))
+            self.assertFalse((Path(tmp) / 'validation-context.json').exists())
+
+    def test_jenkins_plan_exports_auto_image_to_the_real_context_observer(self):
+        stage = (ROOT / 'Jenkinsfile').read_text().split("stage('Plan')", 1)[1].split(
+            "stage('Validate')", 1)[0]
+        before_selection = stage.split('python3 tools/select_image.py', 1)[0]
+        exports = '\n'.join(line.strip() for line in before_selection.splitlines()
+                            if line.strip().startswith('export IMAGE='))
+        observer = '''
+import json, os, sys
+from unittest.mock import patch
+import validation_context as ctx
+plan = json.load(sys.stdin)
+with patch.object(ctx, 'resolve_revision', side_effect=[plan['base_sha'], plan['head_sha']]):
+    ctx.capture_complete_plan(plan, os.environ)
+'''
+        for image in (None, '', 'ragnarsec-base-min'):
+            with self.subTest(image=image), tempfile.TemporaryDirectory() as tmp:
+                env = dict(os.environ, CHANGE_TARGET='development', CHANGE_ID='123', BUILD_NUMBER='1',
+                           CI_PUBLISH_REQUESTED='false', CI_ROOT=tmp,
+                           PLATFORMS='linux/amd64,linux/arm64', CI_NATIVE_ARM64='false',
+                           PYTHONPATH=str(ROOT / 'tools'), PYTHONDONTWRITEBYTECODE='1')
+                env.pop('IMAGE', None)
+                if image is not None:
+                    env['IMAGE'] = image
+                plan = dict(head_sha='a'*40, base_sha='b'*40,
+                            reason='explicit' if image else 'fallback-shared-change',
+                            platforms=['linux/amd64', 'linux/arm64'],
+                            selected_images=['ragnarsec-base-min'])
+                if image is None:
+                    missing = subprocess.run([sys.executable, '-c', observer], env=env,
+                                             input=json.dumps(plan), capture_output=True, text=True)
+                    self.assertNotEqual(missing.returncode, 0)
+                    self.assertIn('missing-or-invalid-effective-parameters', missing.stderr)
+                observed = subprocess.run(['bash', '-euc', exports + '\nexec "$@"',
+                                           'plan-context', sys.executable, '-c', observer], env=env,
+                                          input=json.dumps(plan), capture_output=True, text=True)
+                self.assertEqual(observed.returncode, 0, observed.stderr)
+                context = json.loads((Path(tmp) / 'validation-context.json').read_text())
+                self.assertEqual(context['effective_parameters']['IMAGE'], image or '')
+                self.assertIs(context['effective_parameters']['PUBLISH'], False)
+                self.assertEqual(context['target'], 'development')
 
 
 if __name__ == '__main__':
