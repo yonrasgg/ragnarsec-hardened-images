@@ -104,5 +104,59 @@ class ValidationContext(unittest.TestCase):
             self.assertEqual(json.loads(artifact.read_text()), ctx.build_context(**self.inputs))
 
 
+    def test_complete_plan_context_is_versioned_only_for_multiple_roots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(CHANGE_TARGET='development', CHANGE_ID='150', BUILD_NUMBER='1',
+                       CI_PUBLISH_REQUESTED='false', CI_ROOT=tmp, IMAGE='',
+                       PLATFORMS='linux/amd64,linux/arm64', CI_NATIVE_ARM64='false')
+            artifact = Path(tmp) / 'validation-context.json'
+            plan = dict(head_sha='a'*40, base_sha='b'*40,
+                        platforms=['linux/amd64', 'linux/arm64'],
+                        selected_images=['ragnarsec-base-min'], reason='fallback-shared-change')
+            with patch.object(ctx, 'resolve_revision', side_effect=['b'*40, 'a'*40]):
+                ctx.capture_complete_plan(plan, env)
+            singleton = json.loads(artifact.read_text())
+            effective = singleton.pop('effective_parameters')
+            self.assertEqual(singleton, ctx.build_context(**self.inputs))
+            self.assertEqual(effective, dict(IMAGE='', PLATFORMS='linux/amd64,linux/arm64',
+                                             NATIVE_ARM64=False, PUBLISH=False))
+            artifact.unlink()
+            plan['selected_images'] = ['ragnarsec-clamav', 'ragnarsec-rabbitmq']
+            with patch.object(ctx, 'resolve_revision', side_effect=['b'*40, 'a'*40]):
+                ctx.capture_complete_plan(plan, env)
+            multi = json.loads(artifact.read_text())
+            self.assertEqual(multi['schema_version'], 2)
+            self.assertEqual(multi['images'], plan['selected_images'])
+            self.assertNotIn('image', multi)
+            artifact.unlink()
+            with self.assertRaisesRegex(ValueError, 'pr-publication-forbidden'):
+                ctx.capture_complete_plan(plan, dict(env, CI_PUBLISH_REQUESTED='true'))
+            plan['platforms'] = ['linux/amd64']
+            with self.assertRaisesRegex(ValueError, 'both-native-platforms'):
+                ctx.capture_complete_plan(plan, env)
+
+
+    def test_effective_first_build_parameters_require_actual_values_and_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(CHANGE_TARGET='development', CHANGE_ID='150', BUILD_NUMBER='1',
+                       CI_PUBLISH_REQUESTED='false', CI_ROOT=tmp, IMAGE='',
+                       PLATFORMS='linux/amd64,linux/arm64', CI_NATIVE_ARM64='false')
+            plan = dict(head_sha='a'*40, base_sha='b'*40, reason='fallback-shared-change',
+                        platforms=['linux/amd64', 'linux/arm64'], selected_images=['ragnarsec-base-min'])
+            for key in ('IMAGE', 'PLATFORMS', 'CI_NATIVE_ARM64'):
+                missing = dict(env)
+                del missing[key]
+                with self.subTest(missing=key), self.assertRaises(ValueError):
+                    ctx.capture_complete_plan(plan, missing)
+            for key, value in (('IMAGE', False), ('IMAGE', 'ragnarsec-clamav'),
+                               ('PLATFORMS', []), ('PLATFORMS', 'linux/amd64'),
+                               ('PLATFORMS', 'linux/amd64,linux/arm64,linux/amd64'),
+                               ('CI_NATIVE_ARM64', False), ('CI_NATIVE_ARM64', 'true'),
+                               ('CI_PUBLISH_REQUESTED', False)):
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    ctx.capture_complete_plan(plan, dict(env, **{key: value}))
+            self.assertFalse((Path(tmp) / 'validation-context.json').exists())
+
+
 if __name__ == '__main__':
     unittest.main()

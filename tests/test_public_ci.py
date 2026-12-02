@@ -945,7 +945,7 @@ class JenkinsBoundaries(unittest.TestCase):
         plan = self.pipeline.split("stage('Plan')", 1)[1].split("stage('Validate')", 1)[0]
         self.assertIn('tools/select_image.py --image "${IMAGE:-}"', plan)
         self.assertIn('set -- --require-changed-image', plan)
-        self.assertIn('--head HEAD "$@"', plan)
+        self.assertIn('--plan --base "$base" --head HEAD "$@"', plan)
         self.assertIn('[ -z "${IMAGE:-}" ]', plan)
         self.assertLess(plan.index('select_image.py'), plan.index('image_ci.py plan'))
         self.assertIn('env.CI_VALIDATION_IMAGE', plan)
