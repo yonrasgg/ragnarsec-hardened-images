@@ -92,14 +92,40 @@ class PromotionRoute(unittest.TestCase):
         self.assertEqual(report['phases'][0]['lane'], 'fix-to-development')
         self.assertEqual(len(report['phases']), 1)
 
-    def test_equal_staging_tree_keeps_the_actual_tip(self):
+    def test_equal_staging_tree_retains_development_ancestry(self):
         staging = self.fork(self.base, 'app', 'release\n')
-        development = self.fork(self.base, 'app', 'release\n')
+        self.git('switch', '--detach', '-q', self.base)
+        self.git('commit', '--allow-empty', '-qm', 'Distinct development history')
+        development = self.change('app', 'release\n')
+        self.assertNotEqual(development, staging)
         code, report = self.run_route(development, staging, self.base)
         self.assertEqual(code, 0)
-        self.assertIs(report['phases'][0]['no_op'], True)
-        self.assertIs(report['phases'][0]['source_tree_matches'], True)
-        self.assertEqual(report['phases'][1]['head_sha'], staging)
+        staged, released = report['phases']
+        self.assertIs(staged['no_op'], True)  # Content is unchanged, ancestry is not.
+        self.assertIs(staged['source_tree_matches'], True)
+        candidate = staged['simulated_candidate_sha']
+        self.assertNotEqual(candidate, staging)
+        self.assertEqual(self.git('show', '-s', '--format=%P', candidate).split(),
+                         [staging, development])
+        self.assertEqual(self.git('rev-parse', candidate + '^{tree}'),
+                         self.git('rev-parse', staging + '^{tree}'))
+        self.assertEqual(released['head_sha'], candidate)
+        self.assertEqual(self.git('show', '-s', '--format=%P',
+                                  released['simulated_candidate_sha']).split(),
+                         [self.base, candidate])
+
+    def test_equal_tree_fix_squash_keeps_development_tip(self):
+        development = self.fork(self.base, 'app', 'release\n')
+        self.git('commit', '--allow-empty', '-qm', 'Unchanged fix tree')
+        fix = self.git('rev-parse', 'HEAD')
+        self.assertNotEqual(fix, development)
+        code, report = self.run_route(development, self.base, self.base,
+                                      '--fix-head', fix)
+        self.assertEqual(code, 0)
+        entry = report['phases'][0]
+        self.assertIs(entry['no_op'], True)
+        self.assertEqual(entry['simulated_candidate_sha'], development)
+        self.assertEqual(report['phases'][1]['head_sha'], development)
 
     def test_actual_staging_mode_checks_only_the_frozen_tip(self):
         staging = self.fork(self.base, 'app', 'release\n')

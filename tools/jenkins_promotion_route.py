@@ -20,7 +20,7 @@ from ansible_receipt_gate import RECEIPT_PATH, VERSIONED_RECEIPTS, versioned_rec
 from promotion_route import OID, PreflightError, Repository, RouteConflict
 
 
-SOURCE = re.compile(r'fix/[a-zA-Z0-9][a-zA-Z0-9._-]*')
+SOURCE = re.compile(r'(?:fix|feat)/[A-Za-z0-9][A-Za-z0-9._-]*')
 ROUTE = Path(__file__).resolve().with_name('promotion_route.py')
 MANIFEST_DIR = 'reconciliation'
 MANIFEST_NAME = 'PR-{pr}.json'
@@ -113,6 +113,11 @@ def load_manifest(pr, head):
         text = git('show', f'{head}:{path}')
     except subprocess.CalledProcessError:
         raise RouteUnavailable('manifest-missing')
+    return verify_manifest_document(text, pr)
+
+
+def verify_manifest_document(text, pr):
+    """Verify the signed manifest and its shape after reading immutable Git data."""
     try:
         manifest = json.loads(text)
     except (ValueError, TypeError):
@@ -122,7 +127,7 @@ def load_manifest(pr, head):
     conflicts = manifest.get('conflict_paths')
     bases = manifest.get('bases')
     if (manifest.get('schema_version') != MANIFEST_SCHEMA
-            or str(manifest.get('pr')) != pr
+            or str(manifest.get('pr')) != str(pr)
             or not isinstance(manifest.get('source_branch'), str)
             or not manifest['source_branch']
             or any(not OID.fullmatch(str(manifest.get(key)))

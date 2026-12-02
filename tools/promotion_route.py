@@ -1,4 +1,4 @@
-"""Simulate protected squash promotions against exact local commits.
+"""Simulate protected squash entries and merge promotions against exact commits.
 
 This writes unnamed Git objects, never refs, the index, or the worktree.
 Use a trusted, complete clone. This is not a signature or merge authority.
@@ -58,6 +58,12 @@ class Repository:
                 raise PreflightError(f'{label} is not an available commit')
 
     def squash(self, lane, base, head):
+        return self._simulate(lane, base, head, parents=['-p', base])
+
+    def merge(self, lane, base, head):
+        return self._simulate(lane, base, head, parents=['-p', base, '-p', head])
+
+    def _simulate(self, lane, base, head, parents):
         merged = self.git('merge-tree', '--write-tree', '--name-only',
                           '--messages', '-z', base, head)
         parts = merged.stdout.split(b'\0')
@@ -78,10 +84,10 @@ class Repository:
         base_tree = self.require_oid('rev-parse', f'{base}^{{tree}}')
         source_tree = self.require_oid('rev-parse', f'{head}^{{tree}}')
         no_op = tree == base_tree
-        # When content is unchanged, there is no squash commit to promote.
-        candidate = base if no_op else self.require_oid(
-            'commit-tree', tree, '-p', base, '--no-gpg-sign',
-            '-m', f'Local squash simulation: {lane}')
+        # Equal content is a squash no-op, but a merge must retain source ancestry.
+        candidate = base if no_op and parents == ['-p', base] else self.require_oid(
+            'commit-tree', tree, *parents, '--no-gpg-sign',
+            '-m', f'Local promotion simulation: {lane}')
         self.phases.append(dict(phase, result='clean', tree=tree,
                                 simulated_candidate_sha=candidate, no_op=no_op,
                                 source_tree_matches=tree == source_tree))
@@ -96,7 +102,7 @@ def main():
     parser.add_argument('--main', required=True)
     parser.add_argument('--fix-head', help='optional exact fix PR head')
     parser.add_argument('--staging-to-main-only', action='store_true',
-                        help='check the actual staging tip after an owner squash')
+                        help='check the actual staging tip after the owner-reviewed merge')
     args = parser.parse_args()
     repo = Repository(args.repository)
     inputs = {'staging': args.staging, 'main': args.main}
@@ -118,8 +124,8 @@ def main():
             development = args.development
             if args.fix_head is not None:
                 development = repo.squash('fix-to-development', development, args.fix_head)
-            staging = repo.squash('development-to-staging', staging, development)
-        repo.squash('staging-to-main', args.main, staging)
+            staging = repo.merge('development-to-staging', staging, development)
+        repo.merge('staging-to-main', args.main, staging)
         report.update(result='pass', exit_code=0)
     except RouteConflict:
         report.update(result='conflict', exit_code=1)

@@ -16,8 +16,8 @@ name: Prepare the human staging draft
 #   * plan_draft() re-validates the whole PR through the read-only API before
 #     the draft job acts. GITHUB_TOKEN stays read-only in preflight; the App
 #     token exists only in the draft job and is used solely for the draft POST.
-#   * The human gate is the SQUASH: the POST creates `draft: true`, a human
-#     marks it ready and squashes. Publication stays a separate, manually
+#   * The human gate is the reviewed merge: the POST creates `draft: true`, a human
+#     marks it ready and merges with both parents. Publication stays a separate, manually
 #     approved Jenkins stage. All merge authority stays with the human.
 "on":
   workflow_dispatch:
