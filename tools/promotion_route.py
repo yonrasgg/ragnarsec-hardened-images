@@ -1,4 +1,4 @@
-"""Simulate protected squash promotions against exact local commits.
+"""Simulate protected squash entries and merge promotions against exact commits.
 
 This writes unnamed Git objects, never refs, the index, or the worktree.
 Use a trusted, complete clone. This is not a signature or merge authority.
@@ -84,7 +84,8 @@ class Repository:
         base_tree = self.require_oid('rev-parse', f'{base}^{{tree}}')
         source_tree = self.require_oid('rev-parse', f'{head}^{{tree}}')
         no_op = tree == base_tree
-        candidate = base if no_op else self.require_oid(
+        # Equal content is a squash no-op, but a merge must retain source ancestry.
+        candidate = base if no_op and parents == ['-p', base] else self.require_oid(
             'commit-tree', tree, *parents, '--no-gpg-sign',
             '-m', f'Local promotion simulation: {lane}')
         self.phases.append(dict(phase, result='clean', tree=tree,
