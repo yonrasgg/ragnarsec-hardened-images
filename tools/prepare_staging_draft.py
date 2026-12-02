@@ -10,8 +10,7 @@ import subprocess
 from urllib.parse import urlencode
 
 from ansible_receipt_gate import GIT_TREE_SCHEMA, SCHEMA, canonical_evidence_ref, git_tree_sha, reviewed_tree_sha
-from jenkins_promotion_route import RouteUnavailable
-from promotion_candidate import SYNC_TRAILER, validate_exact_tree
+from jenkins_promotion_route import SOURCE
 from promotion_route import PreflightError, Repository, RouteConflict
 
 
@@ -38,13 +37,11 @@ class Correct(Exception):
 
 
 class StagingRouteHold(Hold):
-    def __init__(self, development, staging, tree, source, conflicts):
-        super().__init__('signed-staging-candidate-required')
-        self.details = dict(
-            development=development, staging=staging, tree=tree, source=source,
-            trailer=f'{SYNC_TRAILER}: development@{development} -> staging',
-            conflict_paths=conflicts,
-        )
+    def __init__(self, development, staging, tree, conflicts):
+        super().__init__('direct-staging-route-conflicts')
+        self.details = dict(development=development, staging=staging, tree=tree,
+                            conflict_paths=conflicts, next_action='correct-in-development')
+
 
 
 def require(test, reason):
@@ -134,43 +131,16 @@ def staging_route(get, development, staging, tree, repository=None):
         repo.check_inputs({'development': development, 'staging': staging})
         require(repo.require_oid('rev-parse', f'{development}^{{tree}}') == tree,
                 'staging-source-tree-mismatch')
-        conflicts = []
         try:
-            repo.squash('development-to-staging', staging, development)
-        except RouteConflict:
-            conflicts = repo.phases[-1]['conflict_paths']
-        else:
-            ordinary = repo.phases[-1]
-            require(ordinary['source_tree_matches'] and not ordinary['no_op'],
-                    'ordinary-staging-route-changes-reviewed-tree-or-is-no-op')
-            ancestry = repo.git('merge-base', '--is-ancestor', staging, development)
-            if ancestry.returncode == 0:
-                return dict(source='development', head=development, route='ordinary')
-            require(ancestry.returncode == 1, 'staging-route-ancestry-unavailable')
-
-        source = f'sync/development-to-staging-{development}'
-        ref = f'refs/heads/{source}'
-        matches = get(f'git/matching-refs/heads/{source}')
-        require(isinstance(matches, list), 'signed-staging-ref-unavailable')
-        candidate = next((entry['object']['sha'] for entry in matches if entry.get('ref') == ref), None)
-        if candidate is None:
-            raise StagingRouteHold(development, staging, tree, source, conflicts)
-        require(oid(candidate), 'signed-staging-ref-unavailable')
-        repo.check_inputs({'candidate': candidate})
-
-        def run_git(*args):
-            result = repo.git(*args)
-            result.check_returncode()
-            return result.stdout.decode()
-
-        validate_exact_tree(repo, run_git, 'development', development, 'staging', staging, candidate)
-        repo.squash('development-to-staging-signed', staging, candidate)
-        phase = repo.phases[-1]
-        require(phase['source_tree_matches'] and not phase['no_op'], 'signed-staging-route-tree-mismatch')
-        return dict(source=source, head=candidate, route='signed-exact-tree')
-    except RouteUnavailable as exc:
-        raise Hold(str(exc)) from exc
-    except (PreflightError, RouteConflict, OSError, subprocess.SubprocessError) as exc:
+            repo.merge('development-to-staging', staging, development)
+        except RouteConflict as exc:
+            raise StagingRouteHold(development, staging, tree,
+                                   repo.phases[-1]['conflict_paths']) from exc
+        result = repo.phases[-1]
+        require(result['source_tree_matches'] and not result['no_op'],
+                'ordinary-staging-route-changes-reviewed-tree-or-is-no-op')
+        return dict(source='development', head=development, route='ordinary')
+    except (PreflightError, OSError, subprocess.SubprocessError) as exc:
         raise Hold('staging-route-verification-unavailable') from exc
 
 
@@ -183,7 +153,7 @@ def plan_draft(get, number, check_name, app_id, route=staging_route):
     require(pr.get('number') == number and pr.get('merged') is True and pr.get('state') == 'closed'
             and dest.get('ref') == 'development'
             and all(local_repo(side.get('repo')) for side in (src, dest))
-            and re.fullmatch(r'fix/[A-Za-z0-9][A-Za-z0-9._-]*', src.get('ref', '')),
+            and SOURCE.fullmatch(src.get('ref', '')),
             'not-an-integrated-fix-to-development')
     head = src.get('sha')
     dev = get('git/ref/heads/development')['object']['sha']
@@ -242,6 +212,8 @@ def plan_draft(get, number, check_name, app_id, route=staging_route):
             'ansible-receipt-not-bound-to-reviewed-parent')
     require(get(f'git/commits/{stage}')['tree']['sha'] != tree, 'nothing-new-for-staging')
     selection = route(get, dev, stage, tree)
+    require(selection.get('source') == 'development' and selection.get('head') == dev,
+            'unsupported-staging-source')
     require(get('git/ref/heads/development')['object']['sha'] == dev
             and get('git/ref/heads/staging')['object']['sha'] == stage, 'staging-route-refs-moved')
     require(get(OPEN_DRAFTS) == [], 'staging-pr-already-open')
@@ -271,7 +243,7 @@ def create_once(get, post, number, check_name, app_id, expected, route=staging_r
             f"`{plan['ansible_check']}` (receipt `{plan['ansible_receipt']}`). "
             f"Candidate `{selection['head']}` uses the `{selection['route']}` route.\n\n"
             "Review the current diff and applicable checks. A human marks it ready and "
-            "performs **Squash and merge** only when the review passes. A confirmed failure "
+            "merges with both parents only when the review passes. A confirmed failure "
             "returns through a new `fix/*` branch into `development`. "
             "This draft does not authorize a staging or main merge."
         ),

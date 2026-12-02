@@ -20,7 +20,7 @@ from ansible_receipt_gate import RECEIPT_PATH, VERSIONED_RECEIPTS, versioned_rec
 from promotion_route import OID, PreflightError, Repository, RouteConflict
 
 
-SOURCE = re.compile(r'fix/[a-zA-Z0-9][a-zA-Z0-9._-]*')
+SOURCE = re.compile(r'(?:fix|feat)/[A-Za-z0-9][A-Za-z0-9._-]*')
 ROUTE = Path(__file__).resolve().with_name('promotion_route.py')
 MANIFEST_DIR = 'reconciliation'
 MANIFEST_NAME = 'PR-{pr}.json'

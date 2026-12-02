@@ -846,11 +846,11 @@ class JenkinsBoundaries(unittest.TestCase):
         reviewed = {
             'check-promotion-candidate.yml': '1ca716b9086f37995c835dee85f3f0c8493f655c3b962253e6dc48c86b1e80bd',
             'jenkins-observer.yml': 'c228368c3ce269964eca70739ab10b2ccfd6f0e28367d24e942084f8d28322be',
-            'prepare-staging-draft.yml': '9cee8e7d9938b541241dff0a8699e1439dfd0a2997986b0063f6526de21c9461',
-            'promotion-route-preflight.yml': '96332ab904393044443589a67569979a283a6076f0010cbd0cf5c71261517205',
+            'prepare-staging-draft.yml': '0067029495062800f880d436c3435bcd598c518a5d7534463f3967226d8e8a62',
+            'promotion-route-preflight.yml': '065538a9c8bce15272c8b1344b25585f31e8a1802e32db98ad9bd946d24731b8',
             'publish-ansible-check.yml': '50350767e9bb71a66a95647486c25a7912c1badf09e081eb83cf468a3ad48352',
-            'staging-draft-merge-trigger.yml': '904d30bc54ac515e11e659c4e8c630428950a1c6c43d2f75ee336b79c6ad3f5c',
-            'prepare-main-draft.yml': '33911f73642efb5aebdb377c6f8a680e5db96645ea865ebf77d00cce84920624',
+            'staging-draft-merge-trigger.yml': 'b7182c948d15c174548d457dc78e256850c27a7d8ae05e8b3b863cfacfca065d',
+            'prepare-main-draft.yml': 'e657a277acf2dde60a9ddb7a7ffd4b1ef4a23488b17f46120b86921d5b9fb3ff',
             'staging-promotion-notification.yml': '12d5c588b0688cdc2ae9a67e016232fd33887dab037758b44abb9434e298275b',
         }
         self.assertEqual(sorted(path.name for path in workflows.iterdir()), sorted(reviewed))
@@ -891,7 +891,8 @@ class JenkinsBoundaries(unittest.TestCase):
         self.assertIn('%T',provenance)
         self.assertIn('grep -x "$tree" >/dev/null', provenance)
         self.assertNotIn('grep -qx "$tree"', provenance)
-        self.assertIn('HEAD^2',provenance)
+        self.assertIn('head="$(git --no-replace-objects rev-parse --verify HEAD)"', provenance)
+        self.assertNotIn('HEAD^2', provenance)
 
 
     def test_every_promotion_pr_uses_the_protected_policy_adapter(self):
@@ -1046,9 +1047,9 @@ class JenkinsBoundaries(unittest.TestCase):
         self.assertIn('elif [[ "$TRANSITION_CHECKOUT" == skipped ]]', workflow)
         self.assertIn('python3 -B "$promotion_evaluator"', adapter)
 
-    def test_staging_draft_is_automatic_with_owner_app_token_and_manual_squash(self):
+    def test_staging_draft_is_automatic_with_owner_app_token_and_manual_reviewed_merge(self):
         # CI-004 corrective: draft creation is AUTOMATIC via a protected-base
-        # workflow_run; the squash remains manual. The privileged file must
+        # workflow_run; the reviewed merge remains manual. The privileged file must
         # never be triggered by an untrusted PR event, and the App token stays
         # confined to the draft POST job.
         workflow = (ROOT / '.github/workflows/prepare-staging-draft.yml').read_text()
@@ -1069,7 +1070,7 @@ class JenkinsBoundaries(unittest.TestCase):
         self.assertIn('pull-requests: write', workflow)
         self.assertIn("vars.RAGNARSEC_CREATE_STAGING_DRAFTS == 'true'", workflow)
         self.assertIn('python3 -B tools/prepare_staging_draft.py --create-plan "$PLAN"', workflow)
-        # Manual squash gate: the tool creates draft:true and prints the
+        # Human review gate: the tool creates draft:true and prints the
         # human-review result; no publication or bypass marker is present.
         self.assertIn('draft', workflow)  # documented in the trust boundary
         self.assertNotIn('PUBLISH', workflow)
