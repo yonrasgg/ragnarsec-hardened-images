@@ -37,8 +37,12 @@ def _catalog():
 
 
 def changed_paths(base_ref, head_ref):
-    """Paths changed between two refs (``git diff --name-only``), relative to the repo root."""
-    out = subprocess.run(['git', 'diff', '--name-only', f'{base_ref}...{head_ref}'],
+    """Paths changed between two refs (``git diff --no-renames --name-only``).
+
+    Renames are reported as delete+add so both recipe contexts they touch reach
+    the plan instead of only the destination path.
+    """
+    out = subprocess.run(['git', 'diff', '--no-renames', '--name-only', f'{base_ref}...{head_ref}'],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
     return [p for p in out.splitlines() if p]
 
