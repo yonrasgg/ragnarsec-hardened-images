@@ -1,7 +1,10 @@
 """Image selection compatibility and complete dependency plans."""
 import importlib.util
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -146,6 +149,35 @@ class SelectImagePlan(unittest.TestCase):
     def test_unknown_explicit_selection_fails(self):
         with self.assertRaisesRegex(ValueError, 'unknown-image:ragnarsec-nope'):
             sel.plan('ragnarsec-nope', [], CATALOG)
+
+
+class ChangedPaths(unittest.TestCase):
+    def test_cross_recipe_rename_keeps_both_endpoints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.run(['git', *args], cwd=root, check=True,
+                                      capture_output=True, text=True).stdout.strip()
+
+            git('init', '-q')
+            git('config', 'user.email', 'test@example.invalid')
+            git('config', 'user.name', 'test')
+            (root / 'clamav').mkdir()
+            (root / 'clamav' / 'Dockerfile').write_text('FROM scratch\n')
+            git('add', '.')
+            git('commit', '-q', '-m', 'base')
+            base = git('rev-parse', 'HEAD')
+            (root / 'rabbitmq').mkdir()
+            git('mv', 'clamav/Dockerfile', 'rabbitmq/Dockerfile')
+            git('commit', '-q', '-m', 'rename')
+            head = git('rev-parse', 'HEAD')
+            with mock.patch.object(sel, 'ROOT', root):
+                paths = sel.changed_paths(base, head)
+
+        self.assertEqual(set(paths), {'clamav/Dockerfile', 'rabbitmq/Dockerfile'})
+        self.assertEqual(sel.images_for_paths(paths, CATALOG),
+                         ['ragnarsec-clamav', 'ragnarsec-rabbitmq'])
 
 
 if __name__ == '__main__':
