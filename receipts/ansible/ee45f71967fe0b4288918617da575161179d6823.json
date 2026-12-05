@@ -1,0 +1,78 @@
+{
+  "actor": "userone",
+  "ansible_version": "ansible-playbook [core 2.19.11]\n  config file = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ai-policy.20261205T225731Z/capture-workdir/ansible.cfg\n  configured module search path = ['/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ai-policy.20261205T225731Z/capture-workdir/home/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']\n  ansible python module location = /usr/lib/python3/dist-packages/ansible\n  ansible collection location = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ai-policy.20261205T225731Z/capture-workdir/home/.ansible/collections:/usr/share/ansible/collections\n  executable location = /usr/bin/ansible-playbook\n  python version = 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0] (/usr/bin/python3)\n  jinja version = 3.1.6\n  pyyaml version = 6.0.2 (with libyaml v0.2.5)\n",
+  "ansible_version_sha256": "e8b5f4f90ae02a01ed61e1c59d00a08b03b3e8a5d284c53c13a9821c2fc20a0d",
+  "chain": {
+    "prev_receipt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seq": 1
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--version"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ai-policy.20261205T225731Z/capture-workdir",
+      "finished_at": "2026-12-05T22:57:32Z",
+      "id": "C1",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-05T22:57:31Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e8b5f4f90ae02a01ed61e1c59d00a08b03b3e8a5d284c53c13a9821c2fc20a0d",
+      "sudo_required": false
+    },
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--syntax-check",
+        "-i",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ai-policy.20261205T225731Z/capture-workdir/inputs/sandbox-inventory.template.ini",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ai-policy.20261205T225731Z/capture-workdir/inputs/batch-all-services.yml",
+        "-e",
+        "@/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ai-policy.20261205T225731Z/capture-workdir/inputs/batch-services-41.yml",
+        "-e",
+        "batch_publish=false"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ai-policy.20261205T225731Z/capture-workdir",
+      "finished_at": "2026-12-05T22:57:33Z",
+      "id": "C2",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-05T22:57:32Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "99e3314f26345967e9e4bb7c7251233bc498d19077809bdf9fb1c2d2637a7ee9",
+      "sudo_required": false
+    }
+  ],
+  "completed_at": "2026-12-05T22:57:33Z",
+  "evidence_refs": [
+    "40-Evidence/Audits/change-validation/heimdall/20261205T225731Z-ai-policy/SHA256SUMS.captures"
+  ],
+  "host_id": "heimdall",
+  "inventory_sha": "20b4cdd906076247179a6b32fdd3e6dc71258272671af1e5719056d6f20700dd",
+  "observed_at": "2026-12-05T22:57:33Z",
+  "outputs_sha256": "7d423a68364fa1df28987ca80295b93fcb2f0d49c1d792f988bb7190b8ce9c80",
+  "owner_gates": [],
+  "playbook_sha": "c3a2f81f39eb75f4ad29e43b13cb97b4be27db5f1ab8107634df0459236069c4",
+  "result": "pass",
+  "run_id": "20261205T225731Z-ai-policy",
+  "schema": "ragnarsec.validation-receipt/1.1",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg2K/+w+q4kPec+J9htKwq/MG9PR\n+IfRJ0K0nRCbRLefoAAAAUcmFnbmFyc2VjLXJlY2VpcHQtdjEAAAAAAAAABnNoYTUxMgAA\nAFMAAAALc3NoLWVkMjU1MTkAAABAxOp20gPNqHgwfIC1NBwh70a2jV9c4wJQx62IbEj1rR\nak/bXJwVU3GvEG2qp3VQmIjhXezbUf6wMRwFZAWoyODg==\n-----END SSH SIGNATURE-----\n",
+  "signer": {
+    "identity": "heimdall:userone",
+    "key_id": "heimdall-userone-pilot-ed25519",
+    "mechanism": "ed25519-durable",
+    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINiv/sPquJD3nPifYbSsKvzBvT0fiH0SdCtJ0Qm0S3n6 ragnarsec-receipt-signer@heimdall\n"
+  },
+  "sudo_required": false,
+  "target_commit_sha": "ee45f71967fe0b4288918617da575161179d6823",
+  "target_tree_sha": "5ed53c71c02b637f374c5422827e9e77fe8c5c29",
+  "tree_assertion": {
+    "expected": "5ed53c71c02b637f374c5422827e9e77fe8c5c29",
+    "match": true,
+    "method": "supervisor-captures-and-git-parent",
+    "observed": "5ed53c71c02b637f374c5422827e9e77fe8c5c29"
+  },
+  "validation_profile": "syntax-v1"
+}
