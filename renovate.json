@@ -20,14 +20,22 @@
   "timezone": "Etc/UTC",
   "packageRules": [
     {
+      "description": "Catalog images are outputs of this pipeline, not upstream dependencies",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/yonrasgg/**"
+      ],
+      "enabled": false
+    },
+    {
       "matchDatasources": [
         "docker"
       ],
       "matchPackageNames": [
         "alpine",
-        "postgres",
-        "ghcr.io/yonrasgg/ragnarsec-base",
-        "ghcr.io/yonrasgg/ragnarsec-python-base"
+        "postgres"
       ],
       "versioning": "docker"
     },
