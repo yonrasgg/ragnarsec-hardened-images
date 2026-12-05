@@ -1,12 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "baseBranches": ["development"],
+  "baseBranches": [
+    "development"
+  ],
   "extends": [
     "config:best-practices",
     ":docker",
     "docker:enableMajor",
     ":semanticCommits",
-    ":pinDigests"
+    "docker:pinDigests"
   ],
   "labels": [
     "dependencies",
