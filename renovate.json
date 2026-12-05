@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "baseBranches": ["development"],
+  "baseBranchPatterns": [
+    "development"
+  ],
   "extends": [
     "config:best-practices",
     ":docker",
@@ -16,7 +18,7 @@
     "before 5am on monday"
   ],
   "timezone": "Etc/UTC",
-  "regexManagers": [],
+  "customManagers": [],
   "packageRules": [
     {
       "matchDatasources": [
