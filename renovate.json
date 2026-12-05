@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "baseBranches": ["development"],
+  "baseBranches": [
+    "development"
+  ],
   "branchPrefix": "fix/dependency-",
   "branchPrefixOld": "renovate/",
   "branchNameStrict": true,
@@ -9,7 +11,7 @@
     ":docker",
     "docker:enableMajor",
     ":semanticCommits",
-    ":pinDigests"
+    "docker:pinDigests"
   ],
   "labels": [
     "dependencies",
