@@ -1,8 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "baseBranches": [
-    "development"
-  ],
   "branchPrefix": "fix/dependency-",
   "branchPrefixOld": "renovate/",
   "branchNameStrict": true,
@@ -21,7 +18,6 @@
     "at any time"
   ],
   "timezone": "Etc/UTC",
-  "regexManagers": [],
   "packageRules": [
     {
       "matchDatasources": [
@@ -58,5 +54,9 @@
     "labels": [
       "security"
     ]
-  }
+  },
+  "baseBranchPatterns": [
+    "development"
+  ],
+  "customManagers": []
 }

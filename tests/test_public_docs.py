@@ -67,7 +67,7 @@ class DocumentationContractTests(unittest.TestCase):
 
     def test_dependency_updates_enter_only_development(self):
         config = json.loads((ROOT / 'renovate.json').read_text())
-        self.assertEqual(config['baseBranches'], ['development'])
+        self.assertEqual(config['baseBranchPatterns'], ['development'])
         self.assertEqual(config['branchPrefix'], 'fix/dependency-')
         self.assertEqual(config['branchPrefixOld'], 'renovate/')
         # Dependency topics must not introduce a second slash rejected by ingress.
