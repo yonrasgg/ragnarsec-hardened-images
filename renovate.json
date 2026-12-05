@@ -18,7 +18,7 @@
     "security"
   ],
   "schedule": [
-    "before 5am on monday"
+    "at any time"
   ],
   "timezone": "Etc/UTC",
   "regexManagers": [],
@@ -36,17 +36,17 @@
       "versioning": "docker"
     },
     {
-      "description": "Automerge non-major updates if CI passes",
+      "description": "Human and Codex review required; a passing CI receipt does not approve a supply-chain change",
       "matchUpdateTypes": [
         "minor",
         "patch",
         "digest"
       ],
-      "automerge": true,
+      "automerge": false,
       "automergeType": "pr"
     },
     {
-      "description": "Require manual review for major updates",
+      "description": "Human and Codex review required; a passing CI receipt does not approve a supply-chain change",
       "matchUpdateTypes": [
         "major"
       ],
