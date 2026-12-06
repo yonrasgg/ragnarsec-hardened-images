@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS sources
+FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS sources
 RUN apk add --no-cache ca-certificates=20261020-r0 curl=8.23.0-r0 gnupg=2.4.9-r1
 WORKDIR /materials
 COPY fetch-sources.sh openresty-release-key.asc ./
@@ -33,7 +33,7 @@ COPY --from=sources /materials/npm/docker/rootfs /src/rootfs
 COPY layout.cjs /tmp/layout.cjs
 RUN node /tmp/layout.cjs /src /pkg
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS openresty
+FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS openresty
 RUN apk add --no-cache build-base=0.5-r4 git=2.54.1-r0 perl=5.42.3-r0 \
       pcre2-dev=10.49-r0 openssl-dev=3.5.10-r0 zlib-dev=1.4-r0 \
       libmaxminddb-dev=1.13.3-r0 linux-headers=7.0.0-r1
@@ -61,14 +61,14 @@ RUN ./configure --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx \
     && make install DESTDIR=/stage \
     && find /stage/etc/nginx/luajit/lib -type f -name '*.a' -delete
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS certbot
+FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS certbot
 RUN apk add --no-cache python3=3.14.10-r1 py3-pip=26.1.2-r0 ca-certificates=20261020-r0
 COPY certbot-requirements.txt /tmp/requirements.txt
 RUN python3 -m pip --isolated install --only-binary=:all: --no-cache-dir --require-hashes \
       --index-url https://pypi.org/simple --target /opt/certbot -r /tmp/requirements.txt \
     && test ! -d /opt/certbot/pip
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 RUN apk add --no-cache libstdc++=15.2.0-r5 libgcc=15.2.0-r5 libatomic=15.2.0-r5 \
       pcre2=10.49-r0 openssl=3.5.10-r0 libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 \
       zlib=1.4-r0 libmaxminddb=1.13.3-r0 python3=3.14.10-r1 ca-certificates=20261020-r0 \
