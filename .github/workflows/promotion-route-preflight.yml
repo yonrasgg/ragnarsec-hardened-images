@@ -26,7 +26,7 @@ jobs:
   simulate:
     name: Simulate the full squash route (no merge authority)
     if: github.repository == 'yonrasgg/ragnarsec-hardened-images'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 8
     steps:
       - name: Validate trusted event data before any ref or manifest work

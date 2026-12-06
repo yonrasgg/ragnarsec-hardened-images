@@ -22,7 +22,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
       github.event.context == 'continuous-integration/jenkins/pr-head')
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
       - name: Read current GitHub metadata without changing state
