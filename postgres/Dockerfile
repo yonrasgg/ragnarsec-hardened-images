@@ -27,7 +27,7 @@ COPY --chmod=0444 conf/postgresql.conf conf/pg_hba.conf /etc/postgresql/
 
 # The base index contains an older libxml2. Install the reviewed Alpine fix.
 # The entrypoint already starts as postgres and does not need gosu.
-RUN apk add --no-cache libxml2=2.13.9-r3 \
+RUN apk add --no-cache libxml2=2.13.9-r5 \
     && rm -f /usr/local/bin/gosu
 
 USER postgres
