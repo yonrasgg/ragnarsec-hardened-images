@@ -443,6 +443,19 @@ GITLEAKS_CONFIG
     }
     success {
       echo 'Validation completed for the complete image plan. See stage logs for control results.'
+      script {
+        if (env.CHANGE_ID && env.CHANGE_TARGET == 'development') {
+          catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+            githubNotify account: 'yonrasgg',
+              repo: 'ragnarsec-hardened-images',
+              sha: env.GIT_COMMIT,
+              context: 'continuous-integration/jenkins/pr-head',
+              credentialsId: 'ragnarsec-github-ci-app',
+              description: "Jenkins validated PR #${env.CHANGE_ID}",
+              status: 'SUCCESS'
+          }
+        }
+      }
     }
     failure {
       echo 'Validation failed. Do not publish or merge on this build.'
