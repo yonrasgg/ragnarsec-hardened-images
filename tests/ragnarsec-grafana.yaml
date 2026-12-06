@@ -23,8 +23,14 @@ fileExistenceTests:
     gid: 1000
 
 commandTests:
+  - name: 'Removed bundled backends stay out'
+    command: 'sh'
+    args:
+      - '-c'
+      - 'for d in grafana-postgresql-datasource grafana-pyroscope-datasource jaeger loki mssql mysql opentsdb tempo; do test ! -e /usr/share/grafana/data/plugins-bundled/$d || exit 1; done'
+    exitCode: 0
   - name: 'Grafana Version'
     command: 'grafana'
     args: ['--version']
     exitCode: 0
-    expectedOutput: ['version']
+    expectedOutput: ['grafana version 13.3.2']
