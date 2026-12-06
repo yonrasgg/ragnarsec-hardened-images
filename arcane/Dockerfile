@@ -3,7 +3,7 @@
 # Upstream Arcane (BSD-3-Clause upstream; wrapper GPL-3.0).
 # Digest pinned to the reviewed multi-arch index; patching means moving to a new
 # upstream digest and re-scanning. Upstream is a shell-less distroless runtime.
-FROM ghcr.io/getarcaneapp/manager:v3.1.1@sha256:f12cfe86238b892956d945681613e9056676ca0cda0d980abacad033ebb72bee
+FROM ghcr.io/getarcaneapp/manager:v3.2.1@sha256:6901d20e2467685f152f649d0cccd3e6dd48ae1e44578b75139c4ac7920620f6
 
 ARG BUILD_DATE=1970-01-01T00:00:00Z
 ARG VCS_REF=local

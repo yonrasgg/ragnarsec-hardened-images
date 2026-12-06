@@ -1,8 +1,15 @@
 import unittest
 import json
+import os
+import subprocess
+import sys
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from jenkins_promotion_route import SOURCE
+
 HEADINGS = ('Purpose', 'Build inputs', 'Hardening declared', 'Patching', 'Controls and evidence', 'Using the image', 'License')
 
 class DocumentationContractTests(unittest.TestCase):
@@ -57,6 +64,50 @@ class DocumentationContractTests(unittest.TestCase):
     def test_dependency_schedule_uses_a_neutral_timezone(self):
         config = json.loads((ROOT / 'renovate.json').read_text())
         self.assertEqual(config['timezone'], 'Etc/UTC')
+
+    def test_dependency_updates_enter_only_development(self):
+        config = json.loads((ROOT / 'renovate.json').read_text())
+        self.assertEqual(config['baseBranchPatterns'], ['development'])
+        self.assertEqual(config['branchPrefix'], 'fix/dependency-')
+        self.assertEqual(config['branchPrefixOld'], 'renovate/')
+        # Dependency topics must not introduce a second slash rejected by ingress.
+        self.assertIs(config['branchNameStrict'], True)
+        rules = config['packageRules']
+        for rule in rules:
+            self.assertNotIn('branchPrefix', rule)
+            self.assertNotIn('baseBranches', rule)
+            self.assertNotIn('baseBranchPatterns', rule)
+            if rule.get('automerge'):
+                self.assertEqual(rule['automergeType'], 'pr')
+                self.assertLessEqual(set(rule['matchUpdateTypes']), {'minor', 'patch', 'digest'})
+        major = next(rule for rule in rules if rule.get('matchUpdateTypes') == ['major'])
+        self.assertIs(major['automerge'], False)
+
+    def test_dependency_branch_fixtures_pass_actual_ingress_and_merge_notification(self):
+        config = json.loads((ROOT / 'renovate.json').read_text())
+        workflow = (ROOT / '.github/workflows/staging-draft-merge-trigger.yml').read_text()
+        # This workflow contains one terminal shell step. Execute that actual
+        # script instead of duplicating its branch allowlist in the test.
+        marker = '        run: |\n'
+        self.assertEqual(workflow.count(marker), 1)
+        script = textwrap.dedent(workflow.split(marker, 1)[1])
+        accepted = [config['branchPrefix'] + topic for topic in (
+            'alpine-3.x', 'postgres-17.x', 'ghcr.io-yonrasgg-ragnarsec-base-digest',
+        )] + ['fix/manual-update', 'feat/new-service']
+        rejected = ['renovate/alpine-3.x', 'fix/dependency-ghcr.io/yonrasgg/base',
+                    'development', 'staging', 'main', 'sync/development-to-staging']
+        for branch in accepted + rejected:
+            with self.subTest(branch=branch):
+                expected = branch in accepted
+                self.assertEqual(bool(SOURCE.fullmatch(branch)), expected)
+                result = subprocess.run(
+                    ['bash', '--noprofile', '--norc', '-c', script],
+                    env={**os.environ, 'BASE_SHA': 'a' * 40, 'HEAD_SHA': 'b' * 40,
+                         'HEAD_REF': branch, 'PR_NUMBER': '17'},
+                    text=True, capture_output=True, timeout=10,
+                )
+                self.assertEqual(result.returncode == 0, expected, result.stderr)
+                self.assertEqual('merge-noted pr=17 ' in result.stdout, expected)
 
     def test_branch_model_is_documented(self):
         for name in ('README.md', 'CONTRIBUTING.md'):

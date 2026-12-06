@@ -117,3 +117,48 @@ def evaluate(expected, live, plan, checks, receipts):
     if lanes != set(plan):
         return _decision('incomplete-image-plan')
     return _decision('complete-evidence', ready=True)
+
+
+def evaluate_batch(expected, live, plan, checks, batch, *, expected_build):
+    """Evaluate one complete native build without inventing per-image run IDs.
+
+    The protected collector must authenticate expected_build and the batch,
+    attest control/scan execution, and supply the original plan/summary hashes.
+    This offline function only verifies those normalized bindings. It does not
+    turn candidate-authored artifacts into trusted attestations.
+    """
+    controls = evaluate(expected, live, {}, checks, [])
+    if not controls['ready']:
+        return controls
+    if not _valid_plan(plan) or not plan:
+        return _decision('invalid-image-plan')
+    from urllib.parse import urlsplit
+    if (not isinstance(expected_build, dict)
+            or set(expected_build) != {'number', 'url', 'plan_sha256', 'summary_sha256'}
+            or not _positive(expected_build.get('number'))
+            or not all(_hex(expected_build.get(key), 64)
+                       for key in ('plan_sha256', 'summary_sha256'))
+            or not isinstance(expected_build.get('url'), str)):
+        return _decision('invalid-reviewed-build')
+    try:
+        url = urlsplit(expected_build['url'])
+    except ValueError:
+        return _decision('invalid-reviewed-build')
+    if (url.scheme != 'https' or not url.netloc or url.username or url.password
+            or url.query or url.fragment
+            or not re.fullmatch(r'/job/[A-Za-z0-9_.-]+/job/PR-'
+                                + str(expected['pull_request']) + '/'
+                                + str(expected_build['number']) + '/', url.path)):
+        return _decision('invalid-reviewed-build')
+    if not isinstance(batch, dict) or batch.get('schema_version') != 2 \
+            or batch.get('kind') != 'native-validation-batch':
+        return _decision('unsupported-batch-contract')
+    if not _same_binding(expected, batch.get('binding')):
+        return _decision('receipt-binding-mismatch')
+    if (batch.get('app_id') != JENKINS_APP_ID or batch.get('publish') is not False
+            or batch.get('result') != 'success' or batch.get('build') != expected_build
+            or not _positive(batch.get('build', {}).get('number'))):
+        return _decision('unverified-image-batch')
+    images = sorted({image for dependency_images in plan.values() for image in dependency_images})
+    failure = _verify_rows(batch.get('rows'), images)
+    return _decision(failure) if failure else _decision('complete-evidence', ready=True)

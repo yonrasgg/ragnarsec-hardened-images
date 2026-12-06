@@ -1,0 +1,78 @@
+{
+  "actor": "userone",
+  "ansible_version": "ansible-playbook [core 2.19.11]\n  config file = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-isolated-workdir.20261205T003325Z/capture-workdir/ansible.cfg\n  configured module search path = ['/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-isolated-workdir.20261205T003325Z/capture-workdir/home/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']\n  ansible python module location = /usr/lib/python3/dist-packages/ansible\n  ansible collection location = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-isolated-workdir.20261205T003325Z/capture-workdir/home/.ansible/collections:/usr/share/ansible/collections\n  executable location = /usr/bin/ansible-playbook\n  python version = 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0] (/usr/bin/python3)\n  jinja version = 3.1.6\n  pyyaml version = 6.0.2 (with libyaml v0.2.5)\n",
+  "ansible_version_sha256": "d4da84b4919f4c70d06d26ca4fae0d2669f3c91b9e96a1f65cb6be8ffbd1b62a",
+  "chain": {
+    "prev_receipt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seq": 1
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--version"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-isolated-workdir.20261205T003325Z/capture-workdir",
+      "finished_at": "2026-12-05T00:33:27Z",
+      "id": "C1",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-05T00:33:26Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d4da84b4919f4c70d06d26ca4fae0d2669f3c91b9e96a1f65cb6be8ffbd1b62a",
+      "sudo_required": false
+    },
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--syntax-check",
+        "-i",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-isolated-workdir.20261205T003325Z/capture-workdir/inputs/sandbox-inventory.template.ini",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-isolated-workdir.20261205T003325Z/capture-workdir/inputs/batch-all-services.yml",
+        "-e",
+        "@/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-isolated-workdir.20261205T003325Z/capture-workdir/inputs/batch-services-41.yml",
+        "-e",
+        "batch_publish=false"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-isolated-workdir.20261205T003325Z/capture-workdir",
+      "finished_at": "2026-12-05T00:33:28Z",
+      "id": "C2",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-05T00:33:27Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "318aa5e5acdb1bb4ae50a1dae936df28b87a67a55d13abd0c2389f1a1d572abd",
+      "sudo_required": false
+    }
+  ],
+  "completed_at": "2026-12-05T00:33:28Z",
+  "evidence_refs": [
+    "40-Evidence/Audits/change-validation/heimdall/20261205T003325Z-isolated-workdir/SHA256SUMS.captures"
+  ],
+  "host_id": "heimdall",
+  "inventory_sha": "20b4cdd906076247179a6b32fdd3e6dc71258272671af1e5719056d6f20700dd",
+  "observed_at": "2026-12-05T00:33:28Z",
+  "outputs_sha256": "4868a179ff36403b266b9a52eefb981ed0d84020478330112706933d2bb5a397",
+  "owner_gates": [],
+  "playbook_sha": "c3a2f81f39eb75f4ad29e43b13cb97b4be27db5f1ab8107634df0459236069c4",
+  "result": "pass",
+  "run_id": "20261205T003325Z-isolated-workdir",
+  "schema": "ragnarsec.validation-receipt/1.1",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg2K/+w+q4kPec+J9htKwq/MG9PR\n+IfRJ0K0nRCbRLefoAAAAUcmFnbmFyc2VjLXJlY2VpcHQtdjEAAAAAAAAABnNoYTUxMgAA\nAFMAAAALc3NoLWVkMjU1MTkAAABAE0Q2flB6E0Ok0POJEt8RgqXVN6fKP2XrV+Sx2ndheF\nNep/gcowpEvC9URn4O3t3ec/Ov+jasaej/sPtLDnbICg==\n-----END SSH SIGNATURE-----\n",
+  "signer": {
+    "identity": "heimdall:userone",
+    "key_id": "heimdall-userone-pilot-ed25519",
+    "mechanism": "ed25519-durable",
+    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINiv/sPquJD3nPifYbSsKvzBvT0fiH0SdCtJ0Qm0S3n6 ragnarsec-receipt-signer@heimdall\n"
+  },
+  "sudo_required": false,
+  "target_commit_sha": "a3b6cff9c7f52a49fe86dd63138ac1d6b2b65a88",
+  "target_tree_sha": "0c7f8d9b433418035062d797eb4a1b1a7b9ed199",
+  "tree_assertion": {
+    "expected": "0c7f8d9b433418035062d797eb4a1b1a7b9ed199",
+    "match": true,
+    "method": "supervisor-captures-and-git-parent",
+    "observed": "0c7f8d9b433418035062d797eb4a1b1a7b9ed199"
+  },
+  "validation_profile": "syntax-v1"
+}

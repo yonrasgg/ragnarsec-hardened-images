@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Base image: Official Postgres 15 Alpine
-FROM postgres:15-alpine@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d
+FROM postgres:15-alpine@sha256:71280c83ff4f237f613c69f706729310e1ab65f70f6c06824bc53ba6b7480875
 
 # OCI metadata (build-time args populated by CI; defaults for local builds)
 ARG BUILD_DATE=1970-01-01T00:00:00Z
@@ -25,9 +25,11 @@ LABEL org.opencontainers.image.source="https://github.com/yonrasgg/ragnarsec-har
 # Keep configuration readable by the service without granting write access.
 COPY --chmod=0444 conf/postgresql.conf conf/pg_hba.conf /etc/postgresql/
 
-# The base index contains an older libxml2. Install the reviewed Alpine fix.
+# The base index carries older libxml2 and HIGH-vulnerable busybox/openssl.
+# Install the reviewed Alpine fixes explicitly.
 # The entrypoint already starts as postgres and does not need gosu.
-RUN apk add --no-cache libxml2=2.13.9-r3 \
+RUN apk add --no-cache libxml2=2.13.9-r5 busybox=1.37.0-r32 \
+        libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
     && rm -f /usr/local/bin/gosu
 
 USER postgres
