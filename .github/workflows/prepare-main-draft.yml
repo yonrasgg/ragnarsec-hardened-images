@@ -22,7 +22,7 @@ jobs:
       github.event.workflow_run.head_branch == 'staging' &&
       github.event.workflow_run.head_repository.id == 1426336836 &&
       github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -50,7 +50,7 @@ jobs:
     if: >-
       needs.preflight.outputs.plan != '' &&
       vars.RAGNARSEC_CREATE_MAIN_DRAFTS == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     environment: ansible-ci
     permissions:

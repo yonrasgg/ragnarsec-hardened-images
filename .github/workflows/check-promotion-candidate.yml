@@ -25,7 +25,7 @@ jobs:
   verify-promotion:
     name: Verify exact promotion candidate (Actions)
     if: github.repository == 'yonrasgg/ragnarsec-hardened-images'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 8
     env:
       TRANSITION_POLICY: 326546a32c000ed16abe78767152323770a9e232
