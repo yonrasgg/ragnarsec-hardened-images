@@ -51,7 +51,7 @@ commandTests:
     command: 'sh'
     args:
       - '-c'
-      - 'set -e; rm -rf /tmp/tarpack; mkdir -p /tmp/tarpack; cd /tmp/tarpack; printf "%s\n" "{\"name\":\"smoke\",\"version\":\"1.0.0\"}" > package.json; npm pack --silent >/dev/null; test -s smoke-1.0.0.tgz
+      - 'set -e; rm -rf /tmp/tarpack; mkdir -p /tmp/tarpack; cd /tmp/tarpack; printf "%s\n" "{\"name\":\"smoke\",\"version\":\"1.0.0\"}" > package.json; npm pack --silent >/dev/null; test -s smoke-1.0.0.tgz'
   - name: 'VEX scope: no installed setuptools 70.3.0 and no vendored package index'
     command: 'sh'
     args:
