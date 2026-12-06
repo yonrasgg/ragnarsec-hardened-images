@@ -36,9 +36,9 @@ RUN apk upgrade --no-cache && \
 # Alpine's buildkit package only ships buildkitd, so the upstream release is used
 # to keep both the daemon and the CLI available to consumers.
 ARG TARGETARCH
-ARG BUILDKIT_VERSION=0.34.0
-ARG BUILDKIT_SHA256_AMD64=14813b1fb2a40082114e6d386c6fc5e7dd5298176ce7ee1a18bc33e73e109ac3
-ARG BUILDKIT_SHA256_ARM64=0619ca3e3205a32ea2beb115e0242136e4a0716cc1917ba0ceaa4ef4d52382c9
+ARG BUILDKIT_VERSION=0.35.1
+ARG BUILDKIT_SHA256_AMD64=b248c2b91698aafef11818fe8b681dc5e341581f7d5676709ff45ca1f29b0408
+ARG BUILDKIT_SHA256_ARM64=46c7d1799250bd8b31266ed718715ab9d3464bad0455d5bfbe48e2eeb92ca965
 RUN case "${TARGETARCH:-amd64}" in \
         "amd64") asset="buildkit-v${BUILDKIT_VERSION}.linux-amd64.tar.gz"; sha="${BUILDKIT_SHA256_AMD64}" ;; \
         "arm64") asset="buildkit-v${BUILDKIT_VERSION}.linux-arm64.tar.gz"; sha="${BUILDKIT_SHA256_ARM64}" ;; \

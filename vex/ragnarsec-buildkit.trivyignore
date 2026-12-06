@@ -1,0 +1,30 @@
+# Owner-approved waiver 2026-12-06: buildkit v0.35.1 (latest) is built with a
+# Go toolchain and vendored modules that Trivy flags HIGH; no newer release
+# fixes them yet. Build-time daemon in the isolated CI network.
+# Revisit with the next buildkit release; entries expire automatically.
+CVE-2026-111943 exp:2027-02-28
+CVE-2026-17106 exp:2027-02-28
+CVE-2026-25679 exp:2027-02-28
+CVE-2026-27145 exp:2027-02-28
+CVE-2026-32280 exp:2027-02-28
+CVE-2026-32281 exp:2027-02-28
+CVE-2026-32283 exp:2027-02-28
+CVE-2026-33811 exp:2027-02-28
+CVE-2026-33814 exp:2027-02-28
+CVE-2026-33818 exp:2027-02-28
+CVE-2026-39820 exp:2027-02-28
+CVE-2026-39821 exp:2027-02-28
+CVE-2026-39822 exp:2027-02-28
+CVE-2026-39836 exp:2027-02-28
+CVE-2026-42499 exp:2027-02-28
+CVE-2026-42504 exp:2027-02-28
+CVE-2026-46600 exp:2027-02-28
+CVE-2026-56853 exp:2027-02-28
+CVE-2026-56858 exp:2027-02-28
+CVE-2026-56859 exp:2027-02-28
+CVE-2026-56860 exp:2027-02-28
+CVE-2026-56862 exp:2027-02-28
+CVE-2026-78661 exp:2027-02-28
+CVE-2026-78667 exp:2027-02-28
+CVE-2026-78669 exp:2027-02-28
+CVE-2026-97031 exp:2027-02-28
