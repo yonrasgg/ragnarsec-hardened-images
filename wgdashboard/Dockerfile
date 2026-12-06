@@ -9,7 +9,7 @@
 
 # Rebuild the v4.3.4 admin UI on the builder's native architecture.
 # Only the generated static files are copied into the runtime image.
-FROM --platform=$BUILDPLATFORM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS dashboard-ui
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS dashboard-ui
 WORKDIR /frontend/app
 ADD --checksum=sha256:3e14da8d9e3ea94f4bb0c7e8c0f1fbf39a730d57dcc698235acf8427e662c394 \
     https://codeload.github.com/WGDashboard/WGDashboard/tar.gz/0018a9b1e280f8a09a63d63d32866a56047d6570 \
