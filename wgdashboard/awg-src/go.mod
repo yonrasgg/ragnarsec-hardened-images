@@ -3,7 +3,7 @@ module github.com/amnezia-vpn/amneziawg-go/v3
 go 1.26.0
 
 require (
-	github.com/goccy/go-yaml v1.17.1
+	github.com/goccy/go-yaml v1.19.2
 	go.uber.org/atomic v1.11.0
 	golang.getoutline.org/sdk v0.0.23
 	golang.getoutline.org/sdk/x v0.2.0
