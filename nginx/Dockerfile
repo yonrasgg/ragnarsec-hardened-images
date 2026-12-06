@@ -21,7 +21,7 @@ USER root
 # reviewed separately instead of upgrading the entire inherited filesystem.
 RUN apk add --no-cache \
     nginx=1.30.7-r0 \
-    openssl=3.5.9-r1 \
+    openssl=3.5.10-r0 \
     pcre2=10.49-r0
 
 # Configure Nginx
