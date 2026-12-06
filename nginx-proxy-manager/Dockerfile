@@ -6,7 +6,7 @@ WORKDIR /materials
 COPY fetch-sources.sh openresty-release-key.asc ./
 RUN sh fetch-sources.sh
 
-FROM docker.io/library/node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node-build
+FROM docker.io/library/node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS node-build
 RUN apk add --no-cache python3=3.14.10-r1 make=4.4.1-r4 g++=15.2.0-r5 patch=2.8.1-r0
 COPY --from=sources /materials/yarn.tgz /tmp/yarn.tgz
 RUN mkdir -p /opt/yarn && tar -xzf /tmp/yarn.tgz --strip-components=1 -C /opt/yarn
