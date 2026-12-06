@@ -1,7 +1,7 @@
 ARG BASE_TAG=latest
 
 # Builder stage for downloading binary
-FROM alpine:3.21 AS builder
+FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab AS builder
 ARG TARGETARCH
 ARG REDIS_EXPORTER_VERSION=v1.99.0
 WORKDIR /tmp
