@@ -7,7 +7,7 @@ COPY fetch-sources.sh openresty-release-key.asc ./
 RUN sh fetch-sources.sh
 
 FROM docker.io/library/node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node-build
-RUN apk add --no-cache python3=3.14.10-r1 make=4.4.1-r4 g++=15.2.0-r5 patch=2.8.1-r0
+RUN apk add --no-cache python3=3.14.10-r2 make=4.4.1-r4 g++=15.2.0-r5 patch=2.8.1-r0
 COPY --from=sources /materials/yarn.tgz /tmp/yarn.tgz
 RUN mkdir -p /opt/yarn && tar -xzf /tmp/yarn.tgz --strip-components=1 -C /opt/yarn
 WORKDIR /src
@@ -62,21 +62,34 @@ RUN ./configure --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx \
     && find /stage/etc/nginx/luajit/lib -type f -name '*.a' -delete
 
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS certbot
-RUN apk add --no-cache python3=3.14.10-r1 py3-pip=26.1.2-r0 ca-certificates=20261020-r0
+RUN apk add --no-cache python3=3.14.10-r2 py3-pip=26.1.2-r1 ca-certificates=20261020-r0
 COPY certbot-requirements.txt /tmp/requirements.txt
 RUN python3 -m pip --isolated install --only-binary=:all: --no-cache-dir --require-hashes \
       --index-url https://pypi.org/simple --target /opt/certbot -r /tmp/requirements.txt \
     && test ! -d /opt/certbot/pip
 
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
-RUN apk add --no-cache libstdc++=15.2.0-r5 libgcc=15.2.0-r5 libatomic=15.2.0-r5 \
+RUN apk add --no-cache busybox=1.37.0-r32 libstdc++=15.2.0-r5 libgcc=15.2.0-r5 libatomic=15.2.0-r5 \
       pcre2=10.49-r0 openssl=3.5.10-r0 libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 \
-      zlib=1.4-r0 libmaxminddb=1.13.3-r0 python3=3.14.10-r1 ca-certificates=20261020-r0 \
+      zlib=1.4-r0 libmaxminddb=1.13.3-r0 python3=3.14.10-r2 ca-certificates=20261020-r0 \
       tini=0.19.0-r3 logrotate=3.22.0-r0 \
     && addgroup -g 1000 npm && adduser -D -H -u 1000 -G npm npm \
     && mkdir -p /data /etc/letsencrypt && chown 1000:1000 /data /etc/letsencrypt
 COPY --from=node-build /usr/local/bin/node /usr/local/bin/node
 COPY --from=application /pkg/ /
+# npm's tar 7.x line is still pinned by sqlite3, node-gyp and archiver
+# (^7.5.10 / ^7.5.4 / 6.2.1); tar 8.x is where the remaining fixes live and is
+# not range-compatible. Vendor the latest compatible 7.x and verify its digest.
+ARG TAR_VERSION=7.5.24
+ARG TAR_SHA256=c6720e7bb10839d1bc01261741b12ec0e5f46d16f15f5e5691ce6bae561d85f6
+RUN wget -q -O /tmp/tar.tgz "https://registry.npmjs.org/tar/-/tar-${TAR_VERSION}.tgz" && \
+    printf '%s  %s\n' "${TAR_SHA256}" /tmp/tar.tgz > /tmp/tar.tgz.sha256 && \
+    sha256sum -c /tmp/tar.tgz.sha256 && \
+    rm -rf /app/node_modules/tar && \
+    mkdir -p /app/node_modules/tar && \
+    tar -xzf /tmp/tar.tgz -C /app/node_modules/tar --strip-components=1 && \
+    rm -f /tmp/tar.tgz /tmp/tar.tgz.sha256 && \
+    node -e "console.log(require('/app/node_modules/tar/package.json').version)"
 COPY --from=openresty /stage/usr/sbin/nginx /usr/sbin/nginx
 COPY --from=openresty /stage/usr/lib/nginx/modules/ngx_http_geoip2_module.so /usr/lib/nginx/modules/
 COPY --from=openresty /stage/etc/nginx/luajit/lib/ /etc/nginx/luajit/lib/
