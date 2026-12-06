@@ -207,6 +207,214 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-111943",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-17106",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-25679",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-27145",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-32280",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-32281",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-32283",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-33811",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-33814",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-33818",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-39820",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-39821",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-39822",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-39836",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-42499",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-42504",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-46600",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56853",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56858",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56859",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56860",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56862",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-78661",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-78667",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-78669",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-97031",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
     }
   ]
 }
