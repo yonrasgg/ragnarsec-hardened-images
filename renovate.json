@@ -55,6 +55,18 @@
         "major"
       ],
       "automerge": false
+    },
+    {
+      "description": "One reviewed pull request for non-major dependency updates",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "groupName": "dependencies (non-major)",
+      "groupSlug": "deps-non-major"
     }
   ],
   "vulnerabilityAlerts": {
