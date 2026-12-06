@@ -35,7 +35,7 @@ RUN node /tmp/layout.cjs /src /pkg
 
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS openresty
 RUN apk add --no-cache build-base=0.5-r4 git=2.54.1-r0 perl=5.42.3-r0 \
-      pcre2-dev=10.49-r0 openssl-dev=3.5.9-r1 zlib-dev=1.4-r0 \
+      pcre2-dev=10.49-r0 openssl-dev=3.5.10-r0 zlib-dev=1.4-r0 \
       libmaxminddb-dev=1.13.3-r0 linux-headers=7.0.0-r1
 COPY --from=sources /materials/openresty /source/openresty
 COPY --from=sources /materials/geoip2 /source/geoip2
@@ -70,7 +70,7 @@ RUN python3 -m pip --isolated install --only-binary=:all: --no-cache-dir --requi
 
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
 RUN apk add --no-cache libstdc++=15.2.0-r5 libgcc=15.2.0-r5 libatomic=15.2.0-r5 \
-      pcre2=10.49-r0 openssl=3.5.9-r1 libssl3=3.5.9-r1 libcrypto3=3.5.9-r1 \
+      pcre2=10.49-r0 openssl=3.5.10-r0 libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 \
       zlib=1.4-r0 libmaxminddb=1.13.3-r0 python3=3.14.10-r1 ca-certificates=20261020-r0 \
       tini=0.19.0-r3 logrotate=3.22.0-r0 \
     && addgroup -g 1000 npm && adduser -D -H -u 1000 -G npm npm \
