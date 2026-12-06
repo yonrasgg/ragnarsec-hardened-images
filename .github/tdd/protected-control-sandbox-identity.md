@@ -1,7 +1,7 @@
 # Protected contract sandbox identity
 
 Date: 2026-12-05
-Scope: protected native qualification hosts (`odin`, `jenkins-arm64-pilot`).
+Scope: protected native qualification hosts (AMD64 and ARM64 agents).
 
 The protected contract suite runs inside `bwrap --unshare-all` with uid 0 mapped
 into a private user namespace. The sandbox mounted `/etc` empty, so `getpwuid(0)`

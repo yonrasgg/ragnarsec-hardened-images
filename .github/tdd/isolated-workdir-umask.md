@@ -1,7 +1,7 @@
 # Isolated qualification workdir and umask
 
 Date: 2026-12-05
-Scope: protected native qualification hosts (`odin`, `jenkins-arm64-pilot`).
+Scope: protected native qualification hosts (AMD64 and ARM64 agents).
 
 The protected host broker creates the per-run work directory with
 `mkdir(mode=0o710)` and then gives it to `root:1210`. Under the pipeline umask
