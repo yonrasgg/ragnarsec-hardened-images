@@ -42,6 +42,16 @@ commandTests:
     args: ['-p', 'require("/usr/local/lib/node_modules/npm/node_modules/undici/package.json").version']
     expectedOutput: ['6.29.1']
     exitCode: 0
+  - name: 'Pinned npm tar is not vulnerable'
+    command: 'node'
+    args: ['-p', 'require("/usr/local/lib/node_modules/npm/node_modules/tar/package.json").version']
+    expectedOutput: ['8.0.2']
+    exitCode: 0
+  - name: 'npm pack works with the vendored tar'
+    command: 'sh'
+    args:
+      - '-c'
+      - 'set -e; rm -rf /tmp/tarpack; mkdir -p /tmp/tarpack; cd /tmp/tarpack; printf "%s\n" "{\"name\":\"smoke\",\"version\":\"1.0.0\"}" > package.json; npm pack --silent >/dev/null; test -s smoke-1.0.0.tgz
   - name: 'VEX scope: no installed setuptools 70.3.0 and no vendored package index'
     command: 'sh'
     args:
