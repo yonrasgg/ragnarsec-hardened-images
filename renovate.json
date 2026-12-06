@@ -67,6 +67,17 @@
       ],
       "groupName": "dependencies (non-major)",
       "groupSlug": "deps-non-major"
+    },
+    {
+      "description": "Alpine moves need coordinated digest, package pins and label changes",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "alpine"
+      ],
+      "groupName": "alpine base image",
+      "groupSlug": "alpine-base"
     }
   ],
   "vulnerabilityAlerts": {
