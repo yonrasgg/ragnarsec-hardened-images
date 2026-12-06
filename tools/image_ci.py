@@ -504,10 +504,12 @@ def validate(selected, tag, output, *, binding=None):
                     '--image', ref, '--config', str(test))
             if name == 'ragnarsec-nginx-proxy-manager':
                 command('bash', str(ROOT / 'nginx-proxy-manager' / 'test-runtime.sh'), image_id)
+            waiver = ROOT / VEX_DIR / (name + '.trivyignore')
             scan = ['trivy', 'image', *db_args, *trivy_checks_args(),
                     '--scanners', 'vuln,secret,misconfig', '--severity', 'HIGH,CRITICAL',
                     '--exit-code', '1', '--exit-on-eol', '1', '--image-config-scanners',
-                    'misconfig,secret', '--ignorefile', '/dev/null']
+                    'misconfig,secret', '--ignorefile',
+                    str(waiver) if waiver.is_file() else '/dev/null']
             if vex_file:
                 scan += ['--vex', vex_file]
             command(*scan, ref)

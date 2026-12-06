@@ -55,6 +55,158 @@
       "owner": "geovanny",
       "expires": "2027-02-20",
       "evidence": "vex/ragnarsec-scanopy.openvex.json"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140229",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140230",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140231",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140234",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140235",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140236",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140238",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140239",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140240",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140241",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140244",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140245",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140246",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140247",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140248",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140249",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140250",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140251",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140252",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
     }
   ]
 }
