@@ -8,7 +8,7 @@ describes an image interface, not a deployed service or a published digest.
 
 ## Build inputs
 
-- `FROM ghcr.io/getarcaneapp/manager:v3.1.1@sha256:f12cfe86238b892956d945681613e9056676ca0cda0d980abacad033ebb72bee`
+- `FROM ghcr.io/getarcaneapp/manager:v3.2.1@sha256:6901d20e2467685f152f649d0cccd3e6dd48ae1e44578b75139c4ac7920620f6`
   (attested upstream multi-arch index; `linux/amd64` and `linux/arm64`).
 - The published v3 manager image includes `containerd/containerd/v2` v2.4.2
   in its upstream source dependency graph. The v2.17.3 image was blocked by
@@ -19,7 +19,7 @@ describes an image interface, not a deployed service or a published digest.
 - Upstream runtime: static Go binary on a Debian trixie distroless rootfs.
   No shell, no package manager, no `apk`/`apt` upgrade path.
 - The historical v2.17.3 `linux/amd64` size was **166,476,099 bytes**. Recheck
-  the size limit on both v3.1.1 platforms; do not copy the historical value.
+  the size limit on both v3.2.1 platforms; do not copy the historical value.
 - Wrapper runtime user: `1000:1000` (overrides upstream `0:0`). Upstream can
   drop to `PUID`/`PGID`; this wrapper does not use that path.
 
