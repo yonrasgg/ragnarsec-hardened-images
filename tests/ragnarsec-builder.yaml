@@ -45,7 +45,7 @@ commandTests:
   - name: 'Pinned npm tar is not vulnerable'
     command: 'node'
     args: ['-p', 'require("/usr/local/lib/node_modules/npm/node_modules/tar/package.json").version']
-    expectedOutput: ['8.0.2']
+    expectedOutput: ['7.5.24']
     exitCode: 0
   - name: 'npm pack works with the vendored tar'
     command: 'sh'
