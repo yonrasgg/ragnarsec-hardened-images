@@ -1,0 +1,4 @@
+# Owner-approved waiver 2026-12-06: Grafana 13.3.2 is the latest OSS release and
+# still vendors openfga v1.18.3; the fix lands in openfga 1.23.0 and no Grafana
+# release ships it yet. Tracked for the next Grafana release; expires automatically.
+CVE-2026-137181 exp:2027-02-28

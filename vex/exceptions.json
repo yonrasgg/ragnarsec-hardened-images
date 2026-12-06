@@ -415,6 +415,14 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-grafana",
+      "cve": "CVE-2026-137181",
+      "justification": "Owner waiver: Grafana 13.3.2 (latest OSS) vendors openfga v1.18.3; the fix requires openfga 1.23.0 and no Grafana release ships it yet. Tracked for the next Grafana release.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-grafana.trivyignore"
     }
   ]
 }

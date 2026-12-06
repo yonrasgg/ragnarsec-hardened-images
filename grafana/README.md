@@ -17,7 +17,11 @@ support status of upstream versions must be checked before building.
 ## Hardening declared
 
 - Last `USER` instruction: `ragnarsec`; verify the effective image user after building.
-- The Dockerfile pins APK inputs to versions available for AMD64 and ARM64.
+- The Dockerfile installs the reviewed upstream Grafana OSS tarball and verifies it
+  against a pinned SHA-256 for AMD64 and ARM64.
+- The bundled backend binaries of eight datasource plugins (postgresql, pyroscope,
+  jaeger, loki, mssql, mysql, opentsdb, tempo) are removed because they ship stale
+  Go dependencies. Bake a reviewed plugin if one of those datasources is required.
 - Permission or ownership adjustments are present; review their exact paths and effect in the Dockerfile.
 
 These are static observations, not proof of runtime isolation or vulnerability remediation.
