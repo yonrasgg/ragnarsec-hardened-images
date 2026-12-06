@@ -121,6 +121,9 @@ pipeline {
 
       stage('Provenance') {
         steps {
+          script {
+            publishGithubStatus('PENDING', "Jenkins validation started for PR #${env.CHANGE_ID}")
+          }
           sh '''
             set -euo pipefail
             python3 tools/ci_docker_endpoint.py
@@ -443,14 +446,35 @@ GITLEAKS_CONFIG
     }
     success {
       echo 'Validation completed for the complete image plan. See stage logs for control results.'
+      script {
+        publishGithubStatus('SUCCESS', "Jenkins validated PR #${env.CHANGE_ID}")
+      }
     }
     failure {
       echo 'Validation failed. Do not publish or merge on this build.'
+      script {
+        publishGithubStatus('FAILURE', "Jenkins validation failed for PR #${env.CHANGE_ID}")
+      }
     }
   }
 }
 
 // Validation of one platform on its native agent. Called from the parallel matrix.
+def publishGithubStatus(String state, String message) {
+  if (!env.CHANGE_ID || env.CHANGE_TARGET != 'development') {
+    return
+  }
+  step([$class: 'GitHubCommitStatusSetter',
+    reposSource: [$class: 'ManuallyEnteredRepositorySource',
+                  url: 'https://github.com/yonrasgg/ragnarsec-hardened-images'],
+    commitShaSource: [$class: 'ManuallyEnteredShaSource', sha: env.GIT_COMMIT],
+    contextSource: [$class: 'ManuallyEnteredCommitContextSource',
+                    context: 'continuous-integration/jenkins/pr-head'],
+    errorHandlers: [[$class: 'ShallowAnyErrorHandler']],
+    statusResultSource: [$class: 'ConditionalStatusResultSource',
+      results: [[$class: 'AnyBuildResult', message: message, state: state]]]])
+}
+
 def validatePlatform() {
   sh '''
     set -euo pipefail
