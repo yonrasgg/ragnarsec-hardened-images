@@ -1,7 +1,7 @@
 # Rootless Docker PATH for the isolated qualification child
 
 Date: 2026-12-05
-Scope: `odin` (linux/amd64) and `jenkins-arm64-pilot` (linux/arm64).
+Scope: the AMD64 (linux/amd64) and ARM64 (linux/arm64) qualification hosts.
 
 The isolated child runs with `PATH=/usr/bin:/bin`. `dockerd-rootless.sh` starts
 rootlesskit and then `nsenter ... sysctl -w net.ipv4.ip_forward=1`; `sysctl` and
