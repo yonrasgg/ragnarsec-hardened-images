@@ -423,6 +423,158 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-grafana.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140229",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140230",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140231",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140234",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140235",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140236",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140238",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140239",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140240",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140241",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140244",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140245",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140246",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140247",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140248",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140249",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140250",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140251",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140252",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
     }
   ]
 }

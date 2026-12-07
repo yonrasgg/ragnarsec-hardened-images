@@ -16,7 +16,7 @@
   },
   "ragnarsec-nginx": {
     "packages": {
-      "nginx": "1.30.7-r0",
+      "nginx": "1.30.8-r2",
       "openssl": "3.5.10-r0",
       "pcre2": "10.49-r0"
     }
