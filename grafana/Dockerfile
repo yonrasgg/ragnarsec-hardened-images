@@ -13,6 +13,7 @@ RUN rm -rf /usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource
            /usr/share/grafana/data/plugins-bundled/mysql \
            /usr/share/grafana/data/plugins-bundled/opentsdb \
            /usr/share/grafana/data/plugins-bundled/tempo
+USER 472:0
 
 FROM ghcr.io/yonrasgg/ragnarsec-base:${BASE_TAG}
 
