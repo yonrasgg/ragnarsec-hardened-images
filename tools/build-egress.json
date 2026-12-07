@@ -20,8 +20,7 @@
     "registry.yarnpkg.com",
     "pypi.org",
     "files.pythonhosted.org",
-    "dl-cdn.alpinelinux.org",
-    "dl.grafana.com"
+    "dl-cdn.alpinelinux.org"
   ],
   "implicit_by_base": {
     "alpine": [
