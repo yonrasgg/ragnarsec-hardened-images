@@ -327,6 +327,9 @@ def build_proxy_args():
                  for arg in ('--build-arg', f'{name}={value}'))
 
 
+TRIVY_TIMEOUT = '20m'
+
+
 def trivy_db_args():
     if staging_egress_required():
         return ('--db-repository', 'ghcr.io/aquasecurity/trivy-db:2',
@@ -505,7 +508,9 @@ def validate(selected, tag, output, *, binding=None):
             if name == 'ragnarsec-nginx-proxy-manager':
                 command('bash', str(ROOT / 'nginx-proxy-manager' / 'test-runtime.sh'), image_id)
             waiver = ROOT / VEX_DIR / (name + '.trivyignore')
-            scan = ['trivy', 'image', *db_args, *trivy_checks_args(),
+            # A slow registry must not turn a clean image into a gate failure:
+            # Trivy's default 5m timeout covers the vulnerability DB download.
+            scan = ['trivy', 'image', '--timeout', TRIVY_TIMEOUT, *db_args, *trivy_checks_args(),
                     '--scanners', 'vuln,secret,misconfig', '--severity', 'HIGH,CRITICAL',
                     '--exit-code', '1', '--exit-on-eol', '1', '--image-config-scanners',
                     'misconfig,secret', '--ignorefile',
@@ -513,9 +518,9 @@ def validate(selected, tag, output, *, binding=None):
             if vex_file:
                 scan += ['--vex', vex_file]
             command(*scan, ref)
-            command('trivy', 'image', *db_args, '--scanners', 'license', '--format', 'table', '--exit-code', '0', ref)
+            command('trivy', 'image', '--timeout', TRIVY_TIMEOUT, *db_args, '--scanners', 'license', '--format', 'table', '--exit-code', '0', ref)
             sbom = output / (name + '.' + suffix + '.cdx.json')
-            command('trivy', 'image', *db_args, '--format', 'cyclonedx', '--output', str(sbom), ref)
+            command('trivy', 'image', '--timeout', TRIVY_TIMEOUT, *db_args, '--format', 'cyclonedx', '--output', str(sbom), ref)
             if name == 'ragnarsec-base-min':
                 require_base_min_inventory(sbom)
             if name == 'ragnarsec-nginx-proxy-manager':
