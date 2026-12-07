@@ -1,0 +1,16 @@
+# Owner-approved waiver 2026-12-06 for an IaC tooling image. openTofu 1.13.11
+# (latest) and conftest 0.71.1 (latest) still ship Go dependencies Trivy flags
+# HIGH; python-ecdsa 0.19.2 has no fixed release and pip vendors setuptools
+# 70.3.0 in pkg_resources only. These are CLI tools, not network services.
+# Revisit with each upstream release; entries expire automatically.
+CVE-2026-111943 exp:2027-02-28
+CVE-2026-116587 exp:2027-02-28
+CVE-2024-23342 exp:2027-02-28
+CVE-2025-47273 exp:2027-02-28
+CVE-2026-56864 exp:2027-02-28
+CVE-2026-56865 exp:2027-02-28
+CVE-2026-78661 exp:2027-02-28
+CVE-2026-78667 exp:2027-02-28
+CVE-2026-78669 exp:2027-02-28
+CVE-2026-84445 exp:2027-02-28
+CVE-2026-97031 exp:2027-02-28

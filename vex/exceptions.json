@@ -575,6 +575,94 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-111943",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-116587",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2024-23342",
+      "justification": "python-ecdsa 0.19.2 has no fixed release upstream; checkov dependency in a CLI tool.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2025-47273",
+      "justification": "pip vendors only pkg_resources from setuptools 70.3.0; vulnerable index/upload code absent.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-56864",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-56865",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-78661",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-78667",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-78669",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-84445",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97031",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
     }
   ]
 }
