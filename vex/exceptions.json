@@ -663,6 +663,22 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140118",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140118",
+      "justification": "Owner waiver: npm tar 8.0.0 fixes this and is not range-compatible with sqlite3/node-gyp; 7.5.24 is vendored and the package is only required by install-time code.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
     }
   ]
 }
