@@ -679,6 +679,22 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140119",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140119",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
     }
   ]
 }
