@@ -1,6 +1,7 @@
 # Owner-approved waiver 2026-12-06: npm 12 bundles tar 7.5.x and tar 8.x
 # breaks npm pack; no npm release ships tar >= 8 yet. Build-time tool only.
 # Revisit with the next npm major; entries expire automatically.
+CVE-2026-140119 exp:2027-02-28
 CVE-2026-140118 exp:2027-02-28
 CVE-2026-140229 exp:2027-02-28
 CVE-2026-140230 exp:2027-02-28

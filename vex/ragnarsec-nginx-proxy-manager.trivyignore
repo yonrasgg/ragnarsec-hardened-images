@@ -4,6 +4,7 @@
 # no shipped runtime code requires npm tar. tar 8.x is outside the ranges
 # sqlite3 (^7.5.10) and node-gyp (^7.5.4) declare, so tar 7.5.24 is vendored and
 # fixes CVE-2026-140242. Revisit with the next upstream dependency bump.
+CVE-2026-140119 exp:2027-02-28
 CVE-2026-140118 exp:2027-02-28
 CVE-2026-140229 exp:2027-02-28
 CVE-2026-140230 exp:2027-02-28
