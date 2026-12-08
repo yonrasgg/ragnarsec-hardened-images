@@ -5,14 +5,10 @@ ARG GRAFANA_IMAGE=grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a251133
 # runtime image layer.
 FROM ${GRAFANA_IMAGE} AS grafana-src
 USER root
-RUN rm -rf /usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource \
-           /usr/share/grafana/data/plugins-bundled/grafana-pyroscope-datasource \
-           /usr/share/grafana/data/plugins-bundled/jaeger \
-           /usr/share/grafana/data/plugins-bundled/loki \
-           /usr/share/grafana/data/plugins-bundled/mssql \
-           /usr/share/grafana/data/plugins-bundled/mysql \
-           /usr/share/grafana/data/plugins-bundled/opentsdb \
-           /usr/share/grafana/data/plugins-bundled/tempo
+RUN for d in grafana-postgresql-datasource grafana-pyroscope-datasource jaeger \
+             loki mssql mysql opentsdb tempo; do \
+      rm -rf "/usr/share/grafana/data/plugins-bundled/$d"; \
+    done
 USER 472:0
 
 FROM ghcr.io/yonrasgg/ragnarsec-base:${BASE_TAG}
@@ -41,7 +37,13 @@ COPY --from=grafana-src /usr/share/grafana /usr/share/grafana
 # The published tree keeps upstream ownership; force root ownership and drop
 # group/other write. The eight bundled backends with stale Go dependencies were
 # already pruned in the source stage.
-RUN chown -R root:root /usr/share/grafana && \
+RUN for d in grafana-postgresql-datasource grafana-pyroscope-datasource jaeger \
+             loki mssql mysql opentsdb tempo; do \
+      if [ -e "/usr/share/grafana/data/plugins-bundled/$d" ]; then \
+        echo "bundled backend still present: $d" >&2; exit 1; \
+      fi; \
+    done && \
+    chown -R root:root /usr/share/grafana && \
     chmod -R go-w /usr/share/grafana && \
     ln -sf /usr/share/grafana/bin/grafana /usr/bin/grafana && \
     cp /usr/share/grafana/conf/sample.ini /etc/grafana.ini && \
