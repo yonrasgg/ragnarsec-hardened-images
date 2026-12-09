@@ -878,7 +878,7 @@ class JenkinsBoundaries(unittest.TestCase):
         reviewed = {
             'check-promotion-candidate.yml': '1ca716b9086f37995c835dee85f3f0c8493f655c3b962253e6dc48c86b1e80bd',
             'jenkins-observer.yml': 'c228368c3ce269964eca70739ab10b2ccfd6f0e28367d24e942084f8d28322be',
-            'prepare-staging-draft.yml': '0067029495062800f880d436c3435bcd598c518a5d7534463f3967226d8e8a62',
+            'prepare-staging-draft.yml': '2d7f82b7f80e9e1625d52c3fda4025fc9382f3a491645ec6b04ebdd1d34b651c',
             'promotion-route-preflight.yml': '065538a9c8bce15272c8b1344b25585f31e8a1802e32db98ad9bd946d24731b8',
             'publish-ansible-check.yml': '50350767e9bb71a66a95647486c25a7912c1badf09e081eb83cf468a3ad48352',
             'staging-draft-merge-trigger.yml': 'b7182c948d15c174548d457dc78e256850c27a7d8ae05e8b3b863cfacfca065d',
@@ -1092,6 +1092,8 @@ class JenkinsBoundaries(unittest.TestCase):
         self.assertIn('  workflow_run:', workflow)
         self.assertIn('workflows: ["Staging draft merge trigger"]', workflow)
         self.assertIn('types: [completed]', workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch' ||", workflow)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", workflow)
         self.assertIn("github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'",
                       workflow)
         self.assertIn('ref: refs/heads/main', workflow)
@@ -1135,6 +1137,7 @@ class JenkinsBoundaries(unittest.TestCase):
         self.assertIn('RUN_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}',
                       workflow)
         self.assertIn("[[ \"$RUN_EVENT\" == 'pull_request' ]]", workflow)
+        self.assertIn("[[ \"$RUN_CONCLUSION\" == 'success' ]]", workflow)
         self.assertIn("[[ \"$RUN_HEAD_REPO_ID\" == '1426336836' ]]", workflow)
         self.assertNotIn('needs.note-merge.outputs', workflow)
         self.assertNotIn('needs.staging-draft-merge-trigger.outputs', workflow)
