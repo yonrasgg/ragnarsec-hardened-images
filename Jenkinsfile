@@ -446,7 +446,7 @@ GITLEAKS_CONFIG
         if command -v docker >/dev/null 2>&1 &&
            python3 tools/ci_docker_endpoint.py --config-only >/dev/null 2>&1; then
           if [ -n "${CI_IMAGE_TAG:-}" ]; then
-            python3 tools/ci_docker_reclaim.py current --arch amd64 --tag "$CI_IMAGE_TAG"
+            python3 tools/ci_docker_reclaim.py current --arch all --tag "$CI_IMAGE_TAG"
           fi
           docker logout ghcr.io >/dev/null 2>&1 || true
         fi
@@ -501,8 +501,10 @@ def validatePlatform() {
     git cat-file -e "${base}^{commit}"
     test "$(git rev-parse --verify HEAD)" = "$CI_SOURCE_REVISION"
     python3 tools/ci_docker_endpoint.py
+    reclaim_arch="$CI_RUNNER_ARCH"
+    [ "$CI_RUNNER_ARCH" = amd64 ] && reclaim_arch=all
     python3 tools/ci_docker_reclaim.py stale \
-      --arch "$CI_RUNNER_ARCH" --preserve-tag "$CI_IMAGE_TAG" \
+      --arch "$reclaim_arch" --preserve-tag "$CI_IMAGE_TAG" \
       --capacity-path "$WORKSPACE" --minimum-free-bytes 8589934592
     mkdir -m 700 "$DOCKER_CONFIG"
     if [ "$CI_RUNNER_ARCH" = arm64 ]; then

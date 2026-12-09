@@ -16,6 +16,7 @@ from image_ci import REGISTRY, catalog as image_catalog
 
 
 ARCHES = frozenset({"amd64", "arm64"})
+SELECTIONS = ARCHES | {"all"}
 BASE_TAG = re.compile(
     r"sha-[0-9a-f]{40}-[1-9][0-9]*(?:-[A-Za-z0-9_.-]+)?")
 INVENTORY_FORMAT = (
@@ -61,7 +62,7 @@ def _validated_base_tag(tag):
 
 def select_references(rows, *, catalog, arch, preserve_tag=None,
                       only_tag=None):
-    if arch not in ARCHES:
+    if arch not in SELECTIONS:
         raise ValueError("invalid-ci-architecture")
     if preserve_tag is not None and only_tag is not None:
         raise ValueError("conflicting-ci-reclaim-selection")
@@ -70,19 +71,27 @@ def select_references(rows, *, catalog, arch, preserve_tag=None,
     if only_tag is not None:
         only_tag = _validated_base_tag(only_tag)
     known = {REGISTRY + name for name in catalog}
-    tag_pattern = re.compile(
-        BASE_TAG.pattern + "-" + re.escape(arch))
-    preserve = preserve_tag + "-" + arch if preserve_tag else None
-    exact = only_tag + "-" + arch if only_tag else None
+    arches = ARCHES if arch == "all" else {arch}
+    tag_patterns = [
+        re.compile(BASE_TAG.pattern + "-" + re.escape(item))
+        for item in arches
+    ]
+    preserve = {
+        preserve_tag + "-" + item for item in arches
+    } if preserve_tag else set()
+    exact = {
+        only_tag + "-" + item for item in arches
+    } if only_tag else set()
     selected = set()
     for row in rows:
         if row["Repository"] not in known:
             continue
         tag = row["Tag"]
-        if exact is not None:
-            if tag == exact:
+        if exact:
+            if tag in exact:
                 selected.add(row["Repository"] + ":" + tag)
-        elif tag_pattern.fullmatch(tag) and tag != preserve:
+        elif (any(pattern.fullmatch(tag) for pattern in tag_patterns)
+              and tag not in preserve):
             selected.add(row["Repository"] + ":" + tag)
     return sorted(selected)
 
@@ -127,13 +136,13 @@ def main():
     subparsers = parser.add_subparsers(dest="action", required=True)
     stale = subparsers.add_parser(
         "stale", help="Remove old exact CI refs and enforce free capacity")
-    stale.add_argument("--arch", required=True, choices=sorted(ARCHES))
+    stale.add_argument("--arch", required=True, choices=sorted(SELECTIONS))
     stale.add_argument("--preserve-tag", required=True)
     stale.add_argument("--capacity-path", required=True, type=Path)
     stale.add_argument("--minimum-free-bytes", required=True, type=int)
     current = subparsers.add_parser(
         "current", help="Remove only refs from the named CI run")
-    current.add_argument("--arch", required=True, choices=sorted(ARCHES))
+    current.add_argument("--arch", required=True, choices=sorted(SELECTIONS))
     current.add_argument("--tag", required=True)
     args = parser.parse_args()
     names = set(image_catalog())

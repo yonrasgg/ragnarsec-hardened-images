@@ -86,6 +86,40 @@ class ReclaimSelection(unittest.TestCase):
             f"ghcr.io/yonrasgg/ragnarsec-grafana:sha-{HEAD}-44-arm64",
         ])
 
+    def test_all_arch_selection_reclaims_native_and_imported_refs(self):
+        inventory = "\n".join([
+            row("ghcr.io/yonrasgg/ragnarsec-base",
+                f"sha-{OLD}-43-amd64", "sha256:01"),
+            row("ghcr.io/yonrasgg/ragnarsec-base",
+                f"sha-{OLD}-43-arm64", "sha256:02"),
+            row("ghcr.io/yonrasgg/ragnarsec-base",
+                f"sha-{HEAD}-44-amd64", "sha256:03"),
+            row("ghcr.io/yonrasgg/ragnarsec-base",
+                f"sha-{HEAD}-44-arm64", "sha256:04"),
+        ])
+
+        stale = reclaim.select_references(
+            reclaim.parse_inventory(inventory),
+            catalog=CATALOG,
+            arch="all",
+            preserve_tag=f"sha-{HEAD}-44",
+        )
+        current = reclaim.select_references(
+            reclaim.parse_inventory(inventory),
+            catalog=CATALOG,
+            arch="all",
+            only_tag=f"sha-{HEAD}-44",
+        )
+
+        self.assertEqual(stale, [
+            f"ghcr.io/yonrasgg/ragnarsec-base:sha-{OLD}-43-amd64",
+            f"ghcr.io/yonrasgg/ragnarsec-base:sha-{OLD}-43-arm64",
+        ])
+        self.assertEqual(current, [
+            f"ghcr.io/yonrasgg/ragnarsec-base:sha-{HEAD}-44-amd64",
+            f"ghcr.io/yonrasgg/ragnarsec-base:sha-{HEAD}-44-arm64",
+        ])
+
     def test_inventory_rejects_missing_or_extra_fields(self):
         for invalid in (
             '{"Repository":"repo","Tag":"tag"}',
@@ -184,6 +218,10 @@ class JenkinsReclaimContract(unittest.TestCase):
         install = function.index("python3 tools/install_ci_tools.py")
         self.assertLess(endpoint, reclaim_stale)
         self.assertLess(reclaim_stale, install)
+        self.assertIn(
+            '[ "$CI_RUNNER_ARCH" = amd64 ] && reclaim_arch=all',
+            function)
+        self.assertIn('--arch "$reclaim_arch"', function)
         self.assertIn("--minimum-free-bytes 8589934592", function)
 
     def test_each_native_daemon_cleans_only_the_current_run_after_use(self):
@@ -199,11 +237,11 @@ class JenkinsReclaimContract(unittest.TestCase):
         self.assertIn(command, arm_post)
         self.assertIn(
             'python3 tools/ci_docker_reclaim.py current '
-            '--arch amd64 --tag "$CI_IMAGE_TAG"',
+            '--arch all --tag "$CI_IMAGE_TAG"',
             global_post)
         amd_cleanup = global_post.index(
             'python3 tools/ci_docker_reclaim.py current '
-            '--arch amd64 --tag "$CI_IMAGE_TAG"')
+            '--arch all --tag "$CI_IMAGE_TAG"')
         cleanup_shell = global_post[
             global_post.rfind("sh '''", 0, amd_cleanup):amd_cleanup]
         self.assertIn("set -euo pipefail", cleanup_shell)
@@ -211,7 +249,7 @@ class JenkinsReclaimContract(unittest.TestCase):
             pipeline.index("python3 tools/image_ci.py publish"),
             pipeline.index(
                 'python3 tools/ci_docker_reclaim.py current '
-                '--arch amd64 --tag "$CI_IMAGE_TAG"'))
+                '--arch all --tag "$CI_IMAGE_TAG"'))
 
 
 if __name__ == "__main__":
