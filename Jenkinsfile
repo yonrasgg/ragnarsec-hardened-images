@@ -335,6 +335,17 @@ GITLEAKS_CONFIG
           }
           post {
             cleanup {
+              sh '''
+                set -euo pipefail
+                export DOCKER_HOST="unix://${XDG_RUNTIME_DIR:?}/docker.sock"
+                export CI_ROOT="${WORKSPACE_TMP:?}/ragnarsec-ci"
+                export DOCKER_CONFIG="$CI_ROOT/docker-auth"
+                if [ -f tools/ci_docker_reclaim.py ] &&
+                   [ -n "${CI_IMAGE_TAG:-}" ]; then
+                  python3 tools/ci_docker_endpoint.py --config-only
+                  python3 tools/ci_docker_reclaim.py current --arch "$CI_RUNNER_ARCH" --tag "$CI_IMAGE_TAG"
+                fi
+              '''
               dir("${pwd(tmp: true)}/ragnarsec-ci") { deleteDir() }
             }
           }
@@ -431,8 +442,12 @@ GITLEAKS_CONFIG
         }
       }
       sh '''
+        set -euo pipefail
         if command -v docker >/dev/null 2>&1 &&
            python3 tools/ci_docker_endpoint.py --config-only >/dev/null 2>&1; then
+          if [ -n "${CI_IMAGE_TAG:-}" ]; then
+            python3 tools/ci_docker_reclaim.py current --arch all --tag "$CI_IMAGE_TAG"
+          fi
           docker logout ghcr.io >/dev/null 2>&1 || true
         fi
         # This post step cleans the AMD64 workspace. ARM64 has its own post step.
@@ -486,6 +501,11 @@ def validatePlatform() {
     git cat-file -e "${base}^{commit}"
     test "$(git rev-parse --verify HEAD)" = "$CI_SOURCE_REVISION"
     python3 tools/ci_docker_endpoint.py
+    reclaim_arch="$CI_RUNNER_ARCH"
+    [ "$CI_RUNNER_ARCH" = amd64 ] && reclaim_arch=all
+    python3 tools/ci_docker_reclaim.py stale \
+      --arch "$reclaim_arch" --preserve-tag "$CI_IMAGE_TAG" \
+      --minimum-free-bytes 8589934592
     mkdir -m 700 "$DOCKER_CONFIG"
     if [ "$CI_RUNNER_ARCH" = arm64 ]; then
       python3 tools/install_ci_tools.py "$CI_TOOLS"
