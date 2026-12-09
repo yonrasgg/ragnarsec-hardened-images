@@ -275,9 +275,9 @@ class ImagePlanning(unittest.TestCase):
                     platform)
                 self.assertTrue((output / 'validated.json').is_file())
 
-    def test_rabbitmq_prefetches_verified_java_db_on_native_amd64(self):
+    def test_rabbitmq_prefetches_verified_java_db_on_each_native_runner(self):
         for platform, failure in (('linux/amd64', False), ('linux/amd64', True),
-                                  ('linux/arm64', False)):
+                                  ('linux/arm64', False), ('linux/arm64', True)):
             with self.subTest(platform=platform, failure=failure), tempfile.TemporaryDirectory() as tmp, \
                  patch.dict(ci.os.environ, {'PLATFORMS': platform,
                                              'RAGNARSEC_REQUIRE_STAGE_EGRESS': '1',
@@ -289,7 +289,7 @@ class ImagePlanning(unittest.TestCase):
                 output = Path(tmp) / 'validated'
 
                 def fake(*args, capture=False):
-                    if platform == 'linux/amd64' and args[:3] == ('docker', 'buildx', 'build'):
+                    if args[:3] == ('docker', 'buildx', 'build'):
                         prefetch.assert_called_once_with(tmp)
                     if args[:3] == ('docker', 'image', 'inspect'):
                         return subprocess.CompletedProcess([], 0, stdout='sha256:local-image-id')
@@ -308,7 +308,7 @@ class ImagePlanning(unittest.TestCase):
 
                 trivy = [call for call in cmd.call_args_list if call.args[:2] == ('trivy', 'image')]
                 scans = [call for call in trivy if '--severity' in call.args]
-                self.assertEqual(prefetch.call_count, int(platform == 'linux/amd64'))
+                self.assertEqual(prefetch.call_count, 1)
                 self.assertEqual(len(scans), 0 if failure else 2)
                 for scan in scans:
                     self.assertIn('HIGH,CRITICAL', scan.args)
