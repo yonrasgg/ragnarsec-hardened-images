@@ -442,6 +442,7 @@ GITLEAKS_CONFIG
         }
       }
       sh '''
+        set -euo pipefail
         if command -v docker >/dev/null 2>&1 &&
            python3 tools/ci_docker_endpoint.py --config-only >/dev/null 2>&1; then
           if [ -n "${CI_IMAGE_TAG:-}" ]; then

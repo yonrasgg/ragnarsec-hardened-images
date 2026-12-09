@@ -201,6 +201,12 @@ class JenkinsReclaimContract(unittest.TestCase):
             'python3 tools/ci_docker_reclaim.py current '
             '--arch amd64 --tag "$CI_IMAGE_TAG"',
             global_post)
+        amd_cleanup = global_post.index(
+            'python3 tools/ci_docker_reclaim.py current '
+            '--arch amd64 --tag "$CI_IMAGE_TAG"')
+        cleanup_shell = global_post[
+            global_post.rfind("sh '''", 0, amd_cleanup):amd_cleanup]
+        self.assertIn("set -euo pipefail", cleanup_shell)
         self.assertLess(
             pipeline.index("python3 tools/image_ci.py publish"),
             pipeline.index(
