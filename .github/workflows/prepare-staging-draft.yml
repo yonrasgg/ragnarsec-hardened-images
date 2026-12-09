@@ -39,7 +39,7 @@ concurrency:
 jobs:
   resolve-integrated-pr:
     if: github.repository == 'yonrasgg/ragnarsec-hardened-images'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 2
     permissions:
       contents: read
@@ -106,7 +106,7 @@ jobs:
       pull-requests: read
       checks: read
       statuses: read
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 3
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
@@ -140,7 +140,7 @@ jobs:
       pull-requests: read
       checks: read
       statuses: read
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 3
     environment: ansible-ci
     steps:
