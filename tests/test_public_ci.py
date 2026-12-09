@@ -134,6 +134,21 @@ class ImageSizeBudget(unittest.TestCase):
 
 
 class ImagePlanning(unittest.TestCase):
+    def test_base_children_inherit_the_single_tini_entrypoint(self):
+        parent = 'FROM ghcr.io/yonrasgg/ragnarsec-base:${BASE_TAG}'
+        for dockerfile in sorted(ROOT.glob('*/Dockerfile')):
+            recipe = dockerfile.read_text()
+            if parent not in recipe:
+                continue
+            with self.subTest(dockerfile=str(dockerfile.relative_to(ROOT))):
+                instructions = [
+                    line for line in recipe.splitlines()
+                    if line.lstrip().startswith('ENTRYPOINT ')
+                ]
+                self.assertEqual(instructions, [])
+        self.assertIn('CMD ["trivy", "--help"]',
+                      (ROOT / 'trivy/Dockerfile').read_text())
+
     def test_foreign_platform_uses_qemu_registration_name(self):
         with patch.object(ci.os, 'uname', return_value=type('Uname', (), {'machine': 'x86_64'})()), \
              patch.object(ci.Path, 'exists', autospec=True,
