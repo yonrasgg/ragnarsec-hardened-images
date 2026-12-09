@@ -462,7 +462,8 @@ def validate(selected, tag, output, *, binding=None):
     overrides_path = ROOT / 'budget-overrides.json'
     if overrides_path.is_file():
         budgeted_images.update(json.loads(overrides_path.read_text()))
-    if db_args and any(i['name'] == 'ragnarsec-rabbitmq' for i in planned_images(selected, binding)) and targets == ['linux/amd64']:
+    if db_args and any(i['name'] == 'ragnarsec-rabbitmq'
+                       for i in planned_images(selected, binding)):
         # Keep each request below the transfer duration observed on this runner.
         trivy_java_db.prefetch(os.environ['TRIVY_CACHE_DIR'])
     for image in planned_images(selected, binding):
