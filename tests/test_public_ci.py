@@ -602,6 +602,23 @@ class VexPolicy(unittest.TestCase):
 
 
 class DockerfilePolicy(unittest.TestCase):
+    def test_npm_tarball_is_verified_in_sources_without_runtime_egress(self):
+        dockerfile = (ROOT / 'nginx-proxy-manager' / 'Dockerfile').read_text()
+        fetcher = (ROOT / 'nginx-proxy-manager' / 'fetch-sources.sh').read_text()
+        tar_sha256 = 'c6720e7bb10839d1bc01261741b12ec0e5f46d16f15f5e5691ce6bae561d85f6'
+
+        self.assertIn(
+            f'fetch tar.tgz {tar_sha256} \\\n'
+            '    https://registry.npmjs.org/tar/-/tar-7.5.24.tgz',
+            fetcher)
+        self.assertIn(
+            'COPY --from=sources /materials/tar.tgz /tmp/tar.tgz',
+            dockerfile.splitlines())
+        self.assertNotIn('https://registry.npmjs.org/', dockerfile)
+        self.assertIn(
+            'printf \'%s  %s\\n\' "${TAR_SHA256}" /tmp/tar.tgz',
+            dockerfile)
+
     def test_npm_resolver_is_readable_independent_of_the_checkout_umask(self):
         dockerfile = (ROOT / 'nginx-proxy-manager' / 'Dockerfile').read_text()
         self.assertIn('COPY --chmod=0444 render-resolver.cjs /usr/local/lib/npm-render-resolver.cjs',
