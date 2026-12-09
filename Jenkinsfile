@@ -505,7 +505,7 @@ def validatePlatform() {
     [ "$CI_RUNNER_ARCH" = amd64 ] && reclaim_arch=all
     python3 tools/ci_docker_reclaim.py stale \
       --arch "$reclaim_arch" --preserve-tag "$CI_IMAGE_TAG" \
-      --capacity-path "$WORKSPACE" --minimum-free-bytes 8589934592
+      --minimum-free-bytes 8589934592
     mkdir -m 700 "$DOCKER_CONFIG"
     if [ "$CI_RUNNER_ARCH" = arm64 ]; then
       python3 tools/install_ci_tools.py "$CI_TOOLS"

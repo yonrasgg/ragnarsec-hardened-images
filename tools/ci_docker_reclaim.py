@@ -54,6 +54,28 @@ def inventory():
     return parse_inventory(result.stdout)
 
 
+def docker_root():
+    result = command(
+        "docker", "info", "--format", "{{json .DockerRootDir}}",
+        capture=True)
+    try:
+        value = json.loads(result.stdout)
+    except json.JSONDecodeError as error:
+        raise ValueError("invalid-docker-root") from error
+    if not isinstance(value, str) or not value:
+        raise ValueError("invalid-docker-root")
+    path = Path(value)
+    try:
+        resolved = path.resolve(strict=True)
+    except OSError as error:
+        raise ValueError("invalid-docker-root") from error
+    if (not path.is_absolute() or ".." in path.parts
+            or path.is_symlink() or not path.is_dir()
+            or resolved != path):
+        raise ValueError("invalid-docker-root")
+    return path
+
+
 def _validated_base_tag(tag):
     if not isinstance(tag, str) or not BASE_TAG.fullmatch(tag):
         raise ValueError("invalid-ci-image-tag")
@@ -138,7 +160,6 @@ def main():
         "stale", help="Remove old exact CI refs and enforce free capacity")
     stale.add_argument("--arch", required=True, choices=sorted(SELECTIONS))
     stale.add_argument("--preserve-tag", required=True)
-    stale.add_argument("--capacity-path", required=True, type=Path)
     stale.add_argument("--minimum-free-bytes", required=True, type=int)
     current = subparsers.add_parser(
         "current", help="Remove only refs from the named CI run")
@@ -151,7 +172,7 @@ def main():
             catalog=names,
             arch=args.arch,
             preserve_tag=args.preserve_tag,
-            capacity_path=args.capacity_path,
+            capacity_path=docker_root(),
             minimum_free=args.minimum_free_bytes,
         )
     else:

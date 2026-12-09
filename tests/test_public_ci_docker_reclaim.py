@@ -143,6 +143,34 @@ class ReclaimSelection(unittest.TestCase):
 
 
 class ReclaimExecution(unittest.TestCase):
+    def test_capacity_path_comes_from_the_validated_docker_daemon(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(
+                    reclaim, "command",
+                    return_value=subprocess.CompletedProcess(
+                        (), 0, stdout=json.dumps(directory) + "\n")) as cmd:
+            observed = reclaim.docker_root()
+
+        self.assertEqual(observed, Path(directory))
+        cmd.assert_called_once_with(
+            "docker", "info", "--format", "{{json .DockerRootDir}}",
+            capture=True)
+
+    def test_docker_root_rejects_relative_missing_and_symlink_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "target"
+            target.mkdir()
+            link = root / "link"
+            link.symlink_to(target, target_is_directory=True)
+            for invalid in ("relative", str(root / "missing"), str(link)):
+                with self.subTest(invalid=invalid), patch.object(
+                        reclaim, "command",
+                        return_value=subprocess.CompletedProcess(
+                            (), 0, stdout=json.dumps(invalid) + "\n")):
+                    with self.assertRaises(ValueError):
+                        reclaim.docker_root()
+
     def test_removes_only_selected_refs_and_verifies_they_are_absent(self):
         old_ref = f"ghcr.io/yonrasgg/ragnarsec-base:sha-{OLD}-43-arm64"
         inventories = [
@@ -223,6 +251,7 @@ class JenkinsReclaimContract(unittest.TestCase):
             function)
         self.assertIn('--arch "$reclaim_arch"', function)
         self.assertIn("--minimum-free-bytes 8589934592", function)
+        self.assertNotIn('--capacity-path "$WORKSPACE"', function)
 
     def test_each_native_daemon_cleans_only_the_current_run_after_use(self):
         pipeline = (ROOT / "Jenkinsfile").read_text()
