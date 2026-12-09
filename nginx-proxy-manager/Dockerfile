@@ -82,8 +82,8 @@ COPY --from=application /pkg/ /
 # not range-compatible. Vendor the latest compatible 7.x and verify its digest.
 ARG TAR_VERSION=7.5.24
 ARG TAR_SHA256=c6720e7bb10839d1bc01261741b12ec0e5f46d16f15f5e5691ce6bae561d85f6
-RUN wget -q -O /tmp/tar.tgz "https://registry.npmjs.org/tar/-/tar-${TAR_VERSION}.tgz" && \
-    printf '%s  %s\n' "${TAR_SHA256}" /tmp/tar.tgz > /tmp/tar.tgz.sha256 && \
+COPY --from=sources /materials/tar.tgz /tmp/tar.tgz
+RUN printf '%s  %s\n' "${TAR_SHA256}" /tmp/tar.tgz > /tmp/tar.tgz.sha256 && \
     sha256sum -c /tmp/tar.tgz.sha256 && \
     rm -rf /app/node_modules/tar && \
     mkdir -p /app/node_modules/tar && \
