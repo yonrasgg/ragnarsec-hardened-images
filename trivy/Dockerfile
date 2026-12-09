@@ -47,5 +47,6 @@ RUN mkdir -p /home/ragnarsec/.cache/trivy && \
 USER ragnarsec
 WORKDIR /home/ragnarsec
 
-ENTRYPOINT ["trivy"]
-CMD ["--help"]
+# Inherit tini from ragnarsec-base; a second ENTRYPOINT fails the
+# image-configuration policy. Consumers can replace this complete command.
+CMD ["trivy", "--help"]
