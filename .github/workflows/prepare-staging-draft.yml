@@ -12,7 +12,8 @@ name: Prepare the human staging draft
 #     read-only token and NO secrets, and only emits a GitHub-signed
 #     `workflow_run` completion event. This workflow derives `integrated_pr`
 #     from GitHub-populated metadata (or an API lookup keyed by the signed
-#     head_sha), never from the untrusted run's outputs.
+#     head_sha), never from the untrusted run's outputs. A skipped trigger from
+#     an unmerged close is ignored before any runner or token-bearing job starts.
 #   * plan_draft() re-validates the whole PR through the read-only API before
 #     the draft job acts. GITHUB_TOKEN stays read-only in preflight; the App
 #     token exists only in the draft job and is used solely for the draft POST.
@@ -38,7 +39,11 @@ concurrency:
 
 jobs:
   resolve-integrated-pr:
-    if: github.repository == 'yonrasgg/ragnarsec-hardened-images'
+    if: >-
+      github.repository == 'yonrasgg/ragnarsec-hardened-images' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
@@ -71,6 +76,7 @@ jobs:
             # metadata is read, and the referenced PR is fully re-validated by
             # tools/prepare_staging_draft.py::plan_draft in the preflight job.
             [[ "$RUN_EVENT" == 'pull_request' ]]
+            [[ "$RUN_CONCLUSION" == 'success' ]]
             [[ "$RUN_HEAD_REPO_ID" == '1426336836' ]]
             [[ "$RUN_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
             value="$RUN_PR_NUMBER"
