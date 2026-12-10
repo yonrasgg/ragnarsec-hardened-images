@@ -77,7 +77,10 @@
         "alpine"
       ],
       "groupName": "alpine base image",
-      "groupSlug": "alpine-base"
+      "groupSlug": "alpine-base",
+      "dependencyDashboardApproval": true,
+      "recreateWhen": "never",
+      "automerge": false
     }
   ],
   "vulnerabilityAlerts": {
