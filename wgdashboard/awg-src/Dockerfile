@@ -1,4 +1,4 @@
-FROM golang:1.25.12 as awg
+FROM golang:1.27.5@sha256:6db9523eb7ed8157357b9730693b4f860d7b087b22b3beda68c31f222a90f3c4 as awg
 COPY . /awg
 WORKDIR /awg
 RUN go mod download && \
