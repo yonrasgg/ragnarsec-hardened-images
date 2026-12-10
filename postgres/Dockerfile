@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Base image: Official Postgres 15 Alpine
-FROM postgres:15-alpine@sha256:71280c83ff4f237f613c69f706729310e1ab65f70f6c06824bc53ba6b7480875
+FROM postgres:19-alpine@sha256:5486f5ec5895b1865a92723024e364ed90d09f3def5380251a0523df50608baa
 
 # OCI metadata (build-time args populated by CI; defaults for local builds)
 ARG BUILD_DATE=1970-01-01T00:00:00Z
