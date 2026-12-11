@@ -134,6 +134,21 @@ class ImageSizeBudget(unittest.TestCase):
 
 
 class ImagePlanning(unittest.TestCase):
+    def test_base_children_inherit_the_single_tini_entrypoint(self):
+        parent = 'FROM ghcr.io/yonrasgg/ragnarsec-base:${BASE_TAG}'
+        for dockerfile in sorted(ROOT.glob('*/Dockerfile')):
+            recipe = dockerfile.read_text()
+            if parent not in recipe:
+                continue
+            with self.subTest(dockerfile=str(dockerfile.relative_to(ROOT))):
+                instructions = [
+                    line for line in recipe.splitlines()
+                    if line.lstrip().startswith('ENTRYPOINT ')
+                ]
+                self.assertEqual(instructions, [])
+        self.assertIn('CMD ["trivy", "--help"]',
+                      (ROOT / 'trivy/Dockerfile').read_text())
+
     def test_foreign_platform_uses_qemu_registration_name(self):
         with patch.object(ci.os, 'uname', return_value=type('Uname', (), {'machine': 'x86_64'})()), \
              patch.object(ci.Path, 'exists', autospec=True,
@@ -260,9 +275,9 @@ class ImagePlanning(unittest.TestCase):
                     platform)
                 self.assertTrue((output / 'validated.json').is_file())
 
-    def test_rabbitmq_prefetches_verified_java_db_on_native_amd64(self):
+    def test_rabbitmq_prefetches_verified_java_db_on_each_native_runner(self):
         for platform, failure in (('linux/amd64', False), ('linux/amd64', True),
-                                  ('linux/arm64', False)):
+                                  ('linux/arm64', False), ('linux/arm64', True)):
             with self.subTest(platform=platform, failure=failure), tempfile.TemporaryDirectory() as tmp, \
                  patch.dict(ci.os.environ, {'PLATFORMS': platform,
                                              'RAGNARSEC_REQUIRE_STAGE_EGRESS': '1',
@@ -274,7 +289,7 @@ class ImagePlanning(unittest.TestCase):
                 output = Path(tmp) / 'validated'
 
                 def fake(*args, capture=False):
-                    if platform == 'linux/amd64' and args[:3] == ('docker', 'buildx', 'build'):
+                    if args[:3] == ('docker', 'buildx', 'build'):
                         prefetch.assert_called_once_with(tmp)
                     if args[:3] == ('docker', 'image', 'inspect'):
                         return subprocess.CompletedProcess([], 0, stdout='sha256:local-image-id')
@@ -293,7 +308,7 @@ class ImagePlanning(unittest.TestCase):
 
                 trivy = [call for call in cmd.call_args_list if call.args[:2] == ('trivy', 'image')]
                 scans = [call for call in trivy if '--severity' in call.args]
-                self.assertEqual(prefetch.call_count, int(platform == 'linux/amd64'))
+                self.assertEqual(prefetch.call_count, 1)
                 self.assertEqual(len(scans), 0 if failure else 2)
                 for scan in scans:
                     self.assertIn('HIGH,CRITICAL', scan.args)
@@ -602,6 +617,23 @@ class VexPolicy(unittest.TestCase):
 
 
 class DockerfilePolicy(unittest.TestCase):
+    def test_npm_tarball_is_verified_in_sources_without_runtime_egress(self):
+        dockerfile = (ROOT / 'nginx-proxy-manager' / 'Dockerfile').read_text()
+        fetcher = (ROOT / 'nginx-proxy-manager' / 'fetch-sources.sh').read_text()
+        tar_sha256 = 'c6720e7bb10839d1bc01261741b12ec0e5f46d16f15f5e5691ce6bae561d85f6'
+
+        self.assertIn(
+            f'fetch tar.tgz {tar_sha256} \\\n'
+            '    https://registry.npmjs.org/tar/-/tar-7.5.24.tgz',
+            fetcher)
+        self.assertIn(
+            'COPY --from=sources /materials/tar.tgz /tmp/tar.tgz',
+            dockerfile.splitlines())
+        self.assertNotIn('https://registry.npmjs.org/', dockerfile)
+        self.assertIn(
+            'printf \'%s  %s\\n\' "${TAR_SHA256}" /tmp/tar.tgz',
+            dockerfile)
+
     def test_npm_resolver_is_readable_independent_of_the_checkout_umask(self):
         dockerfile = (ROOT / 'nginx-proxy-manager' / 'Dockerfile').read_text()
         self.assertIn('COPY --chmod=0444 render-resolver.cjs /usr/local/lib/npm-render-resolver.cjs',
@@ -846,7 +878,7 @@ class JenkinsBoundaries(unittest.TestCase):
         reviewed = {
             'check-promotion-candidate.yml': '1ca716b9086f37995c835dee85f3f0c8493f655c3b962253e6dc48c86b1e80bd',
             'jenkins-observer.yml': 'c228368c3ce269964eca70739ab10b2ccfd6f0e28367d24e942084f8d28322be',
-            'prepare-staging-draft.yml': '0067029495062800f880d436c3435bcd598c518a5d7534463f3967226d8e8a62',
+            'prepare-staging-draft.yml': '2d7f82b7f80e9e1625d52c3fda4025fc9382f3a491645ec6b04ebdd1d34b651c',
             'promotion-route-preflight.yml': '065538a9c8bce15272c8b1344b25585f31e8a1802e32db98ad9bd946d24731b8',
             'publish-ansible-check.yml': '50350767e9bb71a66a95647486c25a7912c1badf09e081eb83cf468a3ad48352',
             'staging-draft-merge-trigger.yml': 'b7182c948d15c174548d457dc78e256850c27a7d8ae05e8b3b863cfacfca065d',
@@ -945,7 +977,7 @@ class JenkinsBoundaries(unittest.TestCase):
         plan = self.pipeline.split("stage('Plan')", 1)[1].split("stage('Validate')", 1)[0]
         self.assertIn('tools/select_image.py --image "${IMAGE:-}"', plan)
         self.assertIn('set -- --require-changed-image', plan)
-        self.assertIn('--head HEAD "$@"', plan)
+        self.assertIn('--plan --base "$base" --head HEAD "$@"', plan)
         self.assertIn('[ -z "${IMAGE:-}" ]', plan)
         self.assertLess(plan.index('select_image.py'), plan.index('image_ci.py plan'))
         self.assertIn('env.CI_VALIDATION_IMAGE', plan)
@@ -1060,6 +1092,8 @@ class JenkinsBoundaries(unittest.TestCase):
         self.assertIn('  workflow_run:', workflow)
         self.assertIn('workflows: ["Staging draft merge trigger"]', workflow)
         self.assertIn('types: [completed]', workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch' ||", workflow)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", workflow)
         self.assertIn("github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'",
                       workflow)
         self.assertIn('ref: refs/heads/main', workflow)
@@ -1103,6 +1137,7 @@ class JenkinsBoundaries(unittest.TestCase):
         self.assertIn('RUN_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}',
                       workflow)
         self.assertIn("[[ \"$RUN_EVENT\" == 'pull_request' ]]", workflow)
+        self.assertIn("[[ \"$RUN_CONCLUSION\" == 'success' ]]", workflow)
         self.assertIn("[[ \"$RUN_HEAD_REPO_ID\" == '1426336836' ]]", workflow)
         self.assertNotIn('needs.note-merge.outputs', workflow)
         self.assertNotIn('needs.staging-draft-merge-trigger.outputs', workflow)

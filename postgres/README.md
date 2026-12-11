@@ -10,7 +10,9 @@ This document describes an image interface, not a deployed system.
 
 - PostgreSQL 15.20 from the official `postgres:15-alpine` OCI index pinned in
   the Dockerfile. The index contains AMD64 and ARM64 platform images.
-- Alpine's `libxml2=2.13.9-r3` updates the version inherited from that index.
+- Alpine's `libxml2=2.13.9-r5` updates the version inherited from that index.
+- `busybox=1.37.0-r32`, `libcrypto3=3.5.10-r0` and `libssl3=3.5.10-r0` pin the
+  reviewed fixes for the HIGH findings reported against the base index.
 
 Read the Dockerfile for exact build arguments, package choices and download locations.
 A tag is not immutable: resolve and review digests for a release. Availability and

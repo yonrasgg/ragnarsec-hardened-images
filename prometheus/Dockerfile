@@ -19,10 +19,10 @@ USER root
 
 # Refresh the security-sensitive packages inherited from the pinned Alpine base.
 RUN apk add --no-cache \
-        apk-tools=3.0.9-r0 \
-        libapk=3.0.9-r0 \
-        libcrypto3=3.5.9-r1 \
-        libssl3=3.5.9-r1 \
+        apk-tools=3.0.11-r0 \
+        libapk=3.0.11-r0 \
+        libcrypto3=3.5.10-r0 \
+        libssl3=3.5.10-r0 \
         prometheus=3.5.3-r3 \
         zlib=1.4-r0 && \
     mkdir -p /etc/prometheus /var/lib/prometheus && \

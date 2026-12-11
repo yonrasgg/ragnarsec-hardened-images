@@ -8,7 +8,7 @@ the governed promotion pipeline is the release truth.
 Catalog recipe for the **Scanopy** network-discovery server (canonical
 spelling). This is a private, non-discovering continuity deployment: panel and
 server only, no discovery daemon, no host network, no published port. The
-runtime target is `odin` (`x86_64`).
+runtime target is the AMD64 qualification host (`x86_64`).
 
 ## Build inputs
 

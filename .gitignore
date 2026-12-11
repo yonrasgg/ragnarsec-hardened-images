@@ -46,6 +46,8 @@ instructions/
 .roo/
 .continue/
 AGENTS.override.md
+# The root review guide is public code-review policy, not operational context.
+!AGENTS.md
 CONTEXT.md
 ROUTES.md
 routers.md

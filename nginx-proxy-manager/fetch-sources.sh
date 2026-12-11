@@ -15,6 +15,8 @@ fetch geoip2.tar.gz 52b76bfe81c75a4decfbf526e030a5bb4887b5c209343162fa4525265720
     https://codeload.github.com/leev/ngx_http_geoip2_module/tar.gz/cbaa35461c62a99d2577e6bae3273492502d8769
 fetch yarn.tgz c17d3797fb9a9115bf375e31bfd30058cac6bc9c3b8807a3d8cb2094794b51ca \
     https://registry.npmjs.org/yarn/-/yarn-1.22.22.tgz
+fetch tar.tgz c6720e7bb10839d1bc01261741b12ec0e5f46d16f15f5e5691ce6bae561d85f6 \
+    https://registry.npmjs.org/tar/-/tar-7.5.24.tgz
 
 mkdir -p patches
 

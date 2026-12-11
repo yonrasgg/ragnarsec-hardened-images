@@ -18,7 +18,7 @@ LABEL org.opencontainers.image.source="https://github.com/yonrasgg/ragnarsec-har
 USER root
 
 # Pin the package for reproducible builds.
-RUN apk add --no-cache valkey=9.0.7-r0 && \
+RUN apk add --no-cache valkey=9.0.8-r0 && \
     mkdir -p /var/lib/valkey /etc/valkey && \
     chown -R ragnarsec:ragnarsec /var/lib/valkey /etc/valkey
 

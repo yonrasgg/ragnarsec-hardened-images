@@ -1,4 +1,16 @@
 ARG BASE_TAG=latest
+ARG GRAFANA_IMAGE=grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+
+# Prune in a throwaway stage so the removed plugin backends never enter the
+# runtime image layer.
+FROM ${GRAFANA_IMAGE} AS grafana-src
+USER root
+RUN for d in grafana-postgresql-datasource grafana-pyroscope-datasource jaeger \
+             loki mssql mysql opentsdb tempo; do \
+      rm -rf "/usr/share/grafana/data/plugins-bundled/$d"; \
+    done
+USER 472:0
+
 FROM ghcr.io/yonrasgg/ragnarsec-base:${BASE_TAG}
 
 # OCI metadata
@@ -17,9 +29,24 @@ LABEL org.opencontainers.image.source="https://github.com/yonrasgg/ragnarsec-har
 
 USER root
 
-# SECURITY: Upgrade system packages first
-# hadolint ignore=DL3018
-RUN apk add --no-cache grafana=12.4.14-r0 && \
+# Grafana OSS comes from the official published image, pinned by the
+# manifest-list digest. docker.io is an approved build source; the upstream
+# tarball host (dl.grafana.com) is not reachable through the CI egress proxy.
+COPY --from=grafana-src /usr/share/grafana /usr/share/grafana
+
+# The published tree keeps upstream ownership; force root ownership and drop
+# group/other write. The eight bundled backends with stale Go dependencies were
+# already pruned in the source stage.
+RUN for d in grafana-postgresql-datasource grafana-pyroscope-datasource jaeger \
+             loki mssql mysql opentsdb tempo; do \
+      if [ -e "/usr/share/grafana/data/plugins-bundled/$d" ]; then \
+        echo "bundled backend still present: $d" >&2; exit 1; \
+      fi; \
+    done && \
+    chown -R root:root /usr/share/grafana && \
+    chmod -R go-w /usr/share/grafana && \
+    ln -sf /usr/share/grafana/bin/grafana /usr/bin/grafana && \
+    cp /usr/share/grafana/conf/sample.ini /etc/grafana.ini && \
     mkdir -p /var/lib/grafana/plugins /var/log/grafana /etc/grafana && \
     chown -R ragnarsec:ragnarsec /var/lib/grafana /var/log/grafana /etc/grafana
 

@@ -1,8 +1,8 @@
 // RagnarSec Hardened Images — Jenkins multibranch pipeline.
 //
 // This file qualifies images alongside the protected Actions route checks.
-// It validates one
-// selected image and its required build parents, runs the public contract
+// It validates the complete changed-recipe plan and deduplicated build parents,
+// runs the public contract
 // checks and a pinned secret scan, and never writes to a registry unless the
 // PUBLISH parameter is enabled on `main` and the approval step is accepted.
 // A green build is not proof of image security; it records that the declared
@@ -34,7 +34,7 @@ pipeline {
 
   options {
     skipDefaultCheckout()
-    timeout(time: 60, unit: 'MINUTES')
+    timeout(time: 300, unit: 'MINUTES')
     disableConcurrentBuilds()
     buildDiscarder(logRotator(numToKeepStr: '30'))
   }
@@ -70,7 +70,7 @@ pipeline {
         'ragnarsec-valkey',
         'ragnarsec-wgdashboard'
       ],
-      description: 'One image; only its required build parents are included. Empty = infer from the change request diff.'
+      description: 'Empty = all changed recipes and shared parents. An explicit image cannot omit another changed recipe. Release remains single-image.'
     )
     booleanParam(
       name: 'PUBLISH',
@@ -257,9 +257,13 @@ GITLEAKS_CONFIG
               echo 'STOP: the legacy NATIVE_ARM64 flag must be false.' >&2
               exit 2
             }
+            if [ -n "${CHANGE_TARGET:-}" ] && [ "$CI_PUBLISH_REQUESTED" != false ]; then
+              echo 'STOP: PR builds cannot request publication.' >&2
+              exit 2
+            fi
             set --
             case "$target" in
-              staging|main)
+              development|staging|main)
                 set -- --require-changed-image
                 python3 -c 'from tools.image_ci import platforms; import sys; sys.exit(set(platforms()) != {"linux/amd64", "linux/arm64"})' || {
                   echo 'STOP: promotion requires both native platforms.' >&2
@@ -277,16 +281,19 @@ GITLEAKS_CONFIG
               fi
               base=HEAD
             fi
-            selection="$(python3 tools/select_image.py --image "${IMAGE:-}" --base "$base" --head HEAD "$@")"
-            resolved="$(printf '%s' "$selection" | python3 -c 'import json,sys; print(json.load(sys.stdin)["image"])')"
-            echo "Resolved image: ${resolved}"
-            printf '%s\\n' "$resolved" > "$CI_ROOT/image"
-            python3 tools/image_ci.py plan --image "$resolved"
+            umask 077
+            # Jenkins may omit empty environment values on the first automatic
+            # build. Export the selector's auto mode for the Python observer too.
+            export IMAGE="${IMAGE:-}"
+            python3 tools/select_image.py --image "${IMAGE:-}" --plan --base "$base" --head HEAD "$@" > "$CI_ROOT/validation-plan.json"
+            python3 -c 'import json,sys; roots=json.load(open(sys.argv[1]))["selected_images"]; print(roots[0] if len(roots)==1 else "")' "$CI_ROOT/validation-plan.json" > "$CI_ROOT/image"
+            python3 tools/image_ci.py plan --plan-file "$CI_ROOT/validation-plan.json"
             if [ "$target" = "development" ]; then
               echo 'Development build: plan only; full image validation runs on staging.'
             fi
           '''
           script {
+            env.CI_VALIDATION_PLAN = readFile("${env.CI_ROOT}/validation-plan.json")
             env.CI_VALIDATION_IMAGE = sh(script: 'cat "$CI_ROOT/image"', returnStdout: true).trim()
             env.CI_SOURCE_REVISION = sh(script: 'git rev-parse --verify HEAD', returnStdout: true).trim()
             env.CI_BUILD_DATE = sh(script: "date -u +'%Y-%m-%dT%H:%M:%SZ'", returnStdout: true).trim()
@@ -328,6 +335,17 @@ GITLEAKS_CONFIG
           }
           post {
             cleanup {
+              sh '''
+                set -euo pipefail
+                export DOCKER_HOST="unix://${XDG_RUNTIME_DIR:?}/docker.sock"
+                export CI_ROOT="${WORKSPACE_TMP:?}/ragnarsec-ci"
+                export DOCKER_CONFIG="$CI_ROOT/docker-auth"
+                if [ -f tools/ci_docker_reclaim.py ] &&
+                   [ -n "${CI_IMAGE_TAG:-}" ]; then
+                  python3 tools/ci_docker_endpoint.py --config-only
+                  python3 tools/ci_docker_reclaim.py current --arch "$CI_RUNNER_ARCH" --tag "$CI_IMAGE_TAG"
+                fi
+              '''
               dir("${pwd(tmp: true)}/ragnarsec-ci") { deleteDir() }
             }
           }
@@ -349,16 +367,21 @@ GITLEAKS_CONFIG
           # The same AMD64 node already proved its rootless daemon. After
           # Buildx, verify the now-existing private config instead of requiring absence.
           python3 tools/ci_docker_endpoint.py --config-only
-          python3 tools/validation_handoff.py assemble --image "$CI_VALIDATION_IMAGE" \
+          python3 tools/validation_handoff.py assemble --plan-file "$CI_ROOT/validation-plan.json" \
             --tag "$CI_IMAGE_TAG" --revision "$CI_SOURCE_REVISION" --directory "$CI_ROOT" \
             --output "$VALIDATION_OUTPUT"
           cat "$CI_ROOT/amd64/validate.log" "$CI_ROOT/arm64/validate.log" > "$CI_ROOT/validate.log"
           mkdir -m 700 "$WORKSPACE/ci-summary"
+          set --
+          if [ -n "${CHANGE_TARGET:-}" ]; then
+            set -- --context "$CI_ROOT/validation-context.json"
+          fi
           python3 tools/validation_summary.py --output "$VALIDATION_OUTPUT" --log "$CI_ROOT/validate.log" \
             --commit "$CI_SOURCE_REVISION" --target "${CHANGE_TARGET:-$BRANCH_NAME}" \
-            --run-url "${BUILD_URL:-}" --write "$WORKSPACE/ci-summary"
+            --run-url "${BUILD_URL:-}" --write "$WORKSPACE/ci-summary" \
+            --plan-file "$CI_ROOT/validation-plan.json" --tag "$CI_IMAGE_TAG" "$@"
         '''
-        archiveArtifacts artifacts: 'ci-summary/summary.md, ci-summary/summary.json'
+        archiveArtifacts artifacts: 'ci-summary/summary.md, ci-summary/summary.json, ci-summary/validation-plan.json, ci-summary/validation-context.json, ci-summary/validated.json, ci-summary/*.cdx.json, ci-summary/SHA256SUMS'
       }
       post {
         cleanup {
@@ -388,6 +411,7 @@ GITLEAKS_CONFIG
           sh '''
             set -euo pipefail
             export PATH="$CI_TOOLS:$PATH"
+            test -n "$CI_VALIDATION_IMAGE" || { echo "STOP: release must select one image." >&2; exit 2; }
             python3 tools/release_signing_guard.py
             export PUBLICATION_ENABLED=true
             printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
@@ -409,15 +433,21 @@ GITLEAKS_CONFIG
               set -euo pipefail
               mkdir -m 700 "$WORKSPACE/ci-summary"
               install -m 600 "$CI_ROOT/validation-context.json" "$WORKSPACE/ci-summary/validation-context.json"
+              install -m 600 "$CI_ROOT/validation-plan.json" "$WORKSPACE/ci-summary/validation-plan.json"
             '''
             archiveArtifacts artifacts: 'ci-summary/validation-context.json'
+            archiveArtifacts artifacts: 'ci-summary/validation-plan.json'
           }
           dir('ci-summary') { deleteDir() }
         }
       }
       sh '''
+        set -euo pipefail
         if command -v docker >/dev/null 2>&1 &&
            python3 tools/ci_docker_endpoint.py --config-only >/dev/null 2>&1; then
+          if [ -n "${CI_IMAGE_TAG:-}" ]; then
+            python3 tools/ci_docker_reclaim.py current --arch all --tag "$CI_IMAGE_TAG"
+          fi
           docker logout ghcr.io >/dev/null 2>&1 || true
         fi
         # This post step cleans the AMD64 workspace. ARM64 has its own post step.
@@ -427,7 +457,7 @@ GITLEAKS_CONFIG
       '''
     }
     success {
-      echo 'Validation completed for the selected image. See stage logs for control results.'
+      echo 'Validation completed for the complete image plan. See stage logs for control results.'
     }
     failure {
       echo 'Validation failed. Do not publish or merge on this build.'
@@ -460,7 +490,22 @@ def validatePlatform() {
       rm -rf "$CI_ROOT"
       mkdir -m 700 "$CI_ROOT"
     fi
+    umask 077
+    printf '%s' "$CI_VALIDATION_PLAN" > "$CI_ROOT/validation-plan.json"
+    # A PR checkout may not contain the target's pinned base object. Fetch only
+    # that immutable object; do not update branch refs or FETCH_HEAD on a runner.
+    base="$(python3 -c 'import json,re,sys; base=json.load(open(sys.argv[1]))["base_sha"]; assert re.fullmatch("[0-9a-f]{40}",base); print(base)' "$CI_ROOT/validation-plan.json")"
+    if ! git cat-file -e "${base}^{commit}"; then
+      git fetch --no-tags --no-write-fetch-head origin "$base"
+    fi
+    git cat-file -e "${base}^{commit}"
+    test "$(git rev-parse --verify HEAD)" = "$CI_SOURCE_REVISION"
     python3 tools/ci_docker_endpoint.py
+    reclaim_arch="$CI_RUNNER_ARCH"
+    [ "$CI_RUNNER_ARCH" = amd64 ] && reclaim_arch=all
+    python3 tools/ci_docker_reclaim.py stale \
+      --arch "$reclaim_arch" --preserve-tag "$CI_IMAGE_TAG" \
+      --minimum-free-bytes 8589934592
     mkdir -m 700 "$DOCKER_CONFIG"
     if [ "$CI_RUNNER_ARCH" = arm64 ]; then
       python3 tools/install_ci_tools.py "$CI_TOOLS"
@@ -470,10 +515,10 @@ def validatePlatform() {
     # Trivy extracts large OCI databases; the agent's /tmp may be tmpfs.
     validation_tmp="$(mktemp -d "$CI_ROOT/validation-tmp.XXXXXXXX")"
     TMPDIR="$validation_tmp" RAGNARSEC_REQUIRE_STAGE_EGRESS=1 python3 tools/image_ci.py validate \
-      --image "$CI_VALIDATION_IMAGE" --tag "$CI_IMAGE_TAG" --output "$output" 2>&1 | tee "$CI_ROOT/validate-$CI_RUNNER_ARCH.log"
+      --plan-file "$CI_ROOT/validation-plan.json" --tag "$CI_IMAGE_TAG" --output "$output" 2>&1 | tee "$CI_ROOT/validate-$CI_RUNNER_ARCH.log"
     mv "$CI_ROOT/validate-$CI_RUNNER_ARCH.log" "$output/validate.log"
     if [ "$CI_RUNNER_ARCH" = arm64 ]; then
-      python3 tools/validation_handoff.py pack --image "$CI_VALIDATION_IMAGE" \
+      python3 tools/validation_handoff.py pack --plan-file "$CI_ROOT/validation-plan.json" \
         --tag "$CI_IMAGE_TAG" --revision "$CI_SOURCE_REVISION" --directory "$output"
     fi
   '''

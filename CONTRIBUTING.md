@@ -135,6 +135,8 @@ trusted policy. One image's successful status cannot approve a multi-image
 promotion. Formal deployment additionally requires signed digests, a batch
 preflight, and per-service acceptance and rollback checks.
 
+<a id="reusable-reconciliation-contract"></a>
+
 ### Protected promotion checks
 
 Actions loads `tools/promotion_candidate.py` from the protected target. Jenkins
@@ -190,6 +192,39 @@ runs. Publication additionally requires owner enablement and approval through
 the protected environment. No persistent Actions artifact uploads or cross-run
 caches are configured. Cost/billing settings are managed outside this catalog;
 workflow limits alone do not prove an account spending cap.
+
+### AI review agents and cost
+
+Review agents are advisory. Codex and Copilot may comment on a pull request, but
+neither approves it: the required checks, the signed Ansible receipt and the
+owner's merge remain the decision. Do not let agent approvals satisfy merge
+requirements.
+
+Two independent budgets apply and must not be conflated:
+
+- Codex is billed by the ChatGPT/OpenAI plan, not by GitHub.
+- Copilot Pro includes 1,500 AI credits per month (1 credit = $0.01 USD) for
+  code review and agents. Jenkins is self-hosted, and Actions minutes are free
+  on this public repository.
+
+Run Copilot code review with `Lite` effort (about $0.25 per review, roughly 60
+reviews per month) with "review new pushes" and "review draft pull requests"
+disabled. The signed receipt is an extra commit on every dependency pull
+request, so reviewing new pushes would double the cost of each one. Keep
+automatic approval off and set the additional-usage budget to stop at the
+included allowance. Request Codex review when a pull request is opened, not on
+every push, for the same reason.
+
+The root `AGENTS.md` is the only assistant-context file admitted to public
+source; it carries review rules and must never include operational context,
+hostnames or credentials. Changes to it follow the same review flow as code,
+and the publication guard admits only that exact root path.
+
+Keep agent instructions short. Review consumption grows with pull-request size
+and repository instructions, so a long `AGENTS.md` is paid on every review.
+Enable agent reviews only after the deterministic pipeline, the receipt and the
+required checks are in place; otherwise reviews are spent on configuration
+failures rather than on code.
 
 ### Automated drafts and Ansible provenance
 

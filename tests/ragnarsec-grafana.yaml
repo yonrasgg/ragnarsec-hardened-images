@@ -21,10 +21,34 @@ fileExistenceTests:
     shouldExist: true
     uid: 1000
     gid: 1000
+  - name: 'No bundled backend grafana-postgresql-datasource'
+    path: '/usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource'
+    shouldExist: false
+  - name: 'No bundled backend grafana-pyroscope-datasource'
+    path: '/usr/share/grafana/data/plugins-bundled/grafana-pyroscope-datasource'
+    shouldExist: false
+  - name: 'No bundled backend jaeger'
+    path: '/usr/share/grafana/data/plugins-bundled/jaeger'
+    shouldExist: false
+  - name: 'No bundled backend loki'
+    path: '/usr/share/grafana/data/plugins-bundled/loki'
+    shouldExist: false
+  - name: 'No bundled backend mssql'
+    path: '/usr/share/grafana/data/plugins-bundled/mssql'
+    shouldExist: false
+  - name: 'No bundled backend mysql'
+    path: '/usr/share/grafana/data/plugins-bundled/mysql'
+    shouldExist: false
+  - name: 'No bundled backend opentsdb'
+    path: '/usr/share/grafana/data/plugins-bundled/opentsdb'
+    shouldExist: false
+  - name: 'No bundled backend tempo'
+    path: '/usr/share/grafana/data/plugins-bundled/tempo'
+    shouldExist: false
 
 commandTests:
   - name: 'Grafana Version'
     command: 'grafana'
     args: ['--version']
     exitCode: 0
-    expectedOutput: ['version']
+    expectedOutput: ['grafana version 13.3.2']
