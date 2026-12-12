@@ -1,4 +1,4 @@
-FROM haproxy:3.4.7-alpine@sha256:5312d37032c079c4937d45ef63758852434351f3b425a3703521fd999837abcf
+FROM haproxy:3.5.0-alpine@sha256:41a4f3b35868f48abfb9627e7a4d488da2b81874a3c9d2e53b0d3493a09e31a1
 
 # Upstream source: Tecnativa/docker-socket-proxy commit
 # 2e118a0c0c66e1831f68b7afd6d49ad3e2f96b5d (Apache-2.0; see LICENSE.txt).
