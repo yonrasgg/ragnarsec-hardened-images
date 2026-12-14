@@ -18,6 +18,7 @@
     "at any time"
   ],
   "timezone": "Etc/UTC",
+  "automerge": false,
   "packageRules": [
     {
       "description": "Catalog images are outputs of this pipeline, not upstream dependencies",

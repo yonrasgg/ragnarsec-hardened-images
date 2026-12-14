@@ -70,6 +70,7 @@ class DocumentationContractTests(unittest.TestCase):
         self.assertEqual(config['baseBranchPatterns'], ['development'])
         self.assertEqual(config['branchPrefix'], 'fix/dependency-')
         self.assertEqual(config['branchPrefixOld'], 'renovate/')
+        self.assertIs(config['automerge'], False)
         # Dependency topics must not introduce a second slash rejected by ingress.
         self.assertIs(config['branchNameStrict'], True)
         rules = config['packageRules']
