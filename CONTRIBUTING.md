@@ -24,10 +24,11 @@ Long-lived branches:
 | `staging` | Full validation and human review | reviewed `development` tree | no |
 | `development` | Integration | short-lived branches by pull request | no |
 
-The order is fixed: `development` -> `staging` -> `main`. It is never skipped,
-reversed or shortened, including for urgent fixes and AI-agent work. `main` is
-the repository default branch, so a new pull request must have its base changed
-to `development` before it can be reviewed.
+The order is fixed: short-lived branch -> `development` -> `staging` -> `main`.
+It is never skipped, reversed or shortened, including for urgent fixes and
+AI-agent work. Every change enters `development` through a pull request; direct
+pushes are not accepted. `main` is the repository default branch, so a new pull
+request must have its base changed to `development` before it can be reviewed.
 
 Short-lived branches use `feat/<slug>` for features and `fix/<slug>` for updates
 and corrections. Branch from `development`, open a pull request back to
@@ -43,15 +44,16 @@ Promotion is linear:
    After human review, the owner uses **Create a merge commit** and verifies the resulting signature,
    exact base and source parents, and expected tree.
 3. Draft pull request `staging` -> `main`: recheck the actual `staging` head and
-   current `main` base and qualify the exact candidate again. The protected
-   merge to `main` is intended to be automatic only after required GitHub
-   enforcement is proven to reject stale or incomplete evidence for that route.
-   Until then, leave automation disabled rather than weakening protection.
+   current `main` base and qualify the exact candidate again. After human review,
+   the owner uses **Create a merge commit** and verifies the resulting signature,
+   exact base and source parents, and expected tree. Automation may prepare and
+   qualify the draft, but it does not merge it.
    Publication is a separate run on the approved `main` revision with `PUBLISH`
    and the Jenkins approval step; deployment is separate from promotion.
 
 A PR with a confirmed promotion failure is closed unmerged and returned to the
-sender for a fix in `development`. Missing, pending, or stale evidence blocks the promotion without
+sender for correction on a new short-lived fix branch and pull request to
+`development`. Missing, pending, or stale evidence blocks the promotion without
 being treated as a failed validation. Never waive a check to preserve a schedule.
 
 Jenkins rejects a `staging` build whose commit is not traceable to
@@ -76,8 +78,8 @@ planners admit its two-parent integration only with the owner as merger, the
 exact reviewed tree, a verified alignment manifest and the required Ansible
 receipt. The ordinary feature squash path still applies.
 
-Only the owner reviews and merges into `staging`; automation prepares
-that draft and its validation, never its merge.
+Only the owner reviews and merges into `staging` and `main`; automation prepares
+those drafts and their validation, never their merge.
 
 Bootstrap exception: the initial catalog was reviewed and signed by the owner
 before the first promotion; subsequent changes follow the full flow.
