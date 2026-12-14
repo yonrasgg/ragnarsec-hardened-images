@@ -77,9 +77,7 @@ class DocumentationContractTests(unittest.TestCase):
             self.assertNotIn('branchPrefix', rule)
             self.assertNotIn('baseBranches', rule)
             self.assertNotIn('baseBranchPatterns', rule)
-            if rule.get('automerge'):
-                self.assertEqual(rule['automergeType'], 'pr')
-                self.assertLessEqual(set(rule['matchUpdateTypes']), {'minor', 'patch', 'digest'})
+            self.assertIs(rule.get('automerge', False), False)
         major = next(rule for rule in rules if rule.get('matchUpdateTypes') == ['major'])
         self.assertIs(major['automerge'], False)
 
@@ -131,18 +129,24 @@ class DocumentationContractTests(unittest.TestCase):
     def test_promotion_order_is_fixed_and_failures_return_to_sender(self):
         text = ' '.join((ROOT / 'CONTRIBUTING.md').read_text().split())
         self.assertIn('`main` | Repository default and release', text)
+        self.assertIn('short-lived branch -> `development` -> `staging` -> `main`', text)
         self.assertIn('`development` -> `staging` -> `main`', text)
         self.assertIn('never skipped', text)
+        self.assertIn('Every change enters `development` through a pull request', text)
+        self.assertIn('direct pushes are not accepted', text)
         self.assertIn('closed unmerged and returned to the sender', text)
+        self.assertIn('new short-lived fix branch and pull request to `development`', text)
         self.assertIn('Missing, pending, or stale evidence blocks the promotion', text)
         self.assertIn('the owner uses **Create a merge commit**', text)
-        self.assertIn('merge to `main` is intended to be automatic only after', text)
-        self.assertIn('leave automation disabled rather than weakening protection', text)
+        self.assertIn('Only the owner reviews and merges into `staging` and `main`', text)
+        self.assertNotIn('merge to `main` is intended to be automatic', text)
         self.assertIn('Do not use GitHub Rebase and Merge as a substitute', text)
         self.assertIn('tools/promotion_route.py', text)
         self.assertIn('`--staging-to-main-only`', text)
         readme = ' '.join((ROOT / 'README.md').read_text().split())
         self.assertIn('`main` is the repository default branch', readme)
+        self.assertIn('automation may prepare and qualify drafts, but it never merges them', readme)
+        self.assertNotIn('promotion to `main` is intended to be automatic', readme)
 
 if __name__ == '__main__':
     unittest.main()

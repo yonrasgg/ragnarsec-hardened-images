@@ -115,11 +115,12 @@ mutable `latest` promotion is configured.
 3. Promote the reviewed `staging` state to `main`, validate it again, then use
    an explicitly approved publication run if publication is intended.
 
-The order is never skipped. Failed promotions return to `development` for a
-corrected change; no image is published merely because a pull request merged.
-Check both protected transitions before promotion. The owner reviews and merges into `staging`; promotion to `main` is intended to be automatic only
-after the required GitHub enforcement is proven. See the
-[promotion preflight](CONTRIBUTING.md#promotion-preflight).
+The order is never skipped. A confirmed failed promotion closes unmerged and
+returns through a new short-lived fix branch and pull request to `development`;
+no image is published merely because a pull request merged. Check both protected
+transitions before promotion. The owner reviews and merges into `staging` and
+`main`; automation may prepare and qualify drafts, but it never merges them. See
+the [promotion preflight](CONTRIBUTING.md#promotion-preflight).
 
 Actions and Jenkins share a protected-target evaluator that accepts only the
 expected upstream protected branch and exact source tree. The opt-in main draft also checks Actions/Jenkins review evidence
