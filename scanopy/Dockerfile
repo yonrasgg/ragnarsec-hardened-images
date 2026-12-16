@@ -7,7 +7,7 @@
 # a2b23ebcbd2a4674a0a26869c473473533c5fa50c3c51f6bfe6811a372259c3d.
 # Build-time egress uses only the already-allowlisted github.com /
 # release-assets.githubusercontent.com hosts.
-FROM alpine:3.22 AS rootfs
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS rootfs
 
 ADD --checksum=sha256:e30914e30ffa14f42224b3b94cee007859639d8fa4a2b2741ea9c7452cba4d13 \
     https://github.com/yonrasgg/ragnarsec-hardened-images/releases/download/scanopy-candidate-20261125/rootfs.tar.gz \
