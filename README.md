@@ -87,8 +87,9 @@ by the PR, or the PR changes shared files alone.
 | Release | After validation on `main`, `PUBLISH` and human approval are required. Publication pushes the validated images, assembles the index, and verifies digest-bound signatures and attestations. |
 
 Only after every planned image has passed those publication checks, the run
-archives `release.json`, the exact per-platform CycloneDX files and the raw OCI
-index manifest named in it. A release requires exactly `linux/amd64` and
+archives `release.json`, the exact per-platform CycloneDX files and the raw
+registry index or Docker manifest list named in it. The declared media type
+must match each child manifest's media type. A release requires exactly `linux/amd64` and
 `linux/arm64`; the index file's SHA-256 must equal the published index digest,
 and its two descriptors must contain those exact platform digests.
 It records the source commit, selected image, exact index and per-platform

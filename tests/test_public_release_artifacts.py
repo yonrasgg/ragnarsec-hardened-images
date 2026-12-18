@@ -13,10 +13,14 @@ spec.loader.exec_module(artifacts)
 
 
 class ReleaseArtifacts(unittest.TestCase):
-    def _index(self, digests):
+    def _index(self, digests, *, docker=False):
+        index_type = ('application/vnd.docker.distribution.manifest.list.v2+json' if docker
+                      else 'application/vnd.oci.image.index.v1+json')
+        child_type = ('application/vnd.docker.distribution.manifest.v2+json' if docker
+                      else 'application/vnd.oci.image.manifest.v1+json')
         raw = (json.dumps({'schemaVersion': 2,
-                           'mediaType': 'application/vnd.oci.image.index.v1+json',
-                           'manifests': [{'digest': digest,
+                           'mediaType': index_type,
+                           'manifests': [{'mediaType': child_type, 'digest': digest,
                                           'platform': {'os': 'linux', 'architecture': platform.split('/')[1]}}
                                          for platform, digest in digests.items()]}) + '\n').encode()
         return raw, 'ghcr.io/yonrasgg/ragnarsec-node-exporter@sha256:' + hashlib.sha256(raw).hexdigest()
@@ -34,7 +38,7 @@ class ReleaseArtifacts(unittest.TestCase):
             (source / amd_name).write_bytes(data)
             digests = {'linux/amd64': 'sha256:' + 'b' * 64,
                        'linux/arm64': 'sha256:' + 'a' * 64}
-            raw_index, index_ref = self._index(digests)
+            raw_index, index_ref = self._index(digests, docker=True)
             (source / 'ragnarsec-node-exporter.index.json').write_bytes(raw_index)
             release = {'images': [{'name': 'ragnarsec-node-exporter',
                                    'index': index_ref,

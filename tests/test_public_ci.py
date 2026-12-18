@@ -380,11 +380,15 @@ class ImagePlanning(unittest.TestCase):
         payload = base64.b64encode(json.dumps(statement).encode()).decode()
         return json.dumps({'payload': payload}) + '\n'
 
-    def _raw_index(self, digests):
+    def _raw_index(self, digests, *, docker=False):
+        index_type = ('application/vnd.docker.distribution.manifest.list.v2+json' if docker
+                      else 'application/vnd.oci.image.index.v1+json')
+        child_type = ('application/vnd.docker.distribution.manifest.v2+json' if docker
+                      else 'application/vnd.oci.image.manifest.v1+json')
         manifest = {'schemaVersion': 2,
-                    'mediaType': 'application/vnd.oci.image.index.v1+json',
+                    'mediaType': index_type,
                     'manifests': [
-                        {'mediaType': 'application/vnd.oci.image.manifest.v1+json',
+                        {'mediaType': child_type,
                          'digest': digest,
                          'platform': {'os': 'linux', 'architecture': platform.split('/')[1]}}
                         for platform, digest in digests.items()]}
@@ -453,7 +457,9 @@ class ImagePlanning(unittest.TestCase):
         repository = ci.REGISTRY + 'ragnarsec-base'
         digests = {'linux/amd64': 'sha256:' + 'b' * 64,
                    'linux/arm64': 'sha256:' + 'd' * 64}
-        raw_index, index_digest = self._raw_index(digests)
+        # The classic Docker store publishes Docker manifests, so Buildx
+        # assembles a Docker manifest list rather than an OCI index.
+        raw_index, index_digest = self._raw_index(digests, docker=True)
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             (p / 'cosign.key').write_text('key')
@@ -594,9 +600,12 @@ class ImagePlanning(unittest.TestCase):
         arm = 'sha256:' + 'b' * 64
         expected = {'linux/amd64': repository + '@' + amd,
                     'linux/arm64': repository + '@' + arm}
+        for docker in (False, True):
+            raw, digest = self._raw_index({'linux/amd64': amd, 'linux/arm64': arm},
+                                          docker=docker)
+            ci.require_index_manifest(raw, repository + '@' + digest, expected)
         raw, digest = self._raw_index({'linux/amd64': amd, 'linux/arm64': arm})
         index = repository + '@' + digest
-        ci.require_index_manifest(raw, index, expected)
         with self.assertRaisesRegex(ValueError, 'index-raw-digest-mismatch'):
             ci.require_index_manifest(raw + b' ', index, expected)
         with self.assertRaisesRegex(ValueError, 'index-platform-count-mismatch'):
@@ -612,6 +621,30 @@ class ImagePlanning(unittest.TestCase):
             ci.require_index_manifest(duplicate_raw,
                                       repository + '@sha256:' + hashlib.sha256(duplicate_raw).hexdigest(),
                                       expected)
+
+        def check_rejected(manifest, error):
+            candidate = json.dumps(manifest).encode()
+            candidate_ref = repository + '@sha256:' + hashlib.sha256(candidate).hexdigest()
+            with self.assertRaisesRegex(ValueError, error):
+                ci.require_index_manifest(candidate, candidate_ref, expected)
+
+        unknown = json.loads(raw)
+        unknown['mediaType'] = 'application/vnd.example.index.v1+json'
+        check_rejected(unknown, 'index-raw-media-type-unsupported')
+        for malformed in (None, [], {}):
+            unknown['mediaType'] = malformed
+            check_rejected(unknown, 'index-raw-media-type-unsupported')
+        for docker in (False, True):
+            typed_raw, _ = self._raw_index({'linux/amd64': amd, 'linux/arm64': arm},
+                                           docker=docker)
+            wrong_child = json.loads(typed_raw)
+            wrong_child['manifests'][0]['mediaType'] = (
+                'application/vnd.oci.image.manifest.v1+json' if docker
+                else 'application/vnd.docker.distribution.manifest.v2+json')
+            check_rejected(wrong_child, 'index-platform-media-type-mismatch')
+            missing_child = json.loads(typed_raw)
+            del missing_child['manifests'][0]['mediaType']
+            check_rejected(missing_child, 'index-platform-media-type-mismatch')
 
     @patch.object(ci.os, 'uname', lambda: SimpleNamespace(machine='x86_64'))
     def test_failed_attestation_verification_never_emits_release_manifest(self):

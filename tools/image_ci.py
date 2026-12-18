@@ -560,7 +560,7 @@ def _inspect(ref):
 
 
 def require_index_manifest(raw, index, expected_refs):
-    """Prove each released platform digest is in the exact registry index."""
+    """Prove each released platform digest is in the exact registry index/list."""
     if set(expected_refs) != set(DEFAULT_PLATFORMS):
         raise ValueError('index-requires-both-platforms')
     repository, separator, digest = index.partition('@sha256:')
@@ -570,9 +570,19 @@ def require_index_manifest(raw, index, expected_refs):
         manifest = json.loads(raw)
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError('index-raw-invalid-json') from error
-    if (not isinstance(manifest, dict) or manifest.get('schemaVersion') != 2
-            or manifest.get('mediaType') != 'application/vnd.oci.image.index.v1+json'):
-        raise ValueError('index-raw-not-oci-index')
+    child_media_types = {
+        'application/vnd.oci.image.index.v1+json':
+            'application/vnd.oci.image.manifest.v1+json',
+        'application/vnd.docker.distribution.manifest.list.v2+json':
+            'application/vnd.docker.distribution.manifest.v2+json',
+    }
+    if not isinstance(manifest, dict) or manifest.get('schemaVersion') != 2:
+        raise ValueError('index-raw-schema-invalid')
+    index_media_type = manifest.get('mediaType')
+    child_media_type = (child_media_types.get(index_media_type)
+                        if isinstance(index_media_type, str) else None)
+    if child_media_type is None:
+        raise ValueError('index-raw-media-type-unsupported')
     descriptors = manifest.get('manifests')
     if not isinstance(descriptors, list) or len(descriptors) != len(expected_refs):
         raise ValueError('index-platform-count-mismatch')
@@ -580,6 +590,8 @@ def require_index_manifest(raw, index, expected_refs):
     for descriptor in descriptors:
         if not isinstance(descriptor, dict):
             raise ValueError('index-platform-descriptor')
+        if descriptor.get('mediaType') != child_media_type:
+            raise ValueError('index-platform-media-type-mismatch')
         platform = descriptor.get('platform')
         if not isinstance(platform, dict):
             raise ValueError('index-platform-descriptor')
