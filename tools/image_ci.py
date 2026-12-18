@@ -6,6 +6,8 @@ is limited to linux/arm64; x86_64 still requires binfmt for ARM64 targets.
 No production hosts, deployment, global Docker cleanup or caches.
 """
 import argparse
+import base64
+import binascii
 import datetime
 import gzip
 import hashlib
@@ -39,6 +41,9 @@ VEX_JUSTIFICATIONS = {'component_not_present', 'vulnerable_code_not_present',
                       'vulnerable_code_not_in_execute_path',
                       'vulnerable_code_cannot_be_controlled_by_adversary',
                       'inline_mitigations_already_exist'}
+SBOM_BYTES_PREDICATE_TYPE = ('https://github.com/yonrasgg/'
+                             'ragnarsec-hardened-images/attestations/sbom-bytes/v1')
+CYCLONEDX_PREDICATE_TYPE = 'https://cyclonedx.org/bom'
 
 
 def platforms():
@@ -119,6 +124,10 @@ def planned_images(selected, binding=None):
 
 def command(*args, capture=False):
     return subprocess.run(args, cwd=ROOT, check=True, text=True, capture_output=capture)
+
+
+def command_bytes(*args):
+    return subprocess.run(args, cwd=ROOT, check=True, capture_output=True).stdout
 
 
 def archive_layer_bytes(fileobj, platform):
@@ -550,6 +559,43 @@ def _inspect(ref):
     return repository + '@' + digest, per_platform
 
 
+def require_index_manifest(raw, index, expected_refs):
+    """Prove each released platform digest is in the exact registry index."""
+    if set(expected_refs) != set(DEFAULT_PLATFORMS):
+        raise ValueError('index-requires-both-platforms')
+    repository, separator, digest = index.partition('@sha256:')
+    if not separator or hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError('index-raw-digest-mismatch')
+    try:
+        manifest = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError('index-raw-invalid-json') from error
+    if (not isinstance(manifest, dict) or manifest.get('schemaVersion') != 2
+            or manifest.get('mediaType') != 'application/vnd.oci.image.index.v1+json'):
+        raise ValueError('index-raw-not-oci-index')
+    descriptors = manifest.get('manifests')
+    if not isinstance(descriptors, list) or len(descriptors) != len(expected_refs):
+        raise ValueError('index-platform-count-mismatch')
+    found = {}
+    for descriptor in descriptors:
+        if not isinstance(descriptor, dict):
+            raise ValueError('index-platform-descriptor')
+        platform = descriptor.get('platform')
+        if not isinstance(platform, dict):
+            raise ValueError('index-platform-descriptor')
+        name = platform.get('os', '') + '/' + platform.get('architecture', '')
+        if name in found or name not in expected_refs:
+            raise ValueError('index-platform-duplicate-or-unexpected')
+        platform_digest = descriptor.get('digest')
+        if (not isinstance(platform_digest, str)
+                or not re.fullmatch(r'sha256:[a-f0-9]{64}', platform_digest)
+                or repository + '@' + platform_digest != expected_refs[name]):
+            raise ValueError('index-platform-digest-mismatch:' + name)
+        found[name] = platform_digest
+    if set(found) != set(expected_refs):
+        raise ValueError('index-platform-missing')
+
+
 def verify_receipts(selected, tag, output, targets, *, inspect_images=True, binding=None):
     """Check exact plan coverage, input hashes and optional local image identity."""
     if (output / 'validated.json').is_symlink():
@@ -584,8 +630,78 @@ def verify_receipts(selected, tag, output, targets, *, inspect_images=True, bind
     return receipts
 
 
+def _verified_attestation_statements(ref, public, predicate_type):
+    """Read only statements whose signatures Cosign verified for this digest."""
+    raw = command('cosign', 'verify-attestation', '--type', predicate_type,
+                  '--key', str(public), ref, capture=True).stdout.strip()
+    if not raw:
+        raise ValueError('verified-attestation-empty')
+    try:
+        records = json.loads(raw)
+    except json.JSONDecodeError:
+        records = [json.loads(line) for line in raw.splitlines()]
+    if not isinstance(records, list):
+        records = [records]
+    statements = []
+    for record in records:
+        if not isinstance(record, dict) or not isinstance(record.get('payload'), str):
+            raise ValueError('verified-attestation-format')
+        try:
+            statement = json.loads(base64.b64decode(record['payload'], validate=True))
+        except (binascii.Error, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ValueError('verified-attestation-payload') from error
+        if not isinstance(statement, dict):
+            raise ValueError('verified-attestation-statement')
+        statements.append(statement)
+    return statements
+
+
+def _matching_predicates(statements, ref, predicate_type):
+    repository, separator, digest = ref.partition('@sha256:')
+    if not separator or not re.fullmatch(r'[a-f0-9]{64}', digest):
+        raise ValueError('attestation-ref-digest')
+    for statement in statements:
+        if statement.get('predicateType') != predicate_type:
+            continue
+        if statement.get('subject') == [{'name': repository, 'digest': {'sha256': digest}}]:
+            yield statement.get('predicate')
+
+
+def verify_sbom_attestations(ref, public, sbom_path, expected_sha256):
+    """Bind the original SBOM bytes and its parsed CycloneDX content to ref."""
+    raw = sbom_path.read_bytes()
+    actual_sha256 = hashlib.sha256(raw).hexdigest()
+    if actual_sha256 != expected_sha256:
+        raise ValueError('sbom-changed')
+    try:
+        document = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError('sbom-invalid-json') from error
+    if not isinstance(document, dict):
+        raise ValueError('sbom-not-object')
+    cyclonedx = _verified_attestation_statements(ref, public, 'cyclonedx')
+    if len(cyclonedx) != 1:
+        raise ValueError('cyclonedx-attestation-count')
+    if not any(predicate == document for predicate in _matching_predicates(
+            cyclonedx, ref, CYCLONEDX_PREDICATE_TYPE)):
+        raise ValueError('cyclonedx-attestation-content-mismatch')
+    binding = _verified_attestation_statements(ref, public, SBOM_BYTES_PREDICATE_TYPE)
+    if len(binding) != 1:
+        raise ValueError('sbom-bytes-attestation-count')
+    expected = {'schema_version': 1, 'algorithm': 'sha256',
+                'sha256': actual_sha256, 'size_bytes': len(raw),
+                'media_type': 'application/vnd.cyclonedx+json'}
+    if not any(predicate == expected for predicate in _matching_predicates(
+            binding, ref, SBOM_BYTES_PREDICATE_TYPE)):
+        raise ValueError('sbom-bytes-attestation-mismatch')
+    return len(raw)
+
+
 def publish(selected, tag, output):
     """Push only verified local images, without building or executing them."""
+    release_path = output / 'release.json'
+    if release_path.exists() or release_path.is_symlink():
+        raise ValueError('release-manifest-already-exists')
     if os.environ.get('PUBLICATION_ENABLED') != 'true':
         raise ValueError('publication-not-enabled')
     from release_signing_guard import verify_signing_key
@@ -595,6 +711,8 @@ def publish(selected, tag, output):
         raise ValueError('signing-key-not-configured')
     targets = platforms()
     receipts = verify_receipts(selected, tag, output, targets)
+    if set(targets) != set(DEFAULT_PLATFORMS):
+        raise ValueError('release-requires-both-platforms')
     images = plan(selected)
     public = output / 'cosign.pub'
     if public.exists():
@@ -602,6 +720,11 @@ def publish(selected, tag, output):
     command('cosign', 'public-key', '--key', key, '--outfile', str(public))
     if not public.is_file():
         raise ValueError('public-key-not-derived')
+
+    revision = command('git', 'rev-parse', '--verify', 'HEAD', capture=True).stdout.strip()
+    if not re.fullmatch(r'[a-f0-9]{40}', revision):
+        raise ValueError('release-revision-unconfirmed')
+    published = []
 
     for image in images:
         refs = {}
@@ -628,19 +751,78 @@ def publish(selected, tag, output):
         for platform in needed:
             if per_platform.get(platform) != refs[platform]:
                 raise ValueError('index-platform-mismatch:' + platform)
+        raw_index = command_bytes('docker', 'buildx', 'imagetools', 'inspect',
+                                  index, '--raw')
+        require_index_manifest(raw_index, index, refs)
+        index_manifest = image['name'] + '.index.json'
+        index_path = output / index_manifest
+        if index_path.exists() or index_path.is_symlink():
+            raise ValueError('index-manifest-already-exists')
+        index_path.write_bytes(raw_index)
 
         for platform in needed:
             r = next(x for x in receipts if x['name'] == image['name'] and x['platform'] == platform)
             command('cosign', 'attest', '--yes', '--key', key, '--type', 'cyclonedx',
                     '--predicate', str(output / r['sbom']), refs[platform])
+            sbom_bytes = (output / r['sbom']).read_bytes()
+            binding = {'schema_version': 1, 'algorithm': 'sha256',
+                       'sha256': hashlib.sha256(sbom_bytes).hexdigest(),
+                       'size_bytes': len(sbom_bytes),
+                       'media_type': 'application/vnd.cyclonedx+json'}
+            binding_path = output / (r['sbom'] + '.bytes-predicate.json')
+            binding_path.write_text(json.dumps(binding, sort_keys=True) + '\n')
+            command('cosign', 'attest', '--yes', '--key', key, '--type',
+                    SBOM_BYTES_PREDICATE_TYPE, '--predicate', str(binding_path),
+                    refs[platform])
             command('cosign', 'sign', '--yes', '--key', key, refs[platform])
         command('cosign', 'sign', '--yes', '--key', key, index)
 
         command('cosign', 'verify', '--key', str(public), index)
         for platform in needed:
             command('cosign', 'verify', '--key', str(public), refs[platform])
-            command('cosign', 'verify-attestation', '--type', 'cyclonedx', '--key', str(public), refs[platform])
+            r = next(x for x in receipts if x['name'] == image['name'] and x['platform'] == platform)
+            verify_sbom_attestations(refs[platform], public, output / r['sbom'],
+                                     r['sbom_sha256'])
+        published.append({
+            'name': image['name'],
+            'index': index,
+            'index_manifest': index_manifest,
+            'platforms': {
+                platform: {
+                    'digest': refs[platform],
+                    'sbom': next(r['sbom'] for r in receipts
+                                 if r['name'] == image['name'] and r['platform'] == platform),
+                    'sbom_sha256': next(r['sbom_sha256'] for r in receipts
+                                        if r['name'] == image['name'] and r['platform'] == platform),
+                    'sbom_size_bytes': (output / next(r['sbom'] for r in receipts
+                                            if r['name'] == image['name'] and r['platform'] == platform)).stat().st_size,
+                } for platform in needed
+            },
+        })
         print('Published validated index with signatures and attestations: ' + index)
+
+    # A failed push, index check, signature or attestation leaves no release.json.
+    # Keep only public identifiers; the signing key, password and registry token
+    # are never serialized. Link a complete temporary file without overwriting
+    # another build's result.
+    release = {
+        'schema_version': 1,
+        'source_commit': revision,
+        'selected_image': selected,
+        'tag': tag,
+        'signing_public_key_sha256': hashlib.sha256(public.read_bytes()).hexdigest(),
+        'images': published,
+    }
+    data = (json.dumps(release, indent=2, sort_keys=True) + '\n').encode()
+    with tempfile.NamedTemporaryFile(dir=output, prefix='.release-', delete=False) as temp:
+        temporary = Path(temp.name)
+        try:
+            temp.write(data)
+            temp.flush()
+            os.fsync(temp.fileno())
+            os.link(temporary, release_path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
 
 def main():

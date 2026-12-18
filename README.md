@@ -86,6 +86,28 @@ by the PR, or the PR changes shared files alone.
 | Image evidence | Structure tests, size budget, vulnerability/secret/misconfiguration scans, license scan, and a per-platform SBOM correspond to the **same local build**. Size budgets count uncompressed layer bytes, verified against the image's layer digests, not Docker's storage usage. The security scan blocks HIGH/CRITICAL findings and end-of-life operating systems. |
 | Release | After validation on `main`, `PUBLISH` and human approval are required. Publication pushes the validated images, assembles the index, and verifies digest-bound signatures and attestations. |
 
+Only after every planned image has passed those publication checks, the run
+archives `release.json`, the exact per-platform CycloneDX files and the raw OCI
+index manifest named in it. A release requires exactly `linux/amd64` and
+`linux/arm64`; the index file's SHA-256 must equal the published index digest,
+and its two descriptors must contain those exact platform digests.
+It records the source commit, selected image, exact index and per-platform
+digests, raw SBOM SHA-256 and byte size, and the SHA-256 of the derived Cosign
+public key. Each platform digest carries two signed attestations: CycloneDX
+content and a byte binding predicate of type
+`https://github.com/yonrasgg/ragnarsec-hardened-images/attestations/sbom-bytes/v1`.
+The latter contains the SHA-256 and size of the original SBOM file; publication
+checks exactly one verified attestation of each type, both predicates and the
+exact bytes before emitting the manifest. A
+failed or unapproved publication emits no release manifest. The file contains
+no registry token or signing credential.
+The Jenkins artifact is a handoff receipt, **not** a signed authorization to
+deploy: consumers must verify the registry signatures and attestations against
+an independently approved public key, compare the archived SBOM bytes with the
+signed byte binding and CycloneDX content, and confirm their platform digest.
+Jenkins retains only a bounded number of builds; this artifact alone is not a
+durable release repository or a substitute for independent evidence custody.
+
 The separate license scan currently uses `--exit-code 0`: its classifications
 are advisory and are not vulnerability severities or an approved license policy.
 A green validation does not establish license compliance. Review dependency
@@ -97,8 +119,9 @@ with its SHA-256 in `validated.json`, and is re-verified before publication.
 A VEX entry never disables the other findings in that scan.
 
 The pipeline defaults to `linux/amd64,linux/arm64`, but requested platforms
-must be supported by the runner; a single-platform run is **not** multi-platform
-evidence. Neither a successful source check nor the existence of a Jenkins
+must be supported by the runner; a single-platform validation run is **not**
+multi-platform evidence and cannot be published under this release contract.
+Neither a successful source check nor the existence of a Jenkins
 stage proves that a particular image passed. Consult the run's receipts, scanner
 versions/database, SBOM, exact output digests, signatures, and declared
 exclusions before promotion or use. No automatic downstream deployment or

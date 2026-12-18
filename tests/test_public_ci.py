@@ -1,3 +1,4 @@
+import base64
 import gzip
 import hashlib
 import importlib.util
@@ -370,6 +371,26 @@ class ImagePlanning(unittest.TestCase):
                 'platform': platform, 'id': image_id, 'sbom': 'sbom.json',
                 'sbom_sha256': hashlib.sha256(b'{}').hexdigest()}
 
+    def _attestation_output(self, ref, predicate_type, predicate):
+        repository, digest = ref.split('@sha256:', 1)
+        statement = {'_type': 'https://in-toto.io/Statement/v1',
+                     'predicateType': predicate_type,
+                     'subject': [{'name': repository, 'digest': {'sha256': digest}}],
+                     'predicate': predicate}
+        payload = base64.b64encode(json.dumps(statement).encode()).decode()
+        return json.dumps({'payload': payload}) + '\n'
+
+    def _raw_index(self, digests):
+        manifest = {'schemaVersion': 2,
+                    'mediaType': 'application/vnd.oci.image.index.v1+json',
+                    'manifests': [
+                        {'mediaType': 'application/vnd.oci.image.manifest.v1+json',
+                         'digest': digest,
+                         'platform': {'os': 'linux', 'architecture': platform.split('/')[1]}}
+                        for platform, digest in digests.items()]}
+        raw = (json.dumps(manifest, separators=(',', ':')) + '\n').encode()
+        return raw, 'sha256:' + hashlib.sha256(raw).hexdigest()
+
     @patch.object(ci.os, 'uname', lambda: SimpleNamespace(machine='x86_64'))
     def test_publication_rejects_receipt_with_wrong_tag_or_repository_before_push(self):
         repository = ci.REGISTRY + 'ragnarsec-base'
@@ -409,6 +430,8 @@ class ImagePlanning(unittest.TestCase):
             (p / 'validated.json').write_text(json.dumps([self._receipt(repository, 'linux/amd64')]))
 
             def fake(*args, capture=False):
+                if args[:3] == ('git', 'rev-parse', '--verify'):
+                    return subprocess.CompletedProcess([], 0, stdout='c' * 40 + '\n')
                 if args[:2] == ('cosign', 'public-key'):
                     Path(args[args.index('--outfile') + 1]).write_text('pub')
                     return subprocess.CompletedProcess([], 0, stdout='')
@@ -417,6 +440,8 @@ class ImagePlanning(unittest.TestCase):
                 return subprocess.CompletedProcess([], 0, stdout='')
 
             env = {'PUBLICATION_ENABLED': 'true', 'COSIGN_KEY': str(p / 'cosign.key'),
+                   'COSIGN_PASSWORD': 'private-password-sentinel',
+                   'REGISTRY_TOKEN': 'private-registry-sentinel',
                    'PLATFORMS': 'linux/amd64'}
             with patch.dict(ci.os.environ, env), patch.object(ci, 'command', side_effect=fake) as cmd:
                 with self.assertRaisesRegex(ValueError, 'image-changed'):
@@ -426,43 +451,238 @@ class ImagePlanning(unittest.TestCase):
     @patch.object(ci.os, 'uname', lambda: SimpleNamespace(machine='x86_64'))
     def test_publication_promotes_validated_images_and_signs_platforms(self):
         repository = ci.REGISTRY + 'ragnarsec-base'
-        index_digest = 'sha256:' + 'a' * 64
-        platform_digest = 'sha256:' + 'b' * 64
+        digests = {'linux/amd64': 'sha256:' + 'b' * 64,
+                   'linux/arm64': 'sha256:' + 'd' * 64}
+        raw_index, index_digest = self._raw_index(digests)
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
-            (p / 'sbom.json').write_text('{}')
             (p / 'cosign.key').write_text('key')
-            (p / 'validated.json').write_text(json.dumps([self._receipt(repository, 'linux/amd64')]))
+            receipts = []
+            for platform in digests:
+                receipt = self._receipt(repository, platform)
+                receipt['sbom'] = 'ragnarsec-base.' + platform.split('/')[1] + '.cdx.json'
+                (p / receipt['sbom']).write_text('{}')
+                receipts.append(receipt)
+            (p / 'validated.json').write_text(json.dumps(receipts))
 
             def fake(*args, capture=False):
+                if args[:3] == ('git', 'rev-parse', '--verify'):
+                    return subprocess.CompletedProcess([], 0, stdout='c' * 40 + '\n')
                 if args[:2] == ('cosign', 'public-key'):
                     Path(args[args.index('--outfile') + 1]).write_text('pub')
                     return subprocess.CompletedProcess([], 0, stdout='')
                 if args[:3] == ('docker', 'image', 'inspect'):
+                    platform = 'linux/arm64' if args[-1].endswith('-arm64') else 'linux/amd64'
                     if args[3].startswith('--format={{json .RepoDigests}}'):
-                        return subprocess.CompletedProcess([], 0, stdout=json.dumps([repository + '@' + platform_digest]))
-                    return subprocess.CompletedProcess([], 0, stdout='expected linux/amd64')
+                        return subprocess.CompletedProcess([], 0, stdout=json.dumps([repository + '@' + digests[platform]]))
+                    return subprocess.CompletedProcess([], 0, stdout='expected ' + platform)
                 if args[:4] == ('docker', 'buildx', 'imagetools', 'inspect'):
                     manifest = {'digest': index_digest,
-                                'manifests': [{'platform': {'os': 'linux', 'architecture': 'amd64'},
-                                               'digest': platform_digest}]}
+                                'manifests': [{'platform': {'os': 'linux', 'architecture': platform.split('/')[1]},
+                                               'digest': digest} for platform, digest in digests.items()]}
                     return subprocess.CompletedProcess([], 0, stdout=json.dumps(manifest))
+                if args[:2] == ('cosign', 'verify-attestation'):
+                    predicate_type = args[args.index('--type') + 1]
+                    predicate = ({} if predicate_type == 'cyclonedx' else
+                                 {'schema_version': 1, 'algorithm': 'sha256',
+                                  'sha256': hashlib.sha256(b'{}').hexdigest(),
+                                  'size_bytes': 2,
+                                  'media_type': 'application/vnd.cyclonedx+json'})
+                    statement_type = (ci.CYCLONEDX_PREDICATE_TYPE if predicate_type == 'cyclonedx'
+                                      else ci.SBOM_BYTES_PREDICATE_TYPE)
+                    return subprocess.CompletedProcess([], 0, stdout=self._attestation_output(
+                        args[-1], statement_type, predicate))
                 return subprocess.CompletedProcess([], 0, stdout='')
 
             env = {'PUBLICATION_ENABLED': 'true', 'COSIGN_KEY': str(p / 'cosign.key'),
-                   'PLATFORMS': 'linux/amd64'}
-            with patch.dict(ci.os.environ, env), patch.object(ci, 'command', side_effect=fake) as cmd:
+                   'COSIGN_PASSWORD': 'private-password-sentinel',
+                   'REGISTRY_TOKEN': 'private-registry-sentinel',
+                   'PLATFORMS': 'linux/amd64,linux/arm64'}
+            with patch.dict(ci.os.environ, env), patch.object(ci, 'command', side_effect=fake) as cmd, \
+                 patch.object(ci, 'command_bytes', return_value=raw_index):
                 ci.publish('ragnarsec-base', 'test', p)
 
             calls = [c.args for c in cmd.call_args_list]
             self.assertFalse(any(a[:3] == ('docker', 'buildx', 'build') for a in calls))
             self.assertTrue(any(a[:2] == ('docker', 'push') for a in calls))
             signed = [a[-1] for a in calls if a[:2] == ('cosign', 'sign')]
-            self.assertIn(repository + '@' + platform_digest, signed)
+            for digest in digests.values():
+                self.assertIn(repository + '@' + digest, signed)
             self.assertIn(repository + '@' + index_digest, signed)
             for a in calls:
                 if a[:2] in (('cosign', 'sign'), ('cosign', 'attest')):
                     self.assertEqual(a[a.index('--key') + 1], str(p / 'cosign.key'))
+            release = json.loads((p / 'release.json').read_text())
+            self.assertEqual(release['schema_version'], 1)
+            self.assertEqual(release['source_commit'], 'c' * 40)
+            self.assertEqual(release['selected_image'], 'ragnarsec-base')
+            self.assertEqual(release['images'][0]['index'], repository + '@' + index_digest)
+            self.assertEqual(release['images'][0]['index_manifest'], 'ragnarsec-base.index.json')
+            self.assertEqual((p / 'ragnarsec-base.index.json').read_bytes(), raw_index)
+            for platform, digest in digests.items():
+                row = release['images'][0]['platforms'][platform]
+                self.assertEqual(row['digest'], repository + '@' + digest)
+                self.assertEqual(row['sbom_sha256'], hashlib.sha256(b'{}').hexdigest())
+                self.assertEqual(row['sbom'], 'ragnarsec-base.' + platform.split('/')[1] + '.cdx.json')
+                self.assertEqual(row['sbom_size_bytes'], 2)
+            self.assertEqual(release['signing_public_key_sha256'], hashlib.sha256(b'pub').hexdigest())
+            self.assertEqual(set(release), {'schema_version', 'source_commit', 'selected_image',
+                                            'tag', 'signing_public_key_sha256', 'images'})
+            self.assertNotIn('private-password-sentinel', json.dumps(release))
+            self.assertNotIn('private-registry-sentinel', json.dumps(release))
+
+    def test_verified_sbom_requires_content_and_raw_bytes_on_same_image_digest(self):
+        repository = ci.REGISTRY + 'ragnarsec-base'
+        ref = repository + '@sha256:' + 'b' * 64
+        other_ref = repository + '@sha256:' + 'c' * 64
+        data = b'{ "bomFormat": "CycloneDX" }\n'
+        digest = hashlib.sha256(data).hexdigest()
+        binding = {'schema_version': 1, 'algorithm': 'sha256', 'sha256': digest,
+                   'size_bytes': len(data), 'media_type': 'application/vnd.cyclonedx+json'}
+        with tempfile.TemporaryDirectory() as tmp:
+            sbom = Path(tmp) / 'sbom.cdx.json'
+            sbom.write_bytes(data)
+            for variant, expected in (('valid', None),
+                                      ('different-content', 'cyclonedx-attestation-content-mismatch'),
+                                      ('different-raw-hash', 'sbom-bytes-attestation-mismatch'),
+                                      ('wrong-subject', 'sbom-bytes-attestation-mismatch'),
+                                      ('extra-subject', 'sbom-bytes-attestation-mismatch'),
+                                      ('duplicate-cyclonedx', 'cyclonedx-attestation-count'),
+                                      ('duplicate-binding', 'sbom-bytes-attestation-count')):
+                with self.subTest(variant=variant):
+                    def fake(*args, capture=False):
+                        predicate_type = args[args.index('--type') + 1]
+                        if predicate_type == 'cyclonedx':
+                            predicate = ({'bomFormat': 'SPDX'} if variant == 'different-content'
+                                         else json.loads(data))
+                            subject = ref
+                            statement_type = ci.CYCLONEDX_PREDICATE_TYPE
+                        else:
+                            predicate = dict(binding)
+                            if variant == 'different-raw-hash':
+                                predicate['sha256'] = '0' * 64
+                            subject = other_ref if variant == 'wrong-subject' else ref
+                            statement_type = ci.SBOM_BYTES_PREDICATE_TYPE
+                        output = self._attestation_output(subject, statement_type, predicate)
+                        if variant == 'extra-subject' and predicate_type != 'cyclonedx':
+                            record = json.loads(output)
+                            statement = json.loads(base64.b64decode(record['payload']))
+                            statement['subject'].append({'name': 'other', 'digest': {'sha256': '0' * 64}})
+                            record['payload'] = base64.b64encode(json.dumps(statement).encode()).decode()
+                            output = json.dumps(record) + '\n'
+                        if ((variant == 'duplicate-cyclonedx' and predicate_type == 'cyclonedx')
+                                or (variant == 'duplicate-binding' and predicate_type != 'cyclonedx')):
+                            output += output
+                        return subprocess.CompletedProcess([], 0, stdout=output)
+                    with patch.object(ci, 'command', side_effect=fake):
+                        if expected:
+                            with self.assertRaisesRegex(ValueError, expected):
+                                ci.verify_sbom_attestations(ref, Path(tmp) / 'cosign.pub', sbom, digest)
+                        else:
+                            self.assertEqual(ci.verify_sbom_attestations(
+                                ref, Path(tmp) / 'cosign.pub', sbom, digest), len(data))
+
+            sbom.write_bytes(data + b' ')
+            with patch.object(ci, 'command') as cmd:
+                with self.assertRaisesRegex(ValueError, 'sbom-changed'):
+                    ci.verify_sbom_attestations(ref, Path(tmp) / 'cosign.pub', sbom, digest)
+                cmd.assert_not_called()
+
+    def test_index_raw_bytes_require_digest_and_unique_platform_membership(self):
+        repository = ci.REGISTRY + 'ragnarsec-base'
+        amd = 'sha256:' + 'a' * 64
+        arm = 'sha256:' + 'b' * 64
+        expected = {'linux/amd64': repository + '@' + amd,
+                    'linux/arm64': repository + '@' + arm}
+        raw, digest = self._raw_index({'linux/amd64': amd, 'linux/arm64': arm})
+        index = repository + '@' + digest
+        ci.require_index_manifest(raw, index, expected)
+        with self.assertRaisesRegex(ValueError, 'index-raw-digest-mismatch'):
+            ci.require_index_manifest(raw + b' ', index, expected)
+        with self.assertRaisesRegex(ValueError, 'index-platform-count-mismatch'):
+            one_raw, one_digest = self._raw_index({'linux/amd64': amd})
+            ci.require_index_manifest(one_raw, repository + '@' + one_digest, expected)
+        bad_raw, bad_digest = self._raw_index({'linux/amd64': amd, 'linux/arm64': amd})
+        with self.assertRaisesRegex(ValueError, 'index-platform-digest-mismatch'):
+            ci.require_index_manifest(bad_raw, repository + '@' + bad_digest, expected)
+        duplicate = json.loads(raw)
+        duplicate['manifests'][1]['platform']['architecture'] = 'amd64'
+        duplicate_raw = json.dumps(duplicate).encode()
+        with self.assertRaisesRegex(ValueError, 'index-platform-duplicate-or-unexpected'):
+            ci.require_index_manifest(duplicate_raw,
+                                      repository + '@sha256:' + hashlib.sha256(duplicate_raw).hexdigest(),
+                                      expected)
+
+    @patch.object(ci.os, 'uname', lambda: SimpleNamespace(machine='x86_64'))
+    def test_failed_attestation_verification_never_emits_release_manifest(self):
+        repository = ci.REGISTRY + 'ragnarsec-base'
+        digests = {'linux/amd64': 'sha256:' + 'b' * 64,
+                   'linux/arm64': 'sha256:' + 'd' * 64}
+        raw_index, index_digest = self._raw_index(digests)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p / 'sbom.json').write_text('{}')
+            (p / 'cosign.key').write_text('key')
+            (p / 'validated.json').write_text(json.dumps([
+                self._receipt(repository, platform) for platform in digests]))
+
+            def fake(*args, capture=False):
+                if args[:3] == ('git', 'rev-parse', '--verify'):
+                    return subprocess.CompletedProcess([], 0, stdout='c' * 40 + '\n')
+                if args[:2] == ('cosign', 'public-key'):
+                    Path(args[args.index('--outfile') + 1]).write_text('pub')
+                if args[:3] == ('docker', 'image', 'inspect'):
+                    platform = 'linux/arm64' if args[-1].endswith('-arm64') else 'linux/amd64'
+                    if args[3].startswith('--format={{json .RepoDigests}}'):
+                        return subprocess.CompletedProcess([], 0, stdout=json.dumps([
+                            repository + '@' + digests[platform]]))
+                    return subprocess.CompletedProcess([], 0, stdout='expected ' + platform)
+                if args[:4] == ('docker', 'buildx', 'imagetools', 'inspect'):
+                    return subprocess.CompletedProcess([], 0, stdout=json.dumps({
+                        'digest': index_digest,
+                        'manifests': [{'platform': {'os': 'linux', 'architecture': platform.split('/')[1]},
+                                       'digest': digest} for platform, digest in digests.items()]}))
+                if args[:2] == ('cosign', 'verify-attestation'):
+                    raise subprocess.CalledProcessError(1, args)
+                return subprocess.CompletedProcess([], 0, stdout='')
+
+            env = {'PUBLICATION_ENABLED': 'true', 'COSIGN_KEY': str(p / 'cosign.key'),
+                   'PLATFORMS': 'linux/amd64,linux/arm64'}
+            with patch.dict(ci.os.environ, env), patch.object(ci, 'command', side_effect=fake), \
+                 patch.object(ci, 'command_bytes', return_value=raw_index):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    ci.publish('ragnarsec-base', 'test', p)
+            self.assertFalse((p / 'release.json').exists())
+
+    @patch.object(ci.os, 'uname', lambda: SimpleNamespace(machine='x86_64'))
+    def test_single_platform_release_rejected_before_push(self):
+        repository = ci.REGISTRY + 'ragnarsec-base'
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p / 'sbom.json').write_text('{}')
+            (p / 'cosign.key').write_text('key')
+            (p / 'validated.json').write_text(json.dumps([
+                self._receipt(repository, 'linux/amd64')]))
+            env = {'PUBLICATION_ENABLED': 'true', 'COSIGN_KEY': str(p / 'cosign.key'),
+                   'PLATFORMS': 'linux/amd64'}
+            def fake(*args, capture=False):
+                if args[:3] == ('docker', 'image', 'inspect'):
+                    return subprocess.CompletedProcess([], 0, stdout='expected linux/amd64')
+                return subprocess.CompletedProcess([], 0, stdout='')
+            with patch.dict(ci.os.environ, env), patch.object(ci, 'command', side_effect=fake) as cmd:
+                with self.assertRaisesRegex(ValueError, 'release-requires-both-platforms'):
+                    ci.publish('ragnarsec-base', 'test', p)
+                self.assertFalse(any(call.args[:2] == ('docker', 'push') for call in cmd.call_args_list))
+            self.assertFalse((p / 'release.json').exists())
+
+    def test_existing_release_manifest_blocks_before_push(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            (output / 'release.json').write_text('previous build')
+            with patch.object(ci, 'command') as cmd:
+                with self.assertRaisesRegex(ValueError, 'release-manifest-already-exists'):
+                    ci.publish('ragnarsec-base', 'test', output)
+            cmd.assert_not_called()
 
 class VexPolicy(unittest.TestCase):
     def _valid(self):
@@ -905,6 +1125,20 @@ class JenkinsBoundaries(unittest.TestCase):
         self.assertIn('input message',publication)
         self.assertIn('withCredentials',publication)
         self.assertIn('ragnarsec-registry',publication)
+
+    def test_release_manifest_is_archived_only_in_approved_publish_stage(self):
+        publication = self.pipeline.split("stage('Publish')", 1)[1].split('\n  post {', 1)[0]
+        self.assertLess(publication.index('image_ci.py publish'),
+                        publication.index('archiveArtifacts artifacts: ".ci/release-'))
+        self.assertIn('test -f "$VALIDATION_OUTPUT/release.json"', publication)
+        self.assertIn('python3 tools/release_artifacts.py "$VALIDATION_OUTPUT" "$release_dir"', publication)
+        self.assertIn('.ci/release-${env.BUILD_NUMBER}/*.cdx.json', publication)
+        self.assertIn('.ci/release-${env.BUILD_NUMBER}/*.index.json', publication)
+        self.assertIn('fingerprint: true', publication)
+        self.assertIn('release_dir="$WORKSPACE/.ci/release-$BUILD_NUMBER"', publication)
+        self.assertNotIn('archiveArtifacts artifacts: ".ci/release-',
+                         self.pipeline.split("stage('Publish')", 1)[0])
+
     def test_choice_catalog_matches_all_recipes(self):
         for name in ci.catalog():self.assertIn(name,self.pipeline)
         self.assertIn('defaultValue: false',self.pipeline)
