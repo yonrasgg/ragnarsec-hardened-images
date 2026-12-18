@@ -1,0 +1,78 @@
+{
+  "actor": "userone",
+  "ansible_version": "ansible-playbook [core 2.19.11]\n  config file = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-pr402.NmgpGMDJ/work/capture-workdir/ansible.cfg\n  configured module search path = ['/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-pr402.NmgpGMDJ/work/capture-workdir/home/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']\n  ansible python module location = /usr/lib/python3/dist-packages/ansible\n  ansible collection location = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-pr402.NmgpGMDJ/work/capture-workdir/home/.ansible/collections:/usr/share/ansible/collections\n  executable location = /usr/bin/ansible-playbook\n  python version = 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0] (/usr/bin/python3)\n  jinja version = 3.1.6\n  pyyaml version = 6.0.2 (with libyaml v0.2.5)\n",
+  "ansible_version_sha256": "0ed102d477dd1d9873447fada16987dd1fe5086b770202d98a45e463cb03dc0d",
+  "chain": {
+    "prev_receipt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seq": 1
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--version"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-pr402.NmgpGMDJ/work/capture-workdir",
+      "finished_at": "2026-12-18T01:29:44Z",
+      "id": "C1",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-18T01:29:44Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "0ed102d477dd1d9873447fada16987dd1fe5086b770202d98a45e463cb03dc0d",
+      "sudo_required": false
+    },
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--syntax-check",
+        "-i",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-pr402.NmgpGMDJ/work/capture-workdir/inputs/sandbox-inventory.template.ini",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-pr402.NmgpGMDJ/work/capture-workdir/inputs/batch-all-services.yml",
+        "-e",
+        "@/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-pr402.NmgpGMDJ/work/capture-workdir/inputs/batch-services-41.yml",
+        "-e",
+        "batch_publish=false"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-pr402.NmgpGMDJ/work/capture-workdir",
+      "finished_at": "2026-12-18T01:29:46Z",
+      "id": "C2",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-18T01:29:44Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b1acedffd9d0d086b1050275236f9f3bf570dc2acd52386b435c0de7fd82903f",
+      "sudo_required": false
+    }
+  ],
+  "completed_at": "2026-12-18T01:29:46Z",
+  "evidence_refs": [
+    "40-Evidence/Audits/change-validation/heimdall/ansible-supervisor-pr402.NmgpGMDJ/SHA256SUMS.captures"
+  ],
+  "host_id": "heimdall",
+  "inventory_sha": "20b4cdd906076247179a6b32fdd3e6dc71258272671af1e5719056d6f20700dd",
+  "observed_at": "2026-12-18T01:29:46Z",
+  "outputs_sha256": "127886eeebdd4938258c5b43be8c65c271dfa62a8718fbf072881703e6842414",
+  "owner_gates": [],
+  "playbook_sha": "c3a2f81f39eb75f4ad29e43b13cb97b4be27db5f1ab8107634df0459236069c4",
+  "result": "pass",
+  "run_id": "ansible-supervisor-pr402.NmgpGMDJ",
+  "schema": "ragnarsec.validation-receipt/1.1",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg2K/+w+q4kPec+J9htKwq/MG9PR\n+IfRJ0K0nRCbRLefoAAAAUcmFnbmFyc2VjLXJlY2VpcHQtdjEAAAAAAAAABnNoYTUxMgAA\nAFMAAAALc3NoLWVkMjU1MTkAAABAWsYZpVbKcFsG2DCyJoxlD0V0hNaHzTsaKCNskBRM/9\nz30dgyzOyfX8dUH4jg/X6HURj6zTV0kZH8HJhCQ893BQ==\n-----END SSH SIGNATURE-----\n",
+  "signer": {
+    "identity": "heimdall:userone",
+    "key_id": "heimdall-userone-pilot-ed25519",
+    "mechanism": "ed25519-durable",
+    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINiv/sPquJD3nPifYbSsKvzBvT0fiH0SdCtJ0Qm0S3n6 ragnarsec-receipt-signer@heimdall\n"
+  },
+  "sudo_required": false,
+  "target_commit_sha": "0720b58cfa254a13cc6487f9766f46c5b8700b11",
+  "target_tree_sha": "1fa1b69567425bbd63195e8bb6e1f5e77d6ba8b8",
+  "tree_assertion": {
+    "expected": "1fa1b69567425bbd63195e8bb6e1f5e77d6ba8b8",
+    "match": true,
+    "method": "supervisor-captures-and-git-parent",
+    "observed": "1fa1b69567425bbd63195e8bb6e1f5e77d6ba8b8"
+  },
+  "validation_profile": "syntax-v1"
+}
