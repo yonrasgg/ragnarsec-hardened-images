@@ -103,6 +103,10 @@ class StagingDraftTests(unittest.TestCase):
         self.assertIn('A human marks it ready', body['body'])
         self.assertIn('**Squash and merge**', body['body'])
 
+    def test_integrated_feat_receipt_can_prepare_staging_draft(self):
+        self.data['pulls/17']['head']['ref'] = 'feat/release-manifest-development'
+        self.assertEqual(self.plan()['pr'], 17)
+
     def test_does_not_create_duplicate_or_touch_existing_review(self):
         plan = self.plan()
         self.data[OPEN_DRAFTS] = [{'number': 25, 'draft': False}]

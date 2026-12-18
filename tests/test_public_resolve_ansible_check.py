@@ -30,6 +30,16 @@ class ResolveAnsibleCheckTests(unittest.TestCase):
         self.run['outputs'] = {'pr_number': 99}
         self.assertEqual(resolve(self.event, self.api.__getitem__), self.expected)
 
+    def test_admits_same_repository_feat_but_not_other_prefixes(self):
+        self.pr['head']['ref'] = 'feat/release-manifest-development'
+        self.assertEqual(resolve(self.event, self.api.__getitem__), self.expected)
+        for source in ('feature/release', 'feat/', 'feat/-invalid',
+                       'feat/release/child', 'release-manifest-development'):
+            with self.subTest(source=source):
+                self.pr['head']['ref'] = source
+                with self.assertRaisesRegex(Hold, 'not-the-current-development-candidate'):
+                    resolve(self.event, self.api.__getitem__)
+
     def test_resolves_missing_event_pr_but_refuses_ambiguous_lookup(self):
         self.run['pull_requests'] = []
         self.assertEqual(resolve(self.event, self.api.__getitem__), self.expected)

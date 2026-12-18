@@ -41,7 +41,7 @@ def resolve(event, get):
     require(pr.get('number') == number and pr.get('state') == 'open'
             and source.get('sha') == head
             and local_repo(source.get('repo')) and local_repo(target.get('repo'))
-            and re.fullmatch(r'fix/[A-Za-z0-9][A-Za-z0-9._-]*', source.get('ref', ''))
+            and re.fullmatch(r'(?:fix|feat)/[A-Za-z0-9][A-Za-z0-9._-]*', source.get('ref', ''))
             and target.get('ref') == 'development' and oid(target.get('sha')),
             'check-pr-is-not-the-current-development-candidate')
     base = get('git/ref/heads/development')['object']['sha']

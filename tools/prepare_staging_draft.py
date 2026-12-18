@@ -183,7 +183,7 @@ def plan_draft(get, number, check_name, app_id, route=staging_route):
     require(pr.get('number') == number and pr.get('merged') is True and pr.get('state') == 'closed'
             and dest.get('ref') == 'development'
             and all(local_repo(side.get('repo')) for side in (src, dest))
-            and re.fullmatch(r'fix/[A-Za-z0-9][A-Za-z0-9._-]*', src.get('ref', '')),
+            and re.fullmatch(r'(?:fix|feat)/[A-Za-z0-9][A-Za-z0-9._-]*', src.get('ref', '')),
             'not-an-integrated-fix-to-development')
     head = src.get('sha')
     dev = get('git/ref/heads/development')['object']['sha']

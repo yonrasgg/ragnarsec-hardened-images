@@ -8,12 +8,12 @@ HEAD, BASE, OTHER = ('1' * 40, '2' * 40, '3' * 40)
 
 
 class PromotionSignatures(unittest.TestCase):
-    def run_gate(self, *, unsigned=None, move=False, missing=False):
+    def run_gate(self, *, source='fix/signed', unsigned=None, move=False, missing=False):
         reads = 0
 
         def api(path):
             nonlocal reads
-            if path == 'git/ref/heads/fix/signed':
+            if path == f'git/ref/heads/{source}':
                 reads += 1
                 return {'object': {'sha': OTHER if move and reads > 1 else HEAD}}
             if path == 'git/ref/heads/staging':
@@ -23,11 +23,16 @@ class PromotionSignatures(unittest.TestCase):
                                         'reason': 'unsigned' if sha == unsigned else 'valid'}
             return {'sha': sha, 'commit': {'verification': sig}}
 
-        return verify('.', 'fix/signed', 'staging', HEAD, BASE, api=api,
+        return verify('.', source, 'staging', HEAD, BASE, api=api,
                       incoming=lambda repo, base, head: [HEAD, OTHER])
 
     def test_pass_requires_every_incoming_commit_verified(self):
         self.assertEqual(self.run_gate(), [HEAD, OTHER])
+
+    def test_feat_branch_keeps_the_same_signature_gate(self):
+        self.assertEqual(self.run_gate(source='feat/signed'), [HEAD, OTHER])
+        with self.assertRaisesRegex(Blocked, 'unsupported promotion refs'):
+            self.run_gate(source='feature/signed')
 
     def test_unsigned_head_or_ancestor_blocks(self):
         for sha in (HEAD, OTHER):

@@ -847,9 +847,9 @@ class JenkinsBoundaries(unittest.TestCase):
             'check-promotion-candidate.yml': '1ca716b9086f37995c835dee85f3f0c8493f655c3b962253e6dc48c86b1e80bd',
             'jenkins-observer.yml': 'c228368c3ce269964eca70739ab10b2ccfd6f0e28367d24e942084f8d28322be',
             'prepare-staging-draft.yml': '9cee8e7d9938b541241dff0a8699e1439dfd0a2997986b0063f6526de21c9461',
-            'promotion-route-preflight.yml': '96332ab904393044443589a67569979a283a6076f0010cbd0cf5c71261517205',
+            'promotion-route-preflight.yml': '065538a9c8bce15272c8b1344b25585f31e8a1802e32db98ad9bd946d24731b8',
             'publish-ansible-check.yml': '50350767e9bb71a66a95647486c25a7912c1badf09e081eb83cf468a3ad48352',
-            'staging-draft-merge-trigger.yml': '904d30bc54ac515e11e659c4e8c630428950a1c6c43d2f75ee336b79c6ad3f5c',
+            'staging-draft-merge-trigger.yml': 'b7182c948d15c174548d457dc78e256850c27a7d8ae05e8b3b863cfacfca065d',
             'prepare-main-draft.yml': '33911f73642efb5aebdb377c6f8a680e5db96645ea865ebf77d00cce84920624',
             'staging-promotion-notification.yml': '12d5c588b0688cdc2ae9a67e016232fd33887dab037758b44abb9434e298275b',
         }

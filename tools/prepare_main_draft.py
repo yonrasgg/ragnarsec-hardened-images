@@ -173,7 +173,7 @@ def inherited_ansible(get, upstream, tree, staging_merged_at):
     require(pr.get('number') == number and pr.get('merged') is True
             and pr.get('state') == 'closed' and pr.get('merge_commit_sha') == upstream
             and target.get('ref') == 'development'
-            and re.fullmatch(r'fix/[A-Za-z0-9][A-Za-z0-9._-]*', source.get('ref', ''))
+            and re.fullmatch(r'(?:fix|feat)/[A-Za-z0-9][A-Za-z0-9._-]*', source.get('ref', ''))
             and all(local_repo(side.get('repo')) for side in (source, target))
             and oid(head) and oid(base)
             and before_merge({'completed_at': pr.get('merged_at')}, staging_merged_at),

@@ -157,6 +157,10 @@ class MainDraftTests(unittest.TestCase):
         self.assertEqual((endpoint, payload['head'], payload['base'], payload['draft']),
                          ('pulls', 'staging', 'main', True))
 
+    def test_inherited_feat_receipt_can_prepare_main_draft(self):
+        self.data['pulls/26']['head']['ref'] = 'feat/release-manifest-development'
+        self.assertEqual(self.plan()['ansible_provenance']['integration_head'], self.fix_head)
+
     def test_latest_status_cannot_be_replaced_by_an_older_success(self):
         latest = dict(self.data[self.statuses][0], id=22, state='pending')
         self.data[self.statuses].insert(0, latest)

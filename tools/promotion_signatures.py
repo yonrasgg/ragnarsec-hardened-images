@@ -8,7 +8,7 @@ import sys
 
 REPO = 'yonrasgg/ragnarsec-hardened-images'
 SHA = re.compile(r'[a-f0-9]{40}')
-SOURCE = re.compile(r'(?:development|staging|fix/[a-z0-9][a-z0-9-]*)')
+SOURCE = re.compile(r'(?:development|staging|(?:fix|feat)/[a-z0-9][a-z0-9-]*)')
 MAX_COMMITS = 128
 
 
