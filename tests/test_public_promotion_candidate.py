@@ -166,6 +166,29 @@ class PromotionCandidate(unittest.TestCase):
         self.assertEqual(reports[0], reports[1])
         self.assertFalse(reports[0]['merge_authorized'])
 
+    def test_each_target_preserves_its_required_parent_shape(self):
+        for source, target, parents in (
+                ('development', 'staging', [self.base, self.head]),
+                ('staging', 'main', [self.base])):
+            event = self.event()
+            event['pull_request']['head']['ref'] = source
+            event['pull_request']['base']['ref'] = target
+            with self.subTest(target=target):
+                self.assertEqual(self.run_assessment(event), (0, 'pass'))
+                phase = self.repo.phases[-1]
+                candidate = phase['simulated_candidate_sha']
+                self.assertEqual(self.git('show', '-s', '--format=%P', candidate).split(), parents)
+                self.assertEqual(phase['tree'], self.git('rev-parse', self.head + '^{tree}'))
+
+    def test_main_final_ref_recheck_still_rejects_movement(self):
+        event = self.event()
+        event['pull_request']['head']['ref'] = 'staging'
+        event['pull_request']['base']['ref'] = 'main'
+        for ref in ('refs/heads/staging', 'refs/heads/main'):
+            with self.subTest(ref=ref), self.assertRaisesRegex(RouteUnavailable, 'source-or-target-moved'):
+                self.run_assessment(event, moved_on_final_read=ref)
+            self.assertEqual(len(self.repo.phases), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

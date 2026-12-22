@@ -112,7 +112,7 @@ class PromotionRoute(unittest.TestCase):
         self.assertEqual(released['head_sha'], candidate)
         self.assertEqual(self.git('show', '-s', '--format=%P',
                                   released['simulated_candidate_sha']).split(),
-                         [self.base, candidate])
+                         [self.base])
 
     def test_equal_tree_fix_squash_keeps_development_tip(self):
         development = self.fork(self.base, 'app', 'release\n')
@@ -153,3 +153,23 @@ class PromotionRoute(unittest.TestCase):
                 code, report = self.run_route(value, self.base, self.base)
                 self.assertEqual(code, 2)
                 self.assertEqual(report['phases'], [])
+
+    def test_actual_main_candidate_has_one_parent_and_the_exact_staging_tree(self):
+        staging = self.fork(self.base, 'app', 'release\n')
+        code, report = self.run_route(None, staging, self.base, '--staging-to-main-only')
+        self.assertEqual(code, 0)
+        phase = report['phases'][-1]
+        candidate = phase['simulated_candidate_sha']
+        self.assertEqual(self.git('show', '-s', '--format=%P', candidate).split(), [self.base])
+        self.assertEqual(phase['tree'], self.git('rev-parse', staging + '^{tree}'))
+
+    def test_equal_main_tree_squash_keeps_main_tip(self):
+        staging = self.fork(self.base, 'app', 'release\n')
+        self.git('commit', '--allow-empty', '-qm', 'Distinct staging history')
+        other = self.git('rev-parse', 'HEAD')
+        code, report = self.run_route(None, other, staging, '--staging-to-main-only')
+        self.assertEqual(code, 0)
+        phase = report['phases'][-1]
+        self.assertTrue(phase['no_op'])
+        self.assertTrue(phase['source_tree_matches'])
+        self.assertEqual(phase['simulated_candidate_sha'], staging)
