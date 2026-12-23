@@ -21,7 +21,7 @@ RUN apk add --no-cache \
         ca-certificates=20261020-r0 \
         tzdata=2026f-r0 \
         tini=0.19.0-r3 \
-        busybox=1.37.0-r32 \
+        busybox=1.37.0-r35 \
         libcrypto3=3.5.10-r0 \
         libssl3=3.5.10-r0 \
     && addgroup -g 1000 ragnarsec \
