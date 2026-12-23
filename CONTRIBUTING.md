@@ -44,7 +44,7 @@ Promotion is linear:
    exact base and source parents, and expected tree.
 3. Draft pull request `staging` -> `main`: recheck the actual `staging` head and
    current `main` base and qualify the exact candidate again. The protected
-   merge to `main` is intended to be automatic only after required GitHub
+   squash to `main` is intended to be automatic only after required GitHub
    enforcement is proven to reject stale or incomplete evidence for that route.
    Until then, leave automation disabled rather than weakening protection.
    Publication is a separate run on the approved `main` revision with `PUBLISH`
@@ -56,8 +56,10 @@ being treated as a failed validation. Never waive a check to preserve a schedule
 
 Jenkins rejects a `staging` build whose commit is not traceable to
 `development`, and a `main` build whose commit is not traceable to `staging`.
-The integrated tree must match the reviewed source tree. A promotion commit
-retains both the destination and reviewed source as parents. Direct pushes, force
+The integrated tree must match the reviewed source tree. A staging promotion
+retains both the destination and reviewed source as parents. A main promotion
+uses a squash with only the current main base as its parent, preserving linear
+history. Direct pushes, force
 pushes and branch deletion are blocked on the three long-lived branches;
 `staging` and `main` additionally require signed commits.
 
@@ -102,8 +104,8 @@ python3 tools/promotion_signatures.py --source development --target staging \
 ```
 
 Run the [route checker](tools/promotion_route.py) with Git 2.38 or newer from a
-trusted, complete checkout. Fetch the three branch tips together, simulate both
-squashes, and record the JSON receipt:
+trusted, complete checkout. Fetch the three branch tips together, simulate the
+staging merge followed by the main squash, and record the JSON receipt:
 
 ```sh
 git fetch --atomic --no-tags origin \

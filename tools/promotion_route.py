@@ -1,4 +1,4 @@
-"""Simulate protected squash entries and merge promotions against exact commits.
+"""Simulate squash entries, staging merges and linear main promotions.
 
 This writes unnamed Git objects, never refs, the index, or the worktree.
 Use a trusted, complete clone. This is not a signature or merge authority.
@@ -125,7 +125,7 @@ def main():
             if args.fix_head is not None:
                 development = repo.squash('fix-to-development', development, args.fix_head)
             staging = repo.merge('development-to-staging', staging, development)
-        repo.merge('staging-to-main', args.main, staging)
+        repo.squash('staging-to-main', args.main, staging)
         report.update(result='pass', exit_code=0)
     except RouteConflict:
         report.update(result='conflict', exit_code=1)

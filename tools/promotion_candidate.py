@@ -47,7 +47,12 @@ def assess(event, repo, read_live=live, run_git=git):
     repo.check_inputs({'base': base, 'head': head})
     lane = f'{upstream}-to-{target}'
     try:
-        repo.merge(lane, base, head)
+        # Staging preserves reviewed development ancestry. Main keeps the
+        # protected linear squash model; neither simulation authorizes a merge.
+        if target == 'main':
+            repo.squash(lane, base, head)
+        else:
+            repo.merge(lane, base, head)
     except RouteConflict:
         assert_pins()
         return 1, 'conflict'
