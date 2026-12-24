@@ -947,7 +947,7 @@
     {
       "image": "ragnarsec-redis-exporter",
       "cve": "CVE-2026-97044",
-      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
@@ -955,7 +955,7 @@
     {
       "image": "ragnarsec-redis-exporter",
       "cve": "CVE-2026-97048",
-      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
@@ -963,7 +963,7 @@
     {
       "image": "ragnarsec-redis-exporter",
       "cve": "CVE-2026-97049",
-      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
@@ -971,7 +971,7 @@
     {
       "image": "ragnarsec-redis-exporter",
       "cve": "CVE-2026-97050",
-      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
@@ -979,7 +979,7 @@
     {
       "image": "ragnarsec-redis-exporter",
       "cve": "CVE-2026-97053",
-      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
@@ -1063,6 +1063,54 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-120506",
+      "justification": "Owner waiver 2026-12-24: checkov 3.4.16 (latest) installs orjson 3.13.0 (latest PyPI); CVE-2026-120506/111182/111186 have no fixed upstream release yet. IaC CLI tool, not a network service; revisit with next checkov/orjson release.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-111182",
+      "justification": "Owner waiver 2026-12-24: checkov 3.4.16 (latest) installs orjson 3.13.0 (latest PyPI); CVE-2026-120506/111182/111186 have no fixed upstream release yet. IaC CLI tool, not a network service; revisit with next checkov/orjson release.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-111186",
+      "justification": "Owner waiver 2026-12-24: checkov 3.4.16 (latest) installs orjson 3.13.0 (latest PyPI); CVE-2026-120506/111182/111186 have no fixed upstream release yet. IaC CLI tool, not a network service; revisit with next checkov/orjson release.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-116591",
+      "justification": "Owner waiver 2026-12-24: OpenTofu 1.13.13 and Conftest 0.71.1 (latest) bundle klauspost/compress below 1.20.2; CVE-2026-116591 fixed in 1.20.2 but no newer tool release exists. IaC CLI tool, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-116591",
+      "justification": "Owner waiver 2026-12-24: Alpine minio package bundles klauspost/compress v1.18.0 below 1.20.2 (CVE-2026-116591); no fixed rebuild exists. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-116591",
+      "justification": "Owner waiver 2026-12-24: Alpine prometheus package bundles klauspost/compress v1.18.7 below 1.20.2 (CVE-2026-116591); no fixed rebuild exists. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
     }
   ]
 }
