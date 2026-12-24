@@ -24,3 +24,12 @@ CVE-2026-97048 exp:2027-02-28
 CVE-2026-97049 exp:2027-02-28
 CVE-2026-97050 exp:2027-02-28
 CVE-2026-97053 exp:2027-02-28
+# Owner-approved waiver 2026-12-24: checkov 3.4.16 (latest) installs
+# orjson 3.13.0 (latest PyPI; no fixed upstream release yet) and
+# OpenTofu 1.13.13/Conftest 0.71.1 bundle klauspost/compress <1.20.2
+# (CVE-2026-116591 fixed in 1.20.2; no newer tool release). IaC CLI
+# tools, not network services. Revisit with next checkov/orjson/tool releases.
+CVE-2026-120506 exp:2027-02-28
+CVE-2026-111182 exp:2027-02-28
+CVE-2026-111186 exp:2027-02-28
+CVE-2026-116591 exp:2027-02-28
