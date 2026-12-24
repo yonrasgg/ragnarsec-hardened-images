@@ -650,8 +650,8 @@ class DockerfilePolicy(unittest.TestCase):
     def test_shared_base_uses_supported_alpine_pin_and_matching_manifest(self):
         base = (ROOT / 'base' / 'Dockerfile').read_text()
         versions = json.loads((ROOT / 'versions.json').read_text())
-        digest = 'sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a'
-        self.assertIn('FROM alpine:3.24.3@' + digest, base)
+        digest = 'sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e'
+        self.assertIn('FROM alpine:3.25.1@' + digest, base)
         self.assertEqual(versions['ragnarsec-base']['alpine_digest'], digest)
         self.assertEqual(versions['ragnarsec-base-min']['alpine_digest'], digest)
         for name, version in versions['ragnarsec-base']['packages'].items():

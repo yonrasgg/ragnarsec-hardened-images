@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS sources
-RUN apk add --no-cache ca-certificates=20261020-r0 curl=8.23.0-r0 gnupg=2.4.9-r1
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS sources
+RUN apk add --no-cache ca-certificates=20261020-r0 curl=8.24.0-r0 gnupg=2.5.22-r0
 WORKDIR /materials
 COPY fetch-sources.sh openresty-release-key.asc ./
 RUN sh fetch-sources.sh
 
-FROM docker.io/library/node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS node-build
-RUN apk add --no-cache python3=3.14.11-r0 make=4.4.1-r4 g++=15.2.0-r5 patch=2.8.1-r0
+FROM docker.io/library/node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS node-build
+RUN apk add --no-cache python3=3.14.11-r0 make=4.4.1-r4 g++=15.2.0-r9 patch=2.8.1-r0
 COPY --from=sources /materials/yarn.tgz /tmp/yarn.tgz
 RUN mkdir -p /opt/yarn && tar -xzf /tmp/yarn.tgz --strip-components=1 -C /opt/yarn
 WORKDIR /src
@@ -20,7 +20,7 @@ RUN npm_config_nodedir=/usr/local npm_config_build_from_source=true \
     && rm node_modules/bcrypt/Dockerfile
 
 FROM node-build AS application
-RUN apk add --no-cache bash=5.3.9-r1 jq=1.8.2-r0
+RUN apk add --no-cache bash=5.3.9-r2 jq=1.8.2-r0
 COPY --from=sources /materials/npm/frontend /src/frontend
 WORKDIR /src/frontend
 RUN CI=true node /opt/yarn/bin/yarn.js install --frozen-lockfile --non-interactive \
@@ -33,10 +33,10 @@ COPY --from=sources /materials/npm/docker/rootfs /src/rootfs
 COPY layout.cjs /tmp/layout.cjs
 RUN node /tmp/layout.cjs /src /pkg
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS openresty
-RUN apk add --no-cache build-base=0.5-r4 git=2.54.1-r0 perl=5.42.3-r0 \
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS openresty
+RUN apk add --no-cache build-base=0.5-r4 git=2.56.1-r0 perl=5.44.0-r0 \
       pcre2-dev=10.49-r0 openssl-dev=3.5.10-r0 zlib-dev=1.4-r0 \
-      libmaxminddb-dev=1.13.3-r0 linux-headers=7.0.0-r1
+      libmaxminddb-dev=1.13.3-r0 linux-headers=7.2.1-r0
 COPY --from=sources /materials/openresty /source/openresty
 COPY --from=sources /materials/geoip2 /source/geoip2
 COPY --from=sources /materials/patches /source/patches
@@ -61,15 +61,15 @@ RUN ./configure --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx \
     && make install DESTDIR=/stage \
     && find /stage/etc/nginx/luajit/lib -type f -name '*.a' -delete
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS certbot
-RUN apk add --no-cache python3=3.14.11-r0 py3-pip=26.1.2-r1 ca-certificates=20261020-r0
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS certbot
+RUN apk add --no-cache python3=3.14.11-r0 py3-pip=26.2.1-r1 ca-certificates=20261020-r0
 COPY certbot-requirements.txt /tmp/requirements.txt
 RUN python3 -m pip --isolated install --only-binary=:all: --no-cache-dir --require-hashes \
       --index-url https://pypi.org/simple --target /opt/certbot -r /tmp/requirements.txt \
     && test ! -d /opt/certbot/pip
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
-RUN apk add --no-cache busybox=1.37.0-r32 libstdc++=15.2.0-r5 libgcc=15.2.0-r5 libatomic=15.2.0-r5 \
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+RUN apk add --no-cache busybox=1.38.0-r13 libstdc++=15.2.0-r9 libgcc=15.2.0-r9 libatomic=15.2.0-r9 \
       pcre2=10.49-r0 openssl=3.5.10-r0 libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 \
       zlib=1.4-r0 libmaxminddb=1.13.3-r0 python3=3.14.11-r0 ca-certificates=20261020-r0 \
       tini=0.19.0-r3 logrotate=3.22.0-r0 \
