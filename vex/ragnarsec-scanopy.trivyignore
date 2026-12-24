@@ -1,0 +1,8 @@
+# Owner-approved waiver 2026-12-24: the frozen Debian 13.8 rootfs asset
+# (scanopy-candidate-20261125) carries libc6 2.41-12+deb13u5. CVE-2026-136270
+# is fixed in 2.41-12+deb13u6 but requires setuid programs (none are present);
+# CVE-2026-146838 is still unfixed in Debian trixie (CP1255 conversion path,
+# no yi_US locale). Runtime user is UID 1000. Rebuild the rootfs asset when
+# Debian publishes a fixed libc6; entries expire automatically.
+CVE-2026-136270 exp:2027-02-28
+CVE-2026-146838 exp:2027-02-28
