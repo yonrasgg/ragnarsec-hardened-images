@@ -28,7 +28,11 @@ COPY --chmod=0444 conf/postgresql.conf conf/pg_hba.conf /etc/postgresql/
 # The base index carries older libxml2 and HIGH-vulnerable busybox/openssl.
 # Install the reviewed Alpine fixes explicitly.
 # The entrypoint already starts as postgres and does not need gosu.
-RUN apk add --no-cache libxml2=2.13.9-r5 busybox=1.38.0-r13 \
+RUN printf '%s\n' \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/community \
+        > /etc/apk/repositories \
+    && apk add --no-cache libxml2=2.13.9-r5 busybox=1.38.0-r13 \
         libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
     && rm -f /usr/local/bin/gosu
 
