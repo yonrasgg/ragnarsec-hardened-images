@@ -51,4 +51,4 @@ commandTests:
     command: 'grafana'
     args: ['--version']
     exitCode: 0
-    expectedOutput: ['grafana version 13.3.2']
+    expectedOutput: ['grafana version 13.4.1']
