@@ -16,7 +16,7 @@ commandTests:
   - name: 'Node Version'
     command: 'node'
     args: ['--version']
-    expectedOutput: ['v24']
+    expectedOutput: ['v26']
   - name: 'NPM Version'
     command: 'npm'
     args: ['--version']
