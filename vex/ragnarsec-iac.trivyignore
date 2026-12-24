@@ -14,3 +14,13 @@ CVE-2026-78667 exp:2027-02-28
 CVE-2026-78669 exp:2027-02-28
 CVE-2026-84445 exp:2027-02-28
 CVE-2026-97031 exp:2027-02-28
+# Owner-approved waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest
+# 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below
+# v0.64.0; OpenTofu 1.13.13 is latest and still records x/net v0.57.0.
+# These are IaC CLI tools, not network services. Bump OpenTofu 1.13.13 and
+# OPA 1.23.3 included; revisit with next TFLint/Conftest/OpenTofu releases.
+CVE-2026-97044 exp:2027-02-28
+CVE-2026-97048 exp:2027-02-28
+CVE-2026-97049 exp:2027-02-28
+CVE-2026-97050 exp:2027-02-28
+CVE-2026-97053 exp:2027-02-28
