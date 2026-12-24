@@ -1,7 +1,7 @@
-# Owner-approved waiver 2026-12-06: buildkit v0.35.1 (latest) is built with a
-# Go toolchain and vendored modules that Trivy flags HIGH; no newer release
-# fixes them yet. Build-time daemon in the isolated CI network.
-# Revisit with the next buildkit release; entries expire automatically.
+# Owner-approved waivers 2026-12-06 (buildkit v0.35.1) and 2026-12-24
+# (buildkit v0.35.2): upstream releases bundle Go modules Trivy flags HIGH
+# with no newer release available. Build-time daemon in the isolated CI network.
+# Revisit with each upstream release; entries expire automatically.
 CVE-2026-111943 exp:2027-02-28
 CVE-2026-17106 exp:2027-02-28
 CVE-2026-25679 exp:2027-02-28
@@ -28,3 +28,7 @@ CVE-2026-78661 exp:2027-02-28
 CVE-2026-78667 exp:2027-02-28
 CVE-2026-78669 exp:2027-02-28
 CVE-2026-97031 exp:2027-02-28
+# Owner-approved waiver 2026-12-24: buildkit v0.35.2 (latest) still ships
+# golang.org/x/net v0.62.0; fixed upstream in v0.64.0 but no newer BuildKit
+# release exists. Build-time daemon in the isolated CI network.
+CVE-2026-97044 exp:2027-02-28
