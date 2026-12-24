@@ -93,6 +93,19 @@ class DocumentationContractTests(unittest.TestCase):
         self.assertEqual(rule['recreateWhen'], 'never')
         self.assertIs(rule['automerge'], False)
 
+    def test_wgdashboard_and_gvisor_updates_require_owner_dashboard_approval(self):
+        config = json.loads((ROOT / 'renovate.json').read_text())
+        rule = next(
+            rule for rule in config['packageRules']
+            if rule.get('matchPackageNames') == [
+                'ghcr.io/wgdashboard/wgdashboard', 'gvisor.dev/gvisor'
+            ]
+        )
+        self.assertEqual(sorted(rule['matchDatasources']), ['docker', 'go'])
+        self.assertIs(rule['dependencyDashboardApproval'], True)
+        self.assertEqual(rule['recreateWhen'], 'never')
+        self.assertIs(rule['automerge'], False)
+
     def test_dependency_branch_fixtures_pass_actual_ingress_and_merge_notification(self):
         config = json.loads((ROOT / 'renovate.json').read_text())
         workflow = (ROOT / '.github/workflows/staging-draft-merge-trigger.yml').read_text()
