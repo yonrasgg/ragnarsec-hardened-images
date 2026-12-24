@@ -34,7 +34,7 @@ jobs:
       # out the PR merge commit and the evaluator blocks with
       # trusted-checkout-must-be-the-exact-target.
       - name: Check out protected target policy, never PR code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
@@ -46,7 +46,7 @@ jobs:
             github.event.pull_request.base.sha == '2add4efdd48e1d579e47158928b9d0cde9bccd97') ||
           (github.event.pull_request.base.ref == 'main' &&
             github.event.pull_request.base.sha == 'dfd4b7e9d9a0f0b7fe4cec05fe893d8153c78daa')
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ env.TRANSITION_POLICY }}
           path: .trusted-promotion-policy
