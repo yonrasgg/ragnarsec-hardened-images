@@ -687,6 +687,14 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-127109",
+      "justification": "Owner waiver 2026-12-24: npm 12 bundles promzard 4.0.0 and no upstream fixed release exists (<=4.0.0). Build-time CLI tool, not a network service; npm init-package-json passes fixed context property names. Revisit with the next npm or promzard release.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
     }
   ]
 }
