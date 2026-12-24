@@ -876,13 +876,13 @@ class JenkinsBoundaries(unittest.TestCase):
     def test_only_reviewed_read_only_workflows_are_allowed(self):
         workflows = ROOT / '.github/workflows'
         reviewed = {
-            'check-promotion-candidate.yml': '1ca716b9086f37995c835dee85f3f0c8493f655c3b962253e6dc48c86b1e80bd',
+            'check-promotion-candidate.yml': 'c22abb93b13a166dd3bffd0f13c78a614a1eab5e8a1d7d2b9a4fe2229185d43f',
             'jenkins-observer.yml': 'c228368c3ce269964eca70739ab10b2ccfd6f0e28367d24e942084f8d28322be',
-            'prepare-staging-draft.yml': '2d7f82b7f80e9e1625d52c3fda4025fc9382f3a491645ec6b04ebdd1d34b651c',
-            'promotion-route-preflight.yml': '065538a9c8bce15272c8b1344b25585f31e8a1802e32db98ad9bd946d24731b8',
-            'publish-ansible-check.yml': '50350767e9bb71a66a95647486c25a7912c1badf09e081eb83cf468a3ad48352',
+            'prepare-staging-draft.yml': 'c0d46f4ebf633774a17f67eafca497940003614e5aad00114b7d02a4a24587da',
+            'promotion-route-preflight.yml': '0231fb94939cc92b587df8e93731ee1e79e57bdde873948157a886e02b24428c',
+            'publish-ansible-check.yml': 'c676593edde2859bdb7121f3782292a6cebe30d0de3cae2e5a974d62e1d97d9a',
             'staging-draft-merge-trigger.yml': 'b7182c948d15c174548d457dc78e256850c27a7d8ae05e8b3b863cfacfca065d',
-            'prepare-main-draft.yml': 'e657a277acf2dde60a9ddb7a7ffd4b1ef4a23488b17f46120b86921d5b9fb3ff',
+            'prepare-main-draft.yml': 'e0cd7c26a1f40daefcaa235cb2cf59ae1a2e469c6e97089f45d52cbb9c2171fe',
             'staging-promotion-notification.yml': '12d5c588b0688cdc2ae9a67e016232fd33887dab037758b44abb9434e298275b',
         }
         self.assertEqual(sorted(path.name for path in workflows.iterdir()), sorted(reviewed))
