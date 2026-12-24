@@ -11,7 +11,7 @@ This document describes an image interface, not a deployed system.
 - `FROM ghcr.io/wgdashboard/wgdashboard@sha256:8c5b550db4fda04eff06e96af801499be485c73e0912fcf0c1031babca0f7e7b`
   (multi-arch index with `linux/amd64` and `linux/arm64`).
 - Upstream runs Alpine with Python 3.15 and `wireguard-tools`.
-- No `apk upgrade`: this is an upstream image; patching moves the digest.
+- No `apk upgrade`: this is an upstream image; selected Alpine 3.24 security packages (busybox, openssl, sqlite-libs) are installed with exact pins, and changing the upstream base still moves the digest.
 - The admin UI is built from the checksum-pinned WGDashboard v4.3.4 source and
   its npm lockfile on the builder. The runtime receives only the generated assets.
 

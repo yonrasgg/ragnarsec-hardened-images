@@ -21,3 +21,14 @@ commandTests:
     command: '/usr/local/bin/python3'
     args: ['--version']
     exitCode: 0
+  - name: 'Reviewed Alpine package pins'
+    command: 'apk'
+    args: ['--no-network', '--repositories-file', '/dev/null', 'info', '-v']
+    exitCode: 0
+    expectedOutput:
+      - '(?m)^busybox-1\.37\.0-r35$'
+      - '(?m)^busybox-binsh-1\.37\.0-r35$'
+      - '(?m)^libcrypto3-3\.5\.10-r0$'
+      - '(?m)^libssl3-3\.5\.10-r0$'
+      - '(?m)^sqlite-libs-3\.54\.1-r1$'
+      - '(?m)^ssl_client-1\.37\.0-r35$'
