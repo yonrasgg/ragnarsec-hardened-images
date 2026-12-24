@@ -783,6 +783,286 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.99.0 release binary is built with Go 1.27.4 (upstream v1.100.0 is also built with Go 1.27.4); no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
     }
   ]
 }

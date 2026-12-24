@@ -1,0 +1,8 @@
+# Owner-approved waiver 2026-12-24: bundled amneziawg-go built with
+# Go 1.27.3 and golang.org/x/net v0.61.0; existing OpenVEX covers prior
+# read-only guard findings; these five CVEs await upstream rebuild.
+CVE-2026-97044 exp:2027-02-28
+CVE-2026-97048 exp:2027-02-28
+CVE-2026-97049 exp:2027-02-28
+CVE-2026-97050 exp:2027-02-28
+CVE-2026-97053 exp:2027-02-28

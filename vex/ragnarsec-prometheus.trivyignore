@@ -1,0 +1,7 @@
+# Owner-approved waiver 2026-12-24: alpine prometheus package built with
+# Go 1.27.4 and golang.org/x/net v0.60.0; no fixed rebuild available yet.
+CVE-2026-97044 exp:2027-02-28
+CVE-2026-97048 exp:2027-02-28
+CVE-2026-97049 exp:2027-02-28
+CVE-2026-97050 exp:2027-02-28
+CVE-2026-97053 exp:2027-02-28
