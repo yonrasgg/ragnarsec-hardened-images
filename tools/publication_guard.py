@@ -30,7 +30,15 @@ INTERNAL_NAMES = {'agents.md', 'claude.md', 'gemini.md', 'skill.md', 'context.md
                   'opencode.json', 'opencode.jsonc', 'copilot-instructions.md'}
 
 
+# The root AGENTS.md carries the public code-review guide that GitHub review
+# agents read from the repository. Every other assistant/context name, and any
+# nested AGENTS.md, remains internal-only.
+PUBLIC_AGENTS = 'AGENTS.md'
+
+
 def internal_metadata(path):
+    if path == PUBLIC_AGENTS:
+        return False
     parts = Path(path).parts
     name = parts[-1].lower()
     return (any(part.lower() in INTERNAL_DIRS for part in parts)

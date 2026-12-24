@@ -1,0 +1,10 @@
+# Owner-approved waiver 2026-12-24: alpine minio package built with Go 1.27.4
+# and golang.org/x/net v0.39.0; no fixed upstream rebuild available yet.
+CVE-2026-97044 exp:2027-02-28
+CVE-2026-97048 exp:2027-02-28
+CVE-2026-97049 exp:2027-02-28
+CVE-2026-97050 exp:2027-02-28
+CVE-2026-97053 exp:2027-02-28
+# Owner-approved waiver 2026-12-24: Alpine minio package bundles
+# klauspost/compress v1.18.0 < 1.20.2 (CVE-2026-116591); no fixed rebuild.
+CVE-2026-116591 exp:2027-02-28

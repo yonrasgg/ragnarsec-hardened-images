@@ -1,0 +1,11 @@
+# Owner-approved waiver 2026-12-24: Grafana 13.4.1 (latest) bundles the
+# generated, signed Prometheus datasource backend built with Go 1.27.3 and
+# golang.org/x/net v0.63.0; fixes are in Go 1.27.5/x-net v0.64.0 and no newer
+# Grafana release rebuilds it. Five unused bundled plugins were pruned; this
+# remaining signed binary cannot be patched without breaking plugin signature.
+# Revisit with the next Grafana release; entries expire automatically.
+CVE-2026-97044 exp:2027-02-28
+CVE-2026-97048 exp:2027-02-28
+CVE-2026-97049 exp:2027-02-28
+CVE-2026-97050 exp:2027-02-28
+CVE-2026-97053 exp:2027-02-28

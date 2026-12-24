@@ -2,10 +2,10 @@
 import json
 import os
 from pathlib import Path
-import re
 import sys
 
 from ansible_receipt_gate import _gh_json
+from jenkins_promotion_route import SOURCE
 from prepare_staging_draft import Hold, REPO, local_repo, oid, require
 
 
@@ -41,7 +41,7 @@ def resolve(event, get):
     require(pr.get('number') == number and pr.get('state') == 'open'
             and source.get('sha') == head
             and local_repo(source.get('repo')) and local_repo(target.get('repo'))
-            and re.fullmatch(r'fix/[A-Za-z0-9][A-Za-z0-9._-]*', source.get('ref', ''))
+            and SOURCE.fullmatch(source.get('ref', ''))
             and target.get('ref') == 'development' and oid(target.get('sha')),
             'check-pr-is-not-the-current-development-candidate')
     base = get('git/ref/heads/development')['object']['sha']

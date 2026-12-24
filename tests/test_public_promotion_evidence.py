@@ -127,5 +127,60 @@ class PromotionEvidence(unittest.TestCase):
         self.blocked('invalid-reviewed-binding')
 
 
+class BatchEvidence(unittest.TestCase):
+    """One real build covers the deduplicated union, never synthetic run IDs."""
+    def setUp(self):
+        PromotionEvidence.setUp(self)
+        self.build = dict(number=8, url='https://jenkins.example.test/job/images/job/PR-7/8/',
+                          plan_sha256='3' * 64, summary_sha256='4' * 64)
+        self.batch = dict(schema_version=2, kind='native-validation-batch', binding=self.binding,
+                          app_id=5736684, publish=False, result='success', build=self.build,
+                          rows=[dict(image=image, platform=platform, scan_enforced=True,
+                                     sbom_hash_ok=True, sbom_sha256='2' * 64)
+                                for image in sorted({i for values in self.plan.values() for i in values})
+                                for platform in gate.PLATFORMS])
+
+    receipt = PromotionEvidence.receipt
+
+    def batch_result(self):
+        return gate.evaluate_batch(self.binding, self.live, self.plan, self.checks,
+                                   self.batch, expected_build=self.build)
+
+    def test_complete_batch_has_one_real_build_and_exact_union(self):
+        self.plan['nginx-proxy-manager'].insert(0, 'base')
+        self.assertEqual(self.batch_result(), dict(ready=True, reason='complete-evidence',
+                                                   merge_authorized=False))
+
+    def test_batch_rejects_duplicate_or_missing_native_pair(self):
+        self.batch['rows'].append(self.batch['rows'][0])
+        self.assertEqual(self.batch_result()['reason'], 'duplicate-platform-receipt')
+        self.batch['rows'] = self.batch['rows'][:-2]
+        self.assertEqual(self.batch_result()['reason'], 'incomplete-platform-receipts')
+
+    def test_batch_binds_job_build_plan_and_summary_without_synthetic_run_ids(self):
+        for change in (dict(number=9), dict(url='https://other.example/job/images/job/PR-7/8/'),
+                       dict(plan_sha256='5' * 64), dict(summary_sha256='5' * 64)):
+            self.batch['build'] = dict(self.build, **change)
+            self.assertEqual(self.batch_result()['reason'], 'unverified-image-batch')
+
+    def test_batch_does_not_infer_trust_from_consistent_artifacts(self):
+        self.checks['contract'] = 'pending'
+        self.assertEqual(self.batch_result()['reason'], 'unverified-control-checks')
+        self.checks['contract'] = 'success'
+        self.batch['rows'][0]['scan_enforced'] = False
+        self.assertEqual(self.batch_result()['reason'], 'unverified-platform-receipt')
+
+    def test_batch_rejects_old_binding_and_invalid_build_contract(self):
+        self.batch['binding'] = dict(self.binding, base_sha='5' * 40)
+        self.assertEqual(self.batch_result()['reason'], 'receipt-binding-mismatch')
+        self.batch['binding'] = self.binding
+        self.build['url'] = 'file:///tmp/success.json'
+        self.assertEqual(self.batch_result()['reason'], 'invalid-reviewed-build')
+
+    def test_legacy_lane_receipt_is_not_a_batch(self):
+        self.batch = self.receipts[0]
+        self.assertEqual(self.batch_result()['reason'], 'unsupported-batch-contract')
+
+
 if __name__ == '__main__':
     unittest.main()

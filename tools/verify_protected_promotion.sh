@@ -42,6 +42,13 @@
     ssh://git@github.com/yonrasgg/ragnarsec-hardened-images.git) ;;
     *) stop 'origin must name the approved GitHub repository' ;;
   esac
+  # A real PR head may itself be a merge commit. Its parents do not identify
+  # the Jenkins checkout strategy. Compare the checkout to GitHub's PR ref.
+  pr_ref="refs/pull/$CHANGE_ID/head"
+  observed_head=$(git --no-replace-objects ls-remote --exit-code --refs origin "$pr_ref") ||
+    stop 'GitHub PR head is unavailable'
+  [[ "$observed_head" == "$candidate_head"$'\t'"$pr_ref" ]] ||
+    stop 'check out the exact PR head, not a synthetic merge'
   [[ -n "${WORKSPACE_TMP:-}" && -d "$WORKSPACE_TMP" ]] || stop 'WORKSPACE_TMP is unavailable'
 
   target_ref="refs/heads/$target_branch"

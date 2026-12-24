@@ -72,6 +72,7 @@ class ProtectedPolicyAdapter(unittest.TestCase):
         for source in self.sources.values():
             self.git('update-ref', f'refs/heads/{source}', self.head)
         self.git('push', '-q', 'origin', '--all')
+        self.git('push', '-q', 'origin', self.head + ':refs/pull/321/head')
         self.git('checkout', '-q', '--detach', self.head)
         self.fetch_head = self.repo / '.git/FETCH_HEAD'
         self.fetch_head.write_text('preserve this fixture FETCH_HEAD\n')
@@ -163,9 +164,25 @@ class ProtectedPolicyAdapter(unittest.TestCase):
                          '--no-gpg-sign', '-m', 'Synthetic PR merge fixture')
         self.git('checkout', '-q', '--detach', merge)
         before = self.snapshot()
-        result = self.run_adapter()
+        result = self.run_adapter(head=merge)
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn('not a synthetic merge', result.stderr)
+        self.assert_restored(before)
+
+    def test_two_parent_staging_commit_is_accepted_as_the_exact_main_pr_head(self):
+        staging_head = self.git('commit-tree', self.head + '^{tree}',
+                                '-p', self.base, '-p', self.head,
+                                '--no-gpg-sign', '-m', 'Reviewed staging merge')
+        self.git('push', '-q', 'origin', staging_head + ':refs/heads/staging',
+                 staging_head + ':refs/pull/321/head')
+        self.git('checkout', '-q', '--detach', staging_head)
+        before = self.snapshot()
+        result = self.run_adapter(target='main', source='staging', head=staging_head)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report['arguments'], [
+            '--jenkins-input', 'staging', 'main', staging_head, self.base,
+        ])
         self.assert_restored(before)
 
     def test_unapproved_origin_is_rejected(self):

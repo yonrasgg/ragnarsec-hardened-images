@@ -1,5 +1,6 @@
 """Prepare a mergeable staging draft after exact Ansible and route proof."""
 import argparse
+import base64
 from datetime import datetime
 import hashlib
 import json
@@ -9,14 +10,18 @@ import re
 import subprocess
 from urllib.parse import urlencode
 
-from ansible_receipt_gate import GIT_TREE_SCHEMA, SCHEMA, canonical_evidence_ref, git_tree_sha, reviewed_tree_sha
-from jenkins_promotion_route import RouteUnavailable
-from promotion_candidate import SYNC_TRAILER, validate_exact_tree
+from ansible_receipt_gate import (
+    GIT_TREE_SCHEMA, SCHEMA, canonical_evidence_ref, git_tree_sha, reviewed_tree_sha, versioned_receipt_path,
+)
+from jenkins_promotion_route import (
+    MANIFEST_DIR, MANIFEST_NAME, SOURCE, RouteUnavailable, verify_manifest_document,
+)
 from promotion_route import PreflightError, Repository, RouteConflict
 
 
 REPO = 'yonrasgg/ragnarsec-hardened-images'
 REPO_ID = 1426336836
+OWNER_ID = 87682163
 JENKINS_APP_ID = 5736684
 JENKINS_CONTEXT = 'continuous-integration/jenkins/pr-head'
 JENKINS_ISSUER = 'ragnarsec-jenkins-ci[bot]'
@@ -38,13 +43,11 @@ class Correct(Exception):
 
 
 class StagingRouteHold(Hold):
-    def __init__(self, development, staging, tree, source, conflicts):
-        super().__init__('signed-staging-candidate-required')
-        self.details = dict(
-            development=development, staging=staging, tree=tree, source=source,
-            trailer=f'{SYNC_TRAILER}: development@{development} -> staging',
-            conflict_paths=conflicts,
-        )
+    def __init__(self, development, staging, tree, conflicts):
+        super().__init__('direct-staging-route-conflicts')
+        self.details = dict(development=development, staging=staging, tree=tree,
+                            conflict_paths=conflicts, next_action='correct-in-development')
+
 
 
 def require(test, reason):
@@ -58,6 +61,76 @@ def oid(value):
 
 def local_repo(doc):
     return isinstance(doc, dict) and doc.get('id') == REPO_ID and doc.get('full_name') == REPO
+
+
+def is_ancestor(get, ancestor, head):
+    if ancestor == head:
+        return True
+    comparison = get(f'compare/{ancestor}...{head}?per_page=1')
+    return (comparison.get('status') == 'ahead'
+            and (comparison.get('merge_base_commit') or {}).get('sha') == ancestor)
+
+
+def verify_alignment_merge(get, pr, head_commit):
+    """Require the signed alignment manifest and added ancestry for a two-parent entry."""
+    head, base = pr['head']['sha'], pr['base']['sha']
+    number = pr['number']
+    manifest_path = f'{MANIFEST_DIR}/{MANIFEST_NAME.format(pr=number)}'
+    try:
+        metadata = get(f'contents/{manifest_path}?ref={head}')
+    except subprocess.CalledProcessError as exc:
+        raise Hold('development-alignment-manifest-unavailable') from exc
+    require(metadata.get('type') == 'file' and metadata.get('path') == manifest_path
+            and metadata.get('encoding') == 'base64' and oid(metadata.get('sha')),
+            'development-alignment-manifest-unavailable')
+    try:
+        raw = base64.b64decode(''.join(metadata['content'].split()), validate=True)
+        manifest = verify_manifest_document(raw, number)
+    except (KeyError, TypeError, ValueError, RouteUnavailable) as exc:
+        raise Hold('development-alignment-manifest-invalid') from exc
+
+    bases = manifest['bases']
+    require(manifest['source_branch'] == pr['head']['ref'] and manifest['parent'] == base
+            and bases['development'] == base, 'development-alignment-source-or-base-mismatch')
+    reviewed = manifest['reviewed_head']
+    reviewed_commit = get(f'git/commits/{reviewed}')
+    require(reviewed_commit.get('sha') == reviewed
+            and [item.get('sha') for item in reviewed_commit.get('parents', [])] == [base]
+            and (reviewed_commit.get('tree') or {}).get('sha') == manifest['reviewed_tree'],
+            'development-alignment-reviewed-commit-mismatch')
+    parents = [entry.get('sha') for entry in head_commit.get('parents', [])]
+    require(len(parents) == 1 and oid(parents[0]), 'development-alignment-receipt-parent-mismatch')
+    delta = get(f'compare/{reviewed}...{head}?per_page=1')
+    files = delta.get('files')
+    require(delta.get('status') == 'ahead'
+            and (delta.get('merge_base_commit') or {}).get('sha') == reviewed
+            and isinstance(files, list) and len(files) == 2
+            and {item.get('filename') for item in files} == {manifest_path, versioned_receipt_path(parents[0])}
+            and all(item.get('status') == 'added' for item in files)
+            and any(item.get('filename') == manifest_path and item.get('sha') == metadata['sha'] for item in files),
+            'development-alignment-head-differs-from-reviewed-tree')
+
+    targets = (bases['main'], bases['staging'])
+    require(all(is_ancestor(get, target, head) for target in targets)
+            and any(not is_ancestor(get, target, base) for target in targets),
+            'development-alignment-adds-no-protected-ancestry')
+
+
+def development_integration_tree(get, pr, revision, head_commit, reason):
+    """Validate the ordinary squash or a signed, owner-merged ancestry alignment."""
+    base, head = pr['base'].get('sha'), pr['head'].get('sha')
+    integrated = get(f'git/commits/{revision}')
+    signature = integrated.get('verification') or {}
+    tree = (integrated.get('tree') or {}).get('sha')
+    parents = [item.get('sha') for item in integrated.get('parents', [])]
+    require(all(oid(value) for value in (base, head, tree)) and base != head
+            and integrated.get('sha') == revision and signature.get('verified') is True
+            and signature.get('reason') == 'valid' and (head_commit.get('tree') or {}).get('sha') == tree, reason)
+
+    if parents != [base]:
+        require(parents == [base, head] and (pr.get('merged_by') or {}).get('id') == OWNER_ID, reason)
+        verify_alignment_merge(get, pr, head_commit)
+    return tree
 
 
 def fingerprint(plan):
@@ -134,43 +207,16 @@ def staging_route(get, development, staging, tree, repository=None):
         repo.check_inputs({'development': development, 'staging': staging})
         require(repo.require_oid('rev-parse', f'{development}^{{tree}}') == tree,
                 'staging-source-tree-mismatch')
-        conflicts = []
         try:
-            repo.squash('development-to-staging', staging, development)
-        except RouteConflict:
-            conflicts = repo.phases[-1]['conflict_paths']
-        else:
-            ordinary = repo.phases[-1]
-            require(ordinary['source_tree_matches'] and not ordinary['no_op'],
-                    'ordinary-staging-route-changes-reviewed-tree-or-is-no-op')
-            ancestry = repo.git('merge-base', '--is-ancestor', staging, development)
-            if ancestry.returncode == 0:
-                return dict(source='development', head=development, route='ordinary')
-            require(ancestry.returncode == 1, 'staging-route-ancestry-unavailable')
-
-        source = f'sync/development-to-staging-{development}'
-        ref = f'refs/heads/{source}'
-        matches = get(f'git/matching-refs/heads/{source}')
-        require(isinstance(matches, list), 'signed-staging-ref-unavailable')
-        candidate = next((entry['object']['sha'] for entry in matches if entry.get('ref') == ref), None)
-        if candidate is None:
-            raise StagingRouteHold(development, staging, tree, source, conflicts)
-        require(oid(candidate), 'signed-staging-ref-unavailable')
-        repo.check_inputs({'candidate': candidate})
-
-        def run_git(*args):
-            result = repo.git(*args)
-            result.check_returncode()
-            return result.stdout.decode()
-
-        validate_exact_tree(repo, run_git, 'development', development, 'staging', staging, candidate)
-        repo.squash('development-to-staging-signed', staging, candidate)
-        phase = repo.phases[-1]
-        require(phase['source_tree_matches'] and not phase['no_op'], 'signed-staging-route-tree-mismatch')
-        return dict(source=source, head=candidate, route='signed-exact-tree')
-    except RouteUnavailable as exc:
-        raise Hold(str(exc)) from exc
-    except (PreflightError, RouteConflict, OSError, subprocess.SubprocessError) as exc:
+            repo.merge('development-to-staging', staging, development)
+        except RouteConflict as exc:
+            raise StagingRouteHold(development, staging, tree,
+                                   repo.phases[-1]['conflict_paths']) from exc
+        result = repo.phases[-1]
+        require(result['source_tree_matches'] and not result['no_op'],
+                'ordinary-staging-route-changes-reviewed-tree-or-is-no-op')
+        return dict(source='development', head=development, route='ordinary')
+    except (PreflightError, OSError, subprocess.SubprocessError) as exc:
         raise Hold('staging-route-verification-unavailable') from exc
 
 
@@ -183,24 +229,17 @@ def plan_draft(get, number, check_name, app_id, route=staging_route):
     require(pr.get('number') == number and pr.get('merged') is True and pr.get('state') == 'closed'
             and dest.get('ref') == 'development'
             and all(local_repo(side.get('repo')) for side in (src, dest))
-            and re.fullmatch(r'fix/[A-Za-z0-9][A-Za-z0-9._-]*', src.get('ref', '')),
+            and SOURCE.fullmatch(src.get('ref', '')),
             'not-an-integrated-fix-to-development')
     head = src.get('sha')
     dev = get('git/ref/heads/development')['object']['sha']
     stage = get('git/ref/heads/staging')['object']['sha']
     require(all(oid(x) for x in (head, dev, stage)) and pr.get('merge_commit_sha') == dev,
-            'not-the-latest-development-squash')
-    signed = get(f'commits/{dev}')
-    tree = signed['commit']['tree']['sha']
-    parents = [p['sha'] for p in signed['parents']]
-    signature = signed['commit']['verification']
-    require(signed.get('sha') == dev and signature.get('verified') is True
-            and signature.get('reason') == 'valid' and len(parents) == 1 and oid(parents[0])
-            and oid(tree), 'development-squash-not-verified')
-    parent = parents[0]
+            'not-the-latest-development-integration')
     head_commit = get(f'git/commits/{head}')
-    require((head_commit.get('tree') or {}).get('sha') == tree,
-            'development-tree-is-not-the-reviewed-head-tree')
+    tree = development_integration_tree(get, pr, dev, head_commit,
+                                        'development-integration-not-verified')
+    parent = dest['sha']
     # The receipt commit is a child of the reviewed commit; the GATE binds to
     # that single parent. Read it from the API commit, never from the check.
     head_parents = [p.get('sha') for p in (head_commit.get('parents') or [])
@@ -242,6 +281,8 @@ def plan_draft(get, number, check_name, app_id, route=staging_route):
             'ansible-receipt-not-bound-to-reviewed-parent')
     require(get(f'git/commits/{stage}')['tree']['sha'] != tree, 'nothing-new-for-staging')
     selection = route(get, dev, stage, tree)
+    require(selection.get('source') == 'development' and selection.get('head') == dev,
+            'unsupported-staging-source')
     require(get('git/ref/heads/development')['object']['sha'] == dev
             and get('git/ref/heads/staging')['object']['sha'] == stage, 'staging-route-refs-moved')
     require(get(OPEN_DRAFTS) == [], 'staging-pr-already-open')
@@ -271,7 +312,7 @@ def create_once(get, post, number, check_name, app_id, expected, route=staging_r
             f"`{plan['ansible_check']}` (receipt `{plan['ansible_receipt']}`). "
             f"Candidate `{selection['head']}` uses the `{selection['route']}` route.\n\n"
             "Review the current diff and applicable checks. A human marks it ready and "
-            "performs **Squash and merge** only when the review passes. A confirmed failure "
+            "merges with both parents only when the review passes. A confirmed failure "
             "returns through a new `fix/*` branch into `development`. "
             "This draft does not authorize a staging or main merge."
         ),

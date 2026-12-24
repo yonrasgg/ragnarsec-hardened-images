@@ -3,6 +3,8 @@ schemaVersion: 2.0.0
 metadataTest:
   user: ragnarsec
   workdir: /home/ragnarsec
+  entrypoint: ["/sbin/tini", "--"]
+  cmd: ["trivy", "--help"]
 
 fileExistenceTests:
   - name: 'Trivy Binary'

@@ -19,9 +19,9 @@ USER root
 # Alpine does not package a current Trivy release in the supported repositories.
 # Install the upstream release and verify it against a pinned SHA256 digest.
 ARG TARGETARCH
-ARG TRIVY_VERSION=0.76.0
-ARG TRIVY_SHA256_AMD64=e24b1c51293c1b15e4ba8d45bbc7891ba053f90278ec2698f3562c993e145fe7
-ARG TRIVY_SHA256_ARM64=aab21e677a7b7071fc79f1711480840754c18a1b9d9cefa7ccd06af63a0e8f4c
+ARG TRIVY_VERSION=0.77.0
+ARG TRIVY_SHA256_AMD64=c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+ARG TRIVY_SHA256_ARM64=fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595
 # hadolint ignore=DL3018
 RUN apk upgrade --no-cache && \
     apk add --no-cache ca-certificates curl && \
@@ -47,5 +47,6 @@ RUN mkdir -p /home/ragnarsec/.cache/trivy && \
 USER ragnarsec
 WORKDIR /home/ragnarsec
 
-ENTRYPOINT ["trivy"]
-CMD ["--help"]
+# Inherit tini from ragnarsec-base; a second ENTRYPOINT fails the
+# image-configuration policy. Consumers can replace this complete command.
+CMD ["trivy", "--help"]

@@ -1,20 +1,24 @@
 ARG BASE_TAG=latest
 
 # Builder stage for downloading binary
-FROM alpine:3.21 AS builder
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS builder
 ARG TARGETARCH
-ARG REDIS_EXPORTER_VERSION=v1.99.0
+ARG REDIS_EXPORTER_VERSION=v1.100.0
 WORKDIR /tmp
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3018
-RUN apk add --no-cache curl \
+RUN printf '%s\n' \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/community \
+        > /etc/apk/repositories \
+    && apk add --no-cache curl \
     && case "${TARGETARCH}" in \
          ""|"amd64") \
            arch="linux-amd64"; \
-           sha256="93c7949cb06ea7075cb3b67a8c60937848063d0c9f2ab0521857e44720735ac7" ;; \
+           sha256="bae390cfbc09b83c739a2d440a3cd73dd2be7c437bc0e9ecf39d599d7e043047" ;; \
          "arm64") \
            arch="linux-arm64"; \
-           sha256="3b6959d384781caa83e2d434d867d4b9251ae0bdccb13098aadb7b3ce26669fe" ;; \
+           sha256="bb7287fae0d49ed5bded8df77f26aee7caf4fa9b0f391774c0a418c22c2744aa" ;; \
          *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
        esac \
     && asset="redis_exporter-${REDIS_EXPORTER_VERSION}.${arch}.tar.gz" \

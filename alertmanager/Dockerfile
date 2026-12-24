@@ -19,7 +19,7 @@ USER root
 
 # SECURITY: Upgrade system packages first
 # hadolint ignore=DL3018
-RUN apk add --no-cache alertmanager=0.32.1-r3 && \
+RUN apk add --no-cache alertmanager=0.35.0-r0 && \
     mkdir -p /etc/alertmanager /var/lib/alertmanager && \
     chown -R ragnarsec:ragnarsec /etc/alertmanager /var/lib/alertmanager
 

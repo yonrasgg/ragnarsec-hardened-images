@@ -55,6 +55,1078 @@
       "owner": "geovanny",
       "expires": "2027-02-20",
       "evidence": "vex/ragnarsec-scanopy.openvex.json"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140229",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140230",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140231",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140234",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140235",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140236",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140238",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140239",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140240",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140241",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140244",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140245",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140246",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140247",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140248",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140249",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140250",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140251",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140252",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-111943",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-17106",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-25679",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-27145",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-32280",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-32281",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-32283",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-33811",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-33814",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-33818",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-39820",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-39821",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-39822",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-39836",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-42499",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-42504",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-46600",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56853",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56858",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56859",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56860",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-56862",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-78661",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-78667",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-78669",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-97031",
+      "justification": "Owner waiver: buildkit v0.35.1 (latest) still ships Go stdlib/x-net/go-archive HIGH; build-time daemon in the isolated CI network; tracked for upstream.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140229",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140230",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140231",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140234",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140235",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140236",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140238",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140239",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140240",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140241",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140244",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140245",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140246",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140247",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140248",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140249",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140250",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140251",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140252",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-111943",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-116587",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2024-23342",
+      "justification": "python-ecdsa 0.19.2 has no fixed release upstream; checkov dependency in a CLI tool.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2025-47273",
+      "justification": "pip vendors only pkg_resources from setuptools 70.3.0; vulnerable index/upload code absent.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-56864",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-56865",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-78661",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-78667",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-78669",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-84445",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97031",
+      "justification": "Owner waiver: latest upstream tool still ships Go dependencies flagged HIGH; IaC CLI tool image, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140118",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140118",
+      "justification": "Owner waiver: npm tar 8.0.0 fixes this and is not range-compatible with sqlite3/node-gyp; 7.5.24 is vendored and the package is only required by install-time code.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-140119",
+      "justification": "Owner waiver: npm 12 bundles tar 7.5.x; tar 8.x fixes these but breaks npm pack; no npm release ships tar >= 8. Build-time tool, not a network-facing runtime.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-nginx-proxy-manager",
+      "cve": "CVE-2026-140119",
+      "justification": "Owner waiver: npm tar is only required by install-time code (node-gyp/lib/install.js, sqlite3/deps/extract.js) and prebuild-install's tar-fs; archiver uses tar-stream and no shipped runtime code requires tar. tar 8.x is outside the declared 7.x ranges; 7.5.24 is vendored.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-nginx-proxy-manager.trivyignore"
+    },
+    {
+      "image": "ragnarsec-builder",
+      "cve": "CVE-2026-127109",
+      "justification": "Owner waiver 2026-12-24: npm 12 bundles promzard 4.0.0 and no upstream fixed release exists (<=4.0.0). Build-time CLI tool, not a network service; npm init-package-json passes fixed context property names. Revisit with the next npm or promzard release.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-builder.trivyignore"
+    },
+    {
+      "image": "ragnarsec-buildkit",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: buildkit v0.35.2 (latest) still ships golang.org/x/net v0.62.0; CVE-2026-97044 is fixed upstream in v0.64.0 but no newer BuildKit release exists. Build-time daemon in the isolated CI network.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-buildkit.trivyignore"
+    },
+    {
+      "image": "ragnarsec-grafana",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: Grafana 13.4.1 (latest) bundles the signed Prometheus datasource backend built with Go 1.27.3 and golang.org/x/net v0.63.0; fixes are in Go 1.27.5/x-net v0.64.0 and no newer Grafana release exists. Five unused bundled plugins were pruned; this signed binary cannot be patched without breaking plugin signature.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-grafana.trivyignore"
+    },
+    {
+      "image": "ragnarsec-grafana",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: Grafana 13.4.1 (latest) bundles the signed Prometheus datasource backend built with Go 1.27.3 and golang.org/x/net v0.63.0; fixes are in Go 1.27.5/x-net v0.64.0 and no newer Grafana release exists. Five unused bundled plugins were pruned; this signed binary cannot be patched without breaking plugin signature.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-grafana.trivyignore"
+    },
+    {
+      "image": "ragnarsec-grafana",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: Grafana 13.4.1 (latest) bundles the signed Prometheus datasource backend built with Go 1.27.3 and golang.org/x/net v0.63.0; fixes are in Go 1.27.5/x-net v0.64.0 and no newer Grafana release exists. Five unused bundled plugins were pruned; this signed binary cannot be patched without breaking plugin signature.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-grafana.trivyignore"
+    },
+    {
+      "image": "ragnarsec-grafana",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: Grafana 13.4.1 (latest) bundles the signed Prometheus datasource backend built with Go 1.27.3 and golang.org/x/net v0.63.0; fixes are in Go 1.27.5/x-net v0.64.0 and no newer Grafana release exists. Five unused bundled plugins were pruned; this signed binary cannot be patched without breaking plugin signature.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-grafana.trivyignore"
+    },
+    {
+      "image": "ragnarsec-grafana",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: Grafana 13.4.1 (latest) bundles the signed Prometheus datasource backend built with Go 1.27.3 and golang.org/x/net v0.63.0; fixes are in Go 1.27.5/x-net v0.64.0 and no newer Grafana release exists. Five unused bundled plugins were pruned; this signed binary cannot be patched without breaking plugin signature.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-grafana.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package minio 0.20251015.172955-r8 (latest) is built with Go 1.27.4 and golang.org/x/net v0.39.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-node-exporter",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus-node-exporter 1.13.1-r0 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no upstream rebuild with Go 1.27.5/x-net v0.64.0 is available. Time-bounded pending upstream package rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-node-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-postgres-exporter",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: upstream postgres_exporter v0.21.1 (latest) is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-postgres-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: Alpine 3.25 package prometheus 3.13.5-r0 is built with Go 1.27.4 and golang.org/x/net v0.60.0; no newer Alpine package/rebuild with Go 1.27.5/x-net v0.64.0 is available. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-redis-exporter",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: redis_exporter v1.100.0 (latest) release binary is built with Go 1.27.4; no Go 1.27.5 rebuild is available. Runtime metrics exporter; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-redis-exporter.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-trivy",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: trivy v0.77.0 (latest) release binary is built with Go 1.27.4 and golang.org/x/net v0.62.0; no newer release with fixed Go/x-net exists. Security scanner CLI image; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-trivy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-wgdashboard",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: pinned wgdashboard upstream image bundles amneziawg-go built with Go 1.27.3 and golang.org/x/net v0.61.0; no upstream image rebuild with Go 1.27.5/x-net v0.64.0 is available. Existing OpenVEX covers the prior read-only guard findings; these five CVEs are time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-wgdashboard.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-120506",
+      "justification": "Owner waiver 2026-12-24: checkov 3.4.16 (latest) installs orjson 3.13.0 (latest PyPI); CVE-2026-120506/111182/111186 have no fixed upstream release yet. IaC CLI tool, not a network service; revisit with next checkov/orjson release.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-111182",
+      "justification": "Owner waiver 2026-12-24: checkov 3.4.16 (latest) installs orjson 3.13.0 (latest PyPI); CVE-2026-120506/111182/111186 have no fixed upstream release yet. IaC CLI tool, not a network service; revisit with next checkov/orjson release.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-111186",
+      "justification": "Owner waiver 2026-12-24: checkov 3.4.16 (latest) installs orjson 3.13.0 (latest PyPI); CVE-2026-120506/111182/111186 have no fixed upstream release yet. IaC CLI tool, not a network service; revisit with next checkov/orjson release.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-116591",
+      "justification": "Owner waiver 2026-12-24: OpenTofu 1.13.13 and Conftest 0.71.1 (latest) bundle klauspost/compress below 1.20.2; CVE-2026-116591 fixed in 1.20.2 but no newer tool release exists. IaC CLI tool, not a network service.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-minio",
+      "cve": "CVE-2026-116591",
+      "justification": "Owner waiver 2026-12-24: Alpine minio package bundles klauspost/compress v1.18.0 below 1.20.2 (CVE-2026-116591); no fixed rebuild exists. Runtime object-storage service; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-minio.trivyignore"
+    },
+    {
+      "image": "ragnarsec-prometheus",
+      "cve": "CVE-2026-116591",
+      "justification": "Owner waiver 2026-12-24: Alpine prometheus package bundles klauspost/compress v1.18.7 below 1.20.2 (CVE-2026-116591); no fixed rebuild exists. Runtime metrics server; time-bounded pending upstream rebuild.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-scanopy",
+      "cve": "CVE-2026-136270",
+      "justification": "Owner waiver 2026-12-24: frozen Debian 13.8 rootfs asset scanopy-candidate-20261125 carries libc6 2.41-12+deb13u5; CVE-2026-136270 requires setuid programs (none present) and CVE-2026-146838 is unfixed in Debian trixie and requires a CP1255/yi_US conversion path (no locale installed). Runtime UID 1000; rebuild rootfs when Debian fixes libc6.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-scanopy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-scanopy",
+      "cve": "CVE-2026-146838",
+      "justification": "Owner waiver 2026-12-24: frozen Debian 13.8 rootfs asset scanopy-candidate-20261125 carries libc6 2.41-12+deb13u5; CVE-2026-136270 requires setuid programs (none present) and CVE-2026-146838 is unfixed in Debian trixie and requires a CP1255/yi_US conversion path (no locale installed). Runtime UID 1000; rebuild rootfs when Debian fixes libc6.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-scanopy.trivyignore"
     }
   ]
 }

@@ -1,8 +1,15 @@
 import unittest
 import json
+import os
+import subprocess
+import sys
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from jenkins_promotion_route import SOURCE
+
 HEADINGS = ('Purpose', 'Build inputs', 'Hardening declared', 'Patching', 'Controls and evidence', 'Using the image', 'License')
 
 class DocumentationContractTests(unittest.TestCase):
@@ -58,6 +65,73 @@ class DocumentationContractTests(unittest.TestCase):
         config = json.loads((ROOT / 'renovate.json').read_text())
         self.assertEqual(config['timezone'], 'Etc/UTC')
 
+    def test_dependency_updates_enter_only_development(self):
+        config = json.loads((ROOT / 'renovate.json').read_text())
+        self.assertEqual(config['baseBranchPatterns'], ['development'])
+        self.assertEqual(config['branchPrefix'], 'fix/dependency-')
+        self.assertEqual(config['branchPrefixOld'], 'renovate/')
+        self.assertIs(config['automerge'], False)
+        # Dependency topics must not introduce a second slash rejected by ingress.
+        self.assertIs(config['branchNameStrict'], True)
+        rules = config['packageRules']
+        for rule in rules:
+            self.assertNotIn('branchPrefix', rule)
+            self.assertNotIn('baseBranches', rule)
+            self.assertNotIn('baseBranchPatterns', rule)
+            self.assertIs(rule.get('automerge', False), False)
+        major = next(rule for rule in rules if rule.get('matchUpdateTypes') == ['major'])
+        self.assertIs(major['automerge'], False)
+
+    def test_alpine_updates_require_owner_dashboard_approval_without_recreation(self):
+        config = json.loads((ROOT / 'renovate.json').read_text())
+        rule = next(
+            rule for rule in config['packageRules']
+            if rule.get('matchPackageNames') == ['alpine']
+            and rule.get('dependencyDashboardApproval') is True
+        )
+        self.assertEqual(rule['matchDatasources'], ['docker'])
+        self.assertEqual(rule['recreateWhen'], 'never')
+        self.assertIs(rule['automerge'], False)
+
+    def test_wgdashboard_and_gvisor_updates_require_owner_dashboard_approval(self):
+        config = json.loads((ROOT / 'renovate.json').read_text())
+        rule = next(
+            rule for rule in config['packageRules']
+            if rule.get('matchPackageNames') == [
+                'ghcr.io/wgdashboard/wgdashboard', 'gvisor.dev/gvisor'
+            ]
+        )
+        self.assertEqual(sorted(rule['matchDatasources']), ['docker', 'go'])
+        self.assertIs(rule['dependencyDashboardApproval'], True)
+        self.assertEqual(rule['recreateWhen'], 'never')
+        self.assertIs(rule['automerge'], False)
+
+    def test_dependency_branch_fixtures_pass_actual_ingress_and_merge_notification(self):
+        config = json.loads((ROOT / 'renovate.json').read_text())
+        workflow = (ROOT / '.github/workflows/staging-draft-merge-trigger.yml').read_text()
+        # This workflow contains one terminal shell step. Execute that actual
+        # script instead of duplicating its branch allowlist in the test.
+        marker = '        run: |\n'
+        self.assertEqual(workflow.count(marker), 1)
+        script = textwrap.dedent(workflow.split(marker, 1)[1])
+        accepted = [config['branchPrefix'] + topic for topic in (
+            'alpine-3.x', 'postgres-17.x', 'ghcr.io-yonrasgg-ragnarsec-base-digest',
+        )] + ['fix/manual-update', 'feat/new-service']
+        rejected = ['renovate/alpine-3.x', 'fix/dependency-ghcr.io/yonrasgg/base',
+                    'development', 'staging', 'main', 'sync/development-to-staging']
+        for branch in accepted + rejected:
+            with self.subTest(branch=branch):
+                expected = branch in accepted
+                self.assertEqual(bool(SOURCE.fullmatch(branch)), expected)
+                result = subprocess.run(
+                    ['bash', '--noprofile', '--norc', '-c', script],
+                    env={**os.environ, 'BASE_SHA': 'a' * 40, 'HEAD_SHA': 'b' * 40,
+                         'HEAD_REF': branch, 'PR_NUMBER': '17'},
+                    text=True, capture_output=True, timeout=10,
+                )
+                self.assertEqual(result.returncode == 0, expected, result.stderr)
+                self.assertEqual('merge-noted pr=17 ' in result.stdout, expected)
+
     def test_branch_model_is_documented(self):
         for name in ('README.md', 'CONTRIBUTING.md'):
             text = (ROOT / name).read_text()
@@ -69,18 +143,27 @@ class DocumentationContractTests(unittest.TestCase):
     def test_promotion_order_is_fixed_and_failures_return_to_sender(self):
         text = ' '.join((ROOT / 'CONTRIBUTING.md').read_text().split())
         self.assertIn('`main` | Repository default and release', text)
+        self.assertIn('short-lived branch -> `development` -> `staging` -> `main`', text)
         self.assertIn('`development` -> `staging` -> `main`', text)
         self.assertIn('never skipped', text)
+        self.assertIn('Every change enters `development` through a pull request', text)
+        self.assertIn('direct pushes are not accepted', text)
         self.assertIn('closed unmerged and returned to the sender', text)
+        self.assertIn('new short-lived fix branch and pull request to `development`', text)
         self.assertIn('Missing, pending, or stale evidence blocks the promotion', text)
-        self.assertIn('the owner performs the protected squash', text)
-        self.assertIn('squash to `main` is intended to be automatic only after', text)
-        self.assertIn('leave automation disabled rather than weakening protection', text)
+        self.assertIn('the owner uses **Create a merge commit**', text)
+        self.assertIn('Only the owner reviews and merges into `staging` and `main`', text)
+        self.assertNotIn('merge to `main` is intended to be automatic', text)
+        self.assertIn('A staging promotion retains both the destination and reviewed source as parents.', text)
+        self.assertIn('A main promotion uses a squash with only the current main base as its parent, preserving linear history.', text)
+        self.assertIn('simulate the staging merge followed by the main squash', text)
         self.assertIn('Do not use GitHub Rebase and Merge as a substitute', text)
         self.assertIn('tools/promotion_route.py', text)
         self.assertIn('`--staging-to-main-only`', text)
         readme = ' '.join((ROOT / 'README.md').read_text().split())
         self.assertIn('`main` is the repository default branch', readme)
+        self.assertIn('automation may prepare and qualify drafts, but it never merges them', readme)
+        self.assertNotIn('promotion to `main` is intended to be automatic', readme)
 
 if __name__ == '__main__':
     unittest.main()

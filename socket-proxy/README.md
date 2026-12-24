@@ -6,7 +6,7 @@ Expose a restricted Docker API to a manager on a dedicated internal network.
 
 ## Build inputs
 
-The recipe pins HAProxy 3.4.7 Alpine and includes the reviewed policy derived
+The recipe pins HAProxy 3.5.1 Alpine and includes the reviewed policy derived
 from Tecnativa/docker-socket-proxy. [NOTICE.txt](NOTICE.txt) records the exact
 upstream commit and the changes. The image installs both upstream notices in
 `/usr/share/doc/ragnarsec-socket-proxy/`.
@@ -34,9 +34,13 @@ No built-image pass is recorded by this recipe definition.
 
 Use a dedicated network with the authorized manager and leave the proxy port
 unpublished. Validate the user mapping and socket permissions on the rootless
-daemon before applying any deployment-specific user override. Keep writes disabled until the deployment approves the required
-operations. A read-only socket mount still permits API writes. The enabled API
-groups determine the effective authority, including container creation.
+daemon before applying any deployment-specific user override.
+
+Enable inventory reads with the corresponding environment switches. Keep
+`POST=0` for inventory-only use. With `POST=1`, enable only the required
+lifecycle switches to start, stop, restart, pause, and unpause existing
+containers. Creating or deleting containers, interactive access, and managing
+images, networks, or volumes remain outside this policy.
 
 ## License
 

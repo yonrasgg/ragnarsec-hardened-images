@@ -24,13 +24,14 @@ Long-lived branches:
 | `staging` | Full validation and human review | reviewed `development` tree | no |
 | `development` | Integration | short-lived branches by pull request | no |
 
-The order is fixed: `development` -> `staging` -> `main`. It is never skipped,
-reversed or shortened, including for urgent fixes and AI-agent work. `main` is
-the repository default branch, so a new pull request must have its base changed
-to `development` before it can be reviewed.
+The order is fixed: short-lived branch -> `development` -> `staging` -> `main`.
+It is never skipped, reversed or shortened, including for urgent fixes and
+AI-agent work. Every change enters `development` through a pull request; direct
+pushes are not accepted. `main` is the repository default branch, so a new pull
+request must have its base changed to `development` before it can be reviewed.
 
-Short-lived branches: `feat/<slug>`, `fix/<slug>`, `chore/<slug>`, `docs/<slug>`
-and `agent/<slug>`. Branch from `development`, open a pull request back to
+Short-lived branches use `feat/<slug>` for features and `fix/<slug>` for updates
+and corrections. Branch from `development`, open a pull request back to
 `development`, and delete the branch after merge.
 
 Promotion is linear:
@@ -40,31 +41,33 @@ Promotion is linear:
    review and repair it there.
 2. Draft pull request `development` -> `staging`: qualify the exact candidate
    for every image in the plan on native AMD64 and ARM64 with `PUBLISH=false`.
-   After human review, the owner performs the protected squash and verifies the
-   resulting commit signature and expected tree.
+   After human review, the owner uses **Create a merge commit** and verifies the resulting signature,
+   exact base and source parents, and expected tree.
 3. Draft pull request `staging` -> `main`: recheck the actual `staging` head and
-   current `main` base and qualify the exact candidate again. The protected
-   squash to `main` is intended to be automatic only after required GitHub
-   enforcement is proven to reject stale or incomplete evidence for that route.
-   Until then, leave automation disabled rather than weakening protection.
+   current `main` base and qualify the exact candidate again. After human review,
+   the owner merges the qualified candidate with **Squash and merge** and verifies
+   the resulting signature, base and exact reviewed tree. Automation may prepare
+   and qualify the draft, but it does not merge it.
    Publication is a separate run on the approved `main` revision with `PUBLISH`
-   and the Jenkins approval step; deployment is not part of either squash.
+   and the Jenkins approval step; deployment is separate from promotion.
 
 A PR with a confirmed promotion failure is closed unmerged and returned to the
-sender for a fix in `development`. Missing, pending, or stale evidence blocks the promotion without
+sender for correction on a new short-lived fix branch and pull request to
+`development`. Missing, pending, or stale evidence blocks the promotion without
 being treated as a failed validation. Never waive a check to preserve a schedule.
 
 Jenkins rejects a `staging` build whose commit is not traceable to
 `development`, and a `main` build whose commit is not traceable to `staging`.
-A squash changes the commit SHA; its exact tree must still match the validated
-source tree for provenance. Merge commits are disabled. Direct pushes, force
+The integrated tree must match the reviewed source tree. A staging promotion
+retains both the destination and reviewed source as parents. A main promotion
+uses a squash with only the current main base as its parent, preserving linear
+history. Direct pushes, force
 pushes and branch deletion are blocked on the three long-lived branches;
 `staging` and `main` additionally require signed commits.
 
-The ordinary PR source is the upstream protected branch. If its ordinary merge
-has a reproducible content conflict, the protected evaluator can qualify a
-signed reconciliation carrying the exact same upstream tree. This is a route
-to review, not permission to merge or a way to omit a required check.
+Each promotion PR must originate on its upstream protected branch in the same
+repository. A conflict holds the PR and reports the affected paths. Submit the
+correction through `development`.
 
 `development` accepts unsigned commits from short-lived branches, but only
 through a pull request; the squash commit is created and signed by GitHub.
@@ -72,8 +75,13 @@ Feature pull requests must use **Squash and merge**; do not rebase unsigned
 commits into `development`. Do not use GitHub Rebase and Merge as a substitute
 for the verified signature required on a promotion.
 
-Only the owner reviews and squash-merges into `staging`; automation prepares
-that draft and its validation, never its merge.
+A one-time ancestry alignment enters through a PR to `development`. The draft
+planners admit its two-parent integration only with the owner as merger, the
+exact reviewed tree, a verified alignment manifest and the required Ansible
+receipt. The ordinary feature squash path still applies.
+
+Only the owner reviews and merges into `staging` and `main`; automation prepares
+those drafts and their validation, never their merge.
 
 Bootstrap exception: the initial catalog was reviewed and signed by the owner
 before the first promotion; subsequent changes follow the full flow.
@@ -98,8 +106,8 @@ python3 tools/promotion_signatures.py --source development --target staging \
 ```
 
 Run the [route checker](tools/promotion_route.py) with Git 2.38 or newer from a
-trusted, complete checkout. Fetch the three branch tips together, simulate both
-squashes, and record the JSON receipt:
+trusted, complete checkout. Fetch the three branch tips together, simulate the
+staging merge followed by the main squash, and record the JSON receipt:
 
 ```sh
 git fetch --atomic --no-tags origin \
@@ -115,7 +123,7 @@ python3 tools/promotion_route.py \
 Adding `--fix-head` with an exact PR head from the same clone also simulates the
 integration squash before both promotions. Run the full check before staging a
 batch, including changes that only affect shared pipeline code. After the staging
-squash, fetch again, compare the actual tree with the expected one and re-run the
+merge, fetch again, compare the actual tree with the expected one and re-run the
 direct check with `--staging-to-main-only` and only the actual staging and main
 SHAs. If any participating ref moves, recompute the candidate and obtain fresh
 evidence. Review the changed paths and compare the simulated tree with the
@@ -131,16 +139,9 @@ trusted policy. One image's successful status cannot approve a multi-image
 promotion. Formal deployment additionally requires signed digests, a batch
 preflight, and per-service acceptance and rollback checks.
 
-### Reusable reconciliation contract
+<a id="reusable-reconciliation-contract"></a>
 
-For a genuinely conflicting ordinary route, the only supported reconciliation
-name is `sync/<source>-to-<target>-<full-source-sha>`. The candidate must have one
-parent equal to the current target, the exact protected source tree, and the
-owner SSH signature over this trailer:
-
-```text
-RagnarSec-Promotion-Source: <source>@<full-source-sha> -> <target>
-```
+### Protected promotion checks
 
 Actions loads `tools/promotion_candidate.py` from the protected target. Jenkins
 uses `tools/verify_protected_promotion.sh` to load that evaluator from the same
@@ -196,11 +197,44 @@ the protected environment. No persistent Actions artifact uploads or cross-run
 caches are configured. Cost/billing settings are managed outside this catalog;
 workflow limits alone do not prove an account spending cap.
 
+### AI review agents and cost
+
+Review agents are advisory. Codex and Copilot may comment on a pull request, but
+neither approves it: the required checks, the signed Ansible receipt and the
+owner's merge remain the decision. Do not let agent approvals satisfy merge
+requirements.
+
+Two independent budgets apply and must not be conflated:
+
+- Codex is billed by the ChatGPT/OpenAI plan, not by GitHub.
+- Copilot Pro includes 1,500 AI credits per month (1 credit = $0.01 USD) for
+  code review and agents. Jenkins is self-hosted, and Actions minutes are free
+  on this public repository.
+
+Run Copilot code review with `Lite` effort (about $0.25 per review, roughly 60
+reviews per month) with "review new pushes" and "review draft pull requests"
+disabled. The signed receipt is an extra commit on every dependency pull
+request, so reviewing new pushes would double the cost of each one. Keep
+automatic approval off and set the additional-usage budget to stop at the
+included allowance. Request Codex review when a pull request is opened, not on
+every push, for the same reason.
+
+The root `AGENTS.md` is the only assistant-context file admitted to public
+source; it carries review rules and must never include operational context,
+hostnames or credentials. Changes to it follow the same review flow as code,
+and the publication guard admits only that exact root path.
+
+Keep agent instructions short. Review consumption grows with pull-request size
+and repository instructions, so a long `AGENTS.md` is paid on every review.
+Enable agent reviews only after the deterministic pipeline, the receipt and the
+required checks are in place; otherwise reviews are spent on configuration
+failures rather than on code.
+
 ### Automated drafts and Ansible provenance
 
 Every correction starts on `fix/*` and enters `development` only after the
 approved Ansible checks pass. Jenkins image checks do not replace Ansible.
-The promotion order and owner-operated staging squash remain as defined above.
+The staging merge retains the exact base and reviewed source as parents.
 
 The `prepare-staging-draft` workflow has a read-only preflight and an opt-in
 draft-only job, with no contents write permission. Before setting
@@ -212,8 +246,8 @@ reviewed head and complete before its squash. The workflow does not generate
 or attest this proof itself. Existing staging PRs are left untouched.
 
 The opt-in `prepare-main-draft` workflow runs from protected `main` after a
-staging notification. It requires the owner's signed staging squash, the exact
-tree and parent, successful pre-merge Actions and Jenkins evidence, and the
+staging notification. It requires the owner's signed staging merge, the exact
+tree and parents, successful pre-merge Actions and Jenkins evidence, and the
 Ansible receipt from the corresponding integrated `fix/*` PR. The Actions proof
 is bound to its workflow, issuer, latest run and attempt, and a workflow
 definition matching protected policy. The report labels Ansible as integration

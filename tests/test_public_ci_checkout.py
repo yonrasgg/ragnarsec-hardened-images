@@ -55,7 +55,7 @@ class CheckoutContract(unittest.TestCase):
 
     def test_node_exporter_pins_its_package_and_enforces_recipe_policy(self):
         recipe = ROOT / "node-exporter" / "Dockerfile"
-        self.assertIn("apk add --no-cache prometheus-node-exporter=1.11.1-r0",
+        self.assertIn("apk add --no-cache prometheus-node-exporter=1.13.1-r0",
                       recipe.read_text())
         self.assertEqual(image_ci.policy.check_dockerfile(recipe), [])
         self.assertIn("ragnarsec-node-exporter", json.loads((ROOT / "policy.json").read_text())["enforce"])

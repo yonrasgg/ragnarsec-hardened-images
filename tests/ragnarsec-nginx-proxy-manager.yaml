@@ -53,7 +53,7 @@ commandTests:
     exitCode: 0
   - name: 'Node version and shipped native dependencies'
     command: 'node'
-    args: ['-e', 'const a=require("node:assert/strict");a.equal(process.version,"v26.13.1");const DB=require("better-sqlite3");const db=new DB(":memory:");a.equal(db.prepare("select 1 as ok").get().ok,1);db.close();a(require("bcrypt").hashSync("synthetic",4));']
+    args: ['-e', 'const a=require("node:assert/strict");a.equal(process.version,"v26.15.1");const DB=require("better-sqlite3");const db=new DB(":memory:");a.equal(db.prepare("select 1 as ok").get().ok,1);db.close();a(require("bcrypt").hashSync("synthetic",4));']
     exitCode: 0
   - name: 'No Docker socket, compiler, or runtime package installer'
     command: 'sh'
