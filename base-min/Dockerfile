@@ -14,7 +14,11 @@ ARG TINI
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 # hadolint ignore=DL3018
-RUN apk add --no-cache \
+RUN printf '%s\n' \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/community \
+        > /etc/apk/repositories \
+    && apk add --no-cache \
         ca-certificates=${CA_CERTIFICATES} \
         tini=${TINI} \
     && addgroup -g 1000 ragnarsec \

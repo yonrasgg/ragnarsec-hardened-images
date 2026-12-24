@@ -7,7 +7,11 @@ ARG REDIS_EXPORTER_VERSION=v1.99.0
 WORKDIR /tmp
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3018
-RUN apk add --no-cache curl \
+RUN printf '%s\n' \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/community \
+        > /etc/apk/repositories \
+    && apk add --no-cache curl \
     && case "${TARGETARCH}" in \
          ""|"amd64") \
            arch="linux-amd64"; \

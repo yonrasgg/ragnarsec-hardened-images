@@ -17,7 +17,11 @@ LABEL org.opencontainers.image.source="https://github.com/yonrasgg/ragnarsec-har
 # pins together, then rebuilding and re-scanning. busybox and openssl carry the
 # reviewed fixes for the HIGH findings against the pinned Alpine index.
 # hadolint ignore=DL3018
-RUN apk add --no-cache \
+RUN printf '%s\n' \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/community \
+        > /etc/apk/repositories \
+    && apk add --no-cache \
         ca-certificates=20261020-r0 \
         tzdata=2026f-r0 \
         tini=0.19.0-r3 \

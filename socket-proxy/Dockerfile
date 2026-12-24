@@ -23,7 +23,11 @@ COPY --chown=0:0 LICENSE.txt NOTICE.txt /usr/share/doc/ragnarsec-socket-proxy/
 USER 0:0
 
 # Apply pinned Alpine security fixes to the packages inherited from HAProxy.
-RUN apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
+RUN printf '%s\n' \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/community \
+        > /etc/apk/repositories \
+    && apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
     busybox=1.38.0-r13 busybox-binsh=1.38.0-r13 ssl_client=1.38.0-r13
 
 RUN chmod 0555 /usr/local/bin/docker-entrypoint.sh \
