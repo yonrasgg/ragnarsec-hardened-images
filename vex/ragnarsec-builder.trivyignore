@@ -22,3 +22,8 @@ CVE-2026-140249 exp:2027-02-28
 CVE-2026-140250 exp:2027-02-28
 CVE-2026-140251 exp:2027-02-28
 CVE-2026-140252 exp:2027-02-28
+# Owner-approved waiver 2026-12-24: npm 12 bundles promzard 4.0.0 and no
+# upstream fixed release exists (<=4.0.0). Build-time tool only, not a network
+# service; npm init-package-json passes fixed context property names.
+# Revisit with the next npm or promzard release; entries expire automatically.
+CVE-2026-127109 exp:2027-02-28
