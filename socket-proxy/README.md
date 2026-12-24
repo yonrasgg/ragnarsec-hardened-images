@@ -6,7 +6,7 @@ Expose a restricted Docker API to a manager on a dedicated internal network.
 
 ## Build inputs
 
-The recipe pins HAProxy 3.4.7 Alpine and includes the reviewed policy derived
+The recipe pins HAProxy 3.5.1 Alpine and includes the reviewed policy derived
 from Tecnativa/docker-socket-proxy. [NOTICE.txt](NOTICE.txt) records the exact
 upstream commit and the changes. The image installs both upstream notices in
 `/usr/share/doc/ragnarsec-socket-proxy/`.

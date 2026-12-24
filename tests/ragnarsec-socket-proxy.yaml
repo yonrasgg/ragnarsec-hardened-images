@@ -30,4 +30,4 @@ commandTests:
     command: 'haproxy'
     args: ['-v']
     exitCode: 0
-    expectedOutput: ['HAProxy version 3[.]4[.]7']
+    expectedOutput: ['HAProxy version 3[.]5[.]1']
