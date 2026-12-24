@@ -743,6 +743,46 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-grafana.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97044",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97048",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97049",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97050",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
+    },
+    {
+      "image": "ragnarsec-iac",
+      "cve": "CVE-2026-97053",
+      "justification": "Owner waiver 2026-12-24: TFLint 0.66.0 (latest) and Conftest 0.71.1 (latest) still ship Go 1.26.10/1.27.1 and golang.org/x/net below v0.64.0; OpenTofu 1.13.13 is latest and records x/net v0.57.0. IaC CLI tools, not network services; OpenTofu 1.13.13 and OPA 1.23.3 bumped.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-iac.trivyignore"
     }
   ]
 }
