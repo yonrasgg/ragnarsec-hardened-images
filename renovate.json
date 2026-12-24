@@ -82,6 +82,20 @@
       "dependencyDashboardApproval": true,
       "recreateWhen": "never",
       "automerge": false
+    },
+    {
+      "description": "WGDashboard O1 upstream and gvisor Go updates require owner review before branch creation",
+      "matchDatasources": [
+        "docker",
+        "go"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/wgdashboard/wgdashboard",
+        "gvisor.dev/gvisor"
+      ],
+      "dependencyDashboardApproval": true,
+      "recreateWhen": "never",
+      "automerge": false
     }
   ],
   "vulnerabilityAlerts": {
