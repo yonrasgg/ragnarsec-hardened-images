@@ -1111,6 +1111,22 @@
       "owner": "geovanny",
       "expires": "2027-02-28",
       "evidence": "vex/ragnarsec-prometheus.trivyignore"
+    },
+    {
+      "image": "ragnarsec-scanopy",
+      "cve": "CVE-2026-136270",
+      "justification": "Owner waiver 2026-12-24: frozen Debian 13.8 rootfs asset scanopy-candidate-20261125 carries libc6 2.41-12+deb13u5; CVE-2026-136270 requires setuid programs (none present) and CVE-2026-146838 is unfixed in Debian trixie and requires a CP1255/yi_US conversion path (no locale installed). Runtime UID 1000; rebuild rootfs when Debian fixes libc6.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-scanopy.trivyignore"
+    },
+    {
+      "image": "ragnarsec-scanopy",
+      "cve": "CVE-2026-146838",
+      "justification": "Owner waiver 2026-12-24: frozen Debian 13.8 rootfs asset scanopy-candidate-20261125 carries libc6 2.41-12+deb13u5; CVE-2026-136270 requires setuid programs (none present) and CVE-2026-146838 is unfixed in Debian trixie and requires a CP1255/yi_US conversion path (no locale installed). Runtime UID 1000; rebuild rootfs when Debian fixes libc6.",
+      "owner": "geovanny",
+      "expires": "2027-02-28",
+      "evidence": "vex/ragnarsec-scanopy.trivyignore"
     }
   ]
 }
