@@ -21,6 +21,8 @@ USER root
 # Alpine ships Node.js LTS natively — no external repo (NodeSource) needed.
 ARG UNDICI_VERSION=6.29.1
 ARG UNDICI_SHA256=29c4b8e0b2d86cb8795571c1959012ce057a14ecfd34858335f47c31e770a04f
+ARG TAR_VERSION=7.5.24
+ARG TAR_SHA256=c6720e7bb10839d1bc01261741b12ec0e5f46d16f15f5e5691ce6bae561d85f6
 # hadolint ignore=DL3018
 RUN apk upgrade --no-cache \
     && apk add --no-cache \
@@ -38,6 +40,14 @@ RUN apk upgrade --no-cache \
     && mkdir -p /usr/local/lib/node_modules/npm/node_modules/undici \
     && tar -xzf /tmp/undici.tgz -C /usr/local/lib/node_modules/npm/node_modules/undici --strip-components=1 \
     && rm -f /tmp/undici.tgz /tmp/undici.tgz.sha256 \
+    && curl -fsSLo /tmp/tar.tgz \
+        "https://registry.npmjs.org/tar/-/tar-${TAR_VERSION}.tgz" \
+    && printf '%s  %s\n' "${TAR_SHA256}" /tmp/tar.tgz > /tmp/tar.tgz.sha256 \
+    && sha256sum -c /tmp/tar.tgz.sha256 \
+    && rm -rf /usr/local/lib/node_modules/npm/node_modules/tar \
+    && mkdir -p /usr/local/lib/node_modules/npm/node_modules/tar \
+    && tar -xzf /tmp/tar.tgz -C /usr/local/lib/node_modules/npm/node_modules/tar --strip-components=1 \
+    && rm -f /tmp/tar.tgz /tmp/tar.tgz.sha256 \
     && npm cache clean --force
 
 # Smoke test: Verify versions

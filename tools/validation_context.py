@@ -68,6 +68,44 @@ def capture_plan_inputs(image, env):
     write_context(Path(env['CI_ROOT']) / 'validation-context.json', binding)
 
 
+def capture_complete_plan(plan, env):
+    """Keep v1 for a single root; multi-root inputs use an explicit v2 contract."""
+    target = env.get('CHANGE_TARGET')
+    if target not in ('development', 'staging', 'main'):
+        return
+    if env.get('CI_PUBLISH_REQUESTED') != 'false':
+        raise ValueError('pr-publication-forbidden')
+    if plan['platforms'] != ['linux/amd64', 'linux/arm64']:
+        raise ValueError('pr-requires-both-native-platforms')
+    # Automatic first builds may have no Jenkins ParametersAction. Record the
+    # inputs actually used here, not mutable defaults read from the job later.
+    image = env.get('IMAGE')
+    platforms = env.get('PLATFORMS')
+    native = env.get('CI_NATIVE_ARM64')
+    if (not isinstance(image, str)
+            or (image and not re.fullmatch(r'ragnarsec-[a-z0-9][a-z0-9-]*', image))
+            or not isinstance(platforms, str) or native not in ('true', 'false')):
+        raise ValueError('missing-or-invalid-effective-parameters')
+    targets = [platform.strip() for platform in platforms.split(',')]
+    expected_image = plan['selected_images'][0] if plan['reason'] == 'explicit' else ''
+    if (sorted(targets) != plan['platforms'] or image != expected_image or native != 'false'):
+        raise ValueError('effective-parameters-plan-mismatch')
+    effective = dict(IMAGE=image, PLATFORMS=platforms, NATIVE_ARM64=False, PUBLISH=False)
+    if (resolve_revision('refs/remotes/origin/' + target), resolve_revision('HEAD')) != (
+            plan['base_sha'], plan['head_sha']):
+        raise ValueError('plan-revision-or-image-changed')
+    binding = build_context(
+        pull_request=int(env['CHANGE_ID']), build_number=int(env['BUILD_NUMBER']),
+        target=target, image=plan['selected_images'][0], base_sha=plan['base_sha'],
+        head_sha=plan['head_sha'], publish_requested=False)
+    if len(plan['selected_images']) > 1:
+        binding['schema_version'] = 2
+        del binding['image']
+        binding['images'] = plan['selected_images']
+    binding['effective_parameters'] = effective
+    write_context(Path(env['CI_ROOT']) / 'validation-context.json', binding)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pull-request', required=True, type=int)

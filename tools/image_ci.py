@@ -6,6 +6,8 @@ is limited to linux/arm64; x86_64 still requires binfmt for ARM64 targets.
 No production hosts, deployment, global Docker cleanup or caches.
 """
 import argparse
+import base64
+import binascii
 import datetime
 import gzip
 import hashlib
@@ -39,6 +41,9 @@ VEX_JUSTIFICATIONS = {'component_not_present', 'vulnerable_code_not_present',
                       'vulnerable_code_not_in_execute_path',
                       'vulnerable_code_cannot_be_controlled_by_adversary',
                       'inline_mitigations_already_exist'}
+SBOM_BYTES_PREDICATE_TYPE = ('https://github.com/yonrasgg/'
+                             'ragnarsec-hardened-images/attestations/sbom-bytes/v1')
+CYCLONEDX_PREDICATE_TYPE = 'https://cyclonedx.org/bom'
 
 
 def platforms():
@@ -87,8 +92,42 @@ def plan(selected, images=None):
     return ordered
 
 
+def validation_plan(path):
+    """Recompute a frozen complete plan from immutable Git inputs and this catalog."""
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('unsafe-validation-plan')
+    data = json.loads(path.read_text())
+    if data.get('schema_version') != 1 or data.get('kind') != 'image-validation-plan':
+        raise ValueError('unsupported-validation-plan')
+    if not all(re.fullmatch(r'[0-9a-f]{40}', data.get(k, '')) for k in ('head_sha', 'base_sha')):
+        raise ValueError('invalid-plan-revision')
+    if command('git', 'rev-parse', '--verify', 'HEAD', capture=True).stdout.strip() != data['head_sha']:
+        raise ValueError('plan-checkout-mismatch')
+    from select_image import plan as select_plan, changed_paths
+    roots = data.get('selected_images')
+    if not isinstance(roots, list) or not roots or any(not isinstance(i, str) for i in roots):
+        raise ValueError('invalid-plan-images')
+    explicit = roots[0] if data.get('reason') == 'explicit' and len(roots) == 1 else ''
+    expected = select_plan(explicit, changed_paths(data['base_sha'], data['head_sha']), catalog())
+    if any(data.get(key) != value for key, value in expected.items()):
+        raise ValueError('incomplete-or-changed-validation-plan')
+    targets = data.get('platforms')
+    if (not isinstance(targets, list) or not targets or len(set(targets)) != len(targets)
+            or any(p not in ALLOWED_PLATFORMS for p in targets)):
+        raise ValueError('invalid-plan-platforms')
+    return data
+
+
+def planned_images(selected, binding=None):
+    return binding['build_plan'] if binding is not None else plan(selected)
+
+
 def command(*args, capture=False):
     return subprocess.run(args, cwd=ROOT, check=True, text=True, capture_output=capture)
+
+
+def command_bytes(*args):
+    return subprocess.run(args, cwd=ROOT, check=True, capture_output=True).stdout
 
 
 def archive_layer_bytes(fileobj, platform):
@@ -297,6 +336,9 @@ def build_proxy_args():
                  for arg in ('--build-arg', f'{name}={value}'))
 
 
+TRIVY_TIMEOUT = '20m'
+
+
 def trivy_db_args():
     if staging_egress_required():
         return ('--db-repository', 'ghcr.io/aquasecurity/trivy-db:2',
@@ -407,12 +449,14 @@ def _vex_snapshot(name, output):
              'vex_sha256': hashlib.sha256(data).hexdigest()}, str(snapshot))
 
 
-def validate(selected, tag, output):
+def validate(selected, tag, output, *, binding=None):
     build_proxy_args()
     db_args = trivy_db_args()
     if not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{0,119}', tag):
         raise ValueError('invalid-image-tag')
     targets = platforms()
+    if binding is not None and not set(targets).issubset(binding['platforms']):
+        raise ValueError('validation-platform-outside-plan')
     require_platforms_available(targets)
     require_local_parent_builder()
     command('python3', 'tools/publication_guard.py', '.', '--history')
@@ -427,10 +471,11 @@ def validate(selected, tag, output):
     overrides_path = ROOT / 'budget-overrides.json'
     if overrides_path.is_file():
         budgeted_images.update(json.loads(overrides_path.read_text()))
-    if db_args and selected == 'ragnarsec-rabbitmq' and targets == ['linux/amd64']:
+    if db_args and any(i['name'] == 'ragnarsec-rabbitmq'
+                       for i in planned_images(selected, binding)):
         # Keep each request below the transfer duration observed on this runner.
         trivy_java_db.prefetch(os.environ['TRIVY_CACHE_DIR'])
-    for image in plan(selected):
+    for image in planned_images(selected, binding):
         name = image['name']
         test = ROOT / 'tests' / (name + '.yaml')
         if not test.is_file():
@@ -472,16 +517,20 @@ def validate(selected, tag, output):
                     '--image', ref, '--config', str(test))
             if name == 'ragnarsec-nginx-proxy-manager':
                 command('bash', str(ROOT / 'nginx-proxy-manager' / 'test-runtime.sh'), image_id)
-            scan = ['trivy', 'image', *db_args, *trivy_checks_args(),
+            waiver = ROOT / VEX_DIR / (name + '.trivyignore')
+            # A slow registry must not turn a clean image into a gate failure:
+            # Trivy's default 5m timeout covers the vulnerability DB download.
+            scan = ['trivy', 'image', '--timeout', TRIVY_TIMEOUT, *db_args, *trivy_checks_args(),
                     '--scanners', 'vuln,secret,misconfig', '--severity', 'HIGH,CRITICAL',
                     '--exit-code', '1', '--exit-on-eol', '1', '--image-config-scanners',
-                    'misconfig,secret', '--ignorefile', '/dev/null']
+                    'misconfig,secret', '--ignorefile',
+                    str(waiver) if waiver.is_file() else '/dev/null']
             if vex_file:
                 scan += ['--vex', vex_file]
             command(*scan, ref)
-            command('trivy', 'image', *db_args, '--scanners', 'license', '--format', 'table', '--exit-code', '0', ref)
+            command('trivy', 'image', '--timeout', TRIVY_TIMEOUT, *db_args, '--scanners', 'license', '--format', 'table', '--exit-code', '0', ref)
             sbom = output / (name + '.' + suffix + '.cdx.json')
-            command('trivy', 'image', *db_args, '--format', 'cyclonedx', '--output', str(sbom), ref)
+            command('trivy', 'image', '--timeout', TRIVY_TIMEOUT, *db_args, '--format', 'cyclonedx', '--output', str(sbom), ref)
             if name == 'ragnarsec-base-min':
                 require_base_min_inventory(sbom)
             if name == 'ragnarsec-nginx-proxy-manager':
@@ -510,10 +559,61 @@ def _inspect(ref):
     return repository + '@' + digest, per_platform
 
 
-def verify_receipts(selected, tag, output, targets, *, inspect_images=True):
+def require_index_manifest(raw, index, expected_refs):
+    """Prove each released platform digest is in the exact registry index/list."""
+    if set(expected_refs) != set(DEFAULT_PLATFORMS):
+        raise ValueError('index-requires-both-platforms')
+    repository, separator, digest = index.partition('@sha256:')
+    if not separator or hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError('index-raw-digest-mismatch')
+    try:
+        manifest = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError('index-raw-invalid-json') from error
+    child_media_types = {
+        'application/vnd.oci.image.index.v1+json':
+            'application/vnd.oci.image.manifest.v1+json',
+        'application/vnd.docker.distribution.manifest.list.v2+json':
+            'application/vnd.docker.distribution.manifest.v2+json',
+    }
+    if not isinstance(manifest, dict) or manifest.get('schemaVersion') != 2:
+        raise ValueError('index-raw-schema-invalid')
+    index_media_type = manifest.get('mediaType')
+    child_media_type = (child_media_types.get(index_media_type)
+                        if isinstance(index_media_type, str) else None)
+    if child_media_type is None:
+        raise ValueError('index-raw-media-type-unsupported')
+    descriptors = manifest.get('manifests')
+    if not isinstance(descriptors, list) or len(descriptors) != len(expected_refs):
+        raise ValueError('index-platform-count-mismatch')
+    found = {}
+    for descriptor in descriptors:
+        if not isinstance(descriptor, dict):
+            raise ValueError('index-platform-descriptor')
+        if descriptor.get('mediaType') != child_media_type:
+            raise ValueError('index-platform-media-type-mismatch')
+        platform = descriptor.get('platform')
+        if not isinstance(platform, dict):
+            raise ValueError('index-platform-descriptor')
+        name = platform.get('os', '') + '/' + platform.get('architecture', '')
+        if name in found or name not in expected_refs:
+            raise ValueError('index-platform-duplicate-or-unexpected')
+        platform_digest = descriptor.get('digest')
+        if (not isinstance(platform_digest, str)
+                or not re.fullmatch(r'sha256:[a-f0-9]{64}', platform_digest)
+                or repository + '@' + platform_digest != expected_refs[name]):
+            raise ValueError('index-platform-digest-mismatch:' + name)
+        found[name] = platform_digest
+    if set(found) != set(expected_refs):
+        raise ValueError('index-platform-missing')
+
+
+def verify_receipts(selected, tag, output, targets, *, inspect_images=True, binding=None):
     """Check exact plan coverage, input hashes and optional local image identity."""
+    if (output / 'validated.json').is_symlink():
+        raise ValueError('unsafe-validation-receipt')
     receipts = json.loads((output / 'validated.json').read_text())
-    images = plan(selected)
+    images = planned_images(selected, binding)
     expected = sorted((i['name'], p, REGISTRY + i['name'] + ':' + tag + '-' + ALLOWED_PLATFORMS[p])
                       for i in images for p in targets)
     seen = sorted((r['name'], r['platform'], r['ref']) for r in receipts)
@@ -521,7 +621,9 @@ def verify_receipts(selected, tag, output, targets, *, inspect_images=True):
         raise ValueError('validation-receipt-mismatch')
 
     for r in receipts:
-        if Path(r['sbom']).name != r['sbom']:
+        if binding is not None and r['sbom'] != r['name'] + '.' + ALLOWED_PLATFORMS[r['platform']] + '.cdx.json':
+            raise ValueError('noncanonical-plan-sbom')
+        if Path(r['sbom']).name != r['sbom'] or (output / r['sbom']).is_symlink():
             raise ValueError('sbom-path')
         if hashlib.sha256((output / r['sbom']).read_bytes()).hexdigest() != r['sbom_sha256']:
             raise ValueError('sbom-changed')
@@ -540,8 +642,78 @@ def verify_receipts(selected, tag, output, targets, *, inspect_images=True):
     return receipts
 
 
+def _verified_attestation_statements(ref, public, predicate_type):
+    """Read only statements whose signatures Cosign verified for this digest."""
+    raw = command('cosign', 'verify-attestation', '--type', predicate_type,
+                  '--key', str(public), ref, capture=True).stdout.strip()
+    if not raw:
+        raise ValueError('verified-attestation-empty')
+    try:
+        records = json.loads(raw)
+    except json.JSONDecodeError:
+        records = [json.loads(line) for line in raw.splitlines()]
+    if not isinstance(records, list):
+        records = [records]
+    statements = []
+    for record in records:
+        if not isinstance(record, dict) or not isinstance(record.get('payload'), str):
+            raise ValueError('verified-attestation-format')
+        try:
+            statement = json.loads(base64.b64decode(record['payload'], validate=True))
+        except (binascii.Error, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ValueError('verified-attestation-payload') from error
+        if not isinstance(statement, dict):
+            raise ValueError('verified-attestation-statement')
+        statements.append(statement)
+    return statements
+
+
+def _matching_predicates(statements, ref, predicate_type):
+    repository, separator, digest = ref.partition('@sha256:')
+    if not separator or not re.fullmatch(r'[a-f0-9]{64}', digest):
+        raise ValueError('attestation-ref-digest')
+    for statement in statements:
+        if statement.get('predicateType') != predicate_type:
+            continue
+        if statement.get('subject') == [{'name': repository, 'digest': {'sha256': digest}}]:
+            yield statement.get('predicate')
+
+
+def verify_sbom_attestations(ref, public, sbom_path, expected_sha256):
+    """Bind the original SBOM bytes and its parsed CycloneDX content to ref."""
+    raw = sbom_path.read_bytes()
+    actual_sha256 = hashlib.sha256(raw).hexdigest()
+    if actual_sha256 != expected_sha256:
+        raise ValueError('sbom-changed')
+    try:
+        document = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError('sbom-invalid-json') from error
+    if not isinstance(document, dict):
+        raise ValueError('sbom-not-object')
+    cyclonedx = _verified_attestation_statements(ref, public, 'cyclonedx')
+    if len(cyclonedx) != 1:
+        raise ValueError('cyclonedx-attestation-count')
+    if not any(predicate == document for predicate in _matching_predicates(
+            cyclonedx, ref, CYCLONEDX_PREDICATE_TYPE)):
+        raise ValueError('cyclonedx-attestation-content-mismatch')
+    binding = _verified_attestation_statements(ref, public, SBOM_BYTES_PREDICATE_TYPE)
+    if len(binding) != 1:
+        raise ValueError('sbom-bytes-attestation-count')
+    expected = {'schema_version': 1, 'algorithm': 'sha256',
+                'sha256': actual_sha256, 'size_bytes': len(raw),
+                'media_type': 'application/vnd.cyclonedx+json'}
+    if not any(predicate == expected for predicate in _matching_predicates(
+            binding, ref, SBOM_BYTES_PREDICATE_TYPE)):
+        raise ValueError('sbom-bytes-attestation-mismatch')
+    return len(raw)
+
+
 def publish(selected, tag, output):
     """Push only verified local images, without building or executing them."""
+    release_path = output / 'release.json'
+    if release_path.exists() or release_path.is_symlink():
+        raise ValueError('release-manifest-already-exists')
     if os.environ.get('PUBLICATION_ENABLED') != 'true':
         raise ValueError('publication-not-enabled')
     from release_signing_guard import verify_signing_key
@@ -551,6 +723,8 @@ def publish(selected, tag, output):
         raise ValueError('signing-key-not-configured')
     targets = platforms()
     receipts = verify_receipts(selected, tag, output, targets)
+    if set(targets) != set(DEFAULT_PLATFORMS):
+        raise ValueError('release-requires-both-platforms')
     images = plan(selected)
     public = output / 'cosign.pub'
     if public.exists():
@@ -558,6 +732,11 @@ def publish(selected, tag, output):
     command('cosign', 'public-key', '--key', key, '--outfile', str(public))
     if not public.is_file():
         raise ValueError('public-key-not-derived')
+
+    revision = command('git', 'rev-parse', '--verify', 'HEAD', capture=True).stdout.strip()
+    if not re.fullmatch(r'[a-f0-9]{40}', revision):
+        raise ValueError('release-revision-unconfirmed')
+    published = []
 
     for image in images:
         refs = {}
@@ -584,33 +763,101 @@ def publish(selected, tag, output):
         for platform in needed:
             if per_platform.get(platform) != refs[platform]:
                 raise ValueError('index-platform-mismatch:' + platform)
+        raw_index = command_bytes('docker', 'buildx', 'imagetools', 'inspect',
+                                  index, '--raw')
+        require_index_manifest(raw_index, index, refs)
+        index_manifest = image['name'] + '.index.json'
+        index_path = output / index_manifest
+        if index_path.exists() or index_path.is_symlink():
+            raise ValueError('index-manifest-already-exists')
+        index_path.write_bytes(raw_index)
 
         for platform in needed:
             r = next(x for x in receipts if x['name'] == image['name'] and x['platform'] == platform)
             command('cosign', 'attest', '--yes', '--key', key, '--type', 'cyclonedx',
                     '--predicate', str(output / r['sbom']), refs[platform])
+            sbom_bytes = (output / r['sbom']).read_bytes()
+            binding = {'schema_version': 1, 'algorithm': 'sha256',
+                       'sha256': hashlib.sha256(sbom_bytes).hexdigest(),
+                       'size_bytes': len(sbom_bytes),
+                       'media_type': 'application/vnd.cyclonedx+json'}
+            binding_path = output / (r['sbom'] + '.bytes-predicate.json')
+            binding_path.write_text(json.dumps(binding, sort_keys=True) + '\n')
+            command('cosign', 'attest', '--yes', '--key', key, '--type',
+                    SBOM_BYTES_PREDICATE_TYPE, '--predicate', str(binding_path),
+                    refs[platform])
             command('cosign', 'sign', '--yes', '--key', key, refs[platform])
         command('cosign', 'sign', '--yes', '--key', key, index)
 
         command('cosign', 'verify', '--key', str(public), index)
         for platform in needed:
             command('cosign', 'verify', '--key', str(public), refs[platform])
-            command('cosign', 'verify-attestation', '--type', 'cyclonedx', '--key', str(public), refs[platform])
+            r = next(x for x in receipts if x['name'] == image['name'] and x['platform'] == platform)
+            verify_sbom_attestations(refs[platform], public, output / r['sbom'],
+                                     r['sbom_sha256'])
+        published.append({
+            'name': image['name'],
+            'index': index,
+            'index_manifest': index_manifest,
+            'platforms': {
+                platform: {
+                    'digest': refs[platform],
+                    'sbom': next(r['sbom'] for r in receipts
+                                 if r['name'] == image['name'] and r['platform'] == platform),
+                    'sbom_sha256': next(r['sbom_sha256'] for r in receipts
+                                        if r['name'] == image['name'] and r['platform'] == platform),
+                    'sbom_size_bytes': (output / next(r['sbom'] for r in receipts
+                                            if r['name'] == image['name'] and r['platform'] == platform)).stat().st_size,
+                } for platform in needed
+            },
+        })
         print('Published validated index with signatures and attestations: ' + index)
+
+    # A failed push, index check, signature or attestation leaves no release.json.
+    # Keep only public identifiers; the signing key, password and registry token
+    # are never serialized. Link a complete temporary file without overwriting
+    # another build's result.
+    release = {
+        'schema_version': 1,
+        'source_commit': revision,
+        'selected_image': selected,
+        'tag': tag,
+        'signing_public_key_sha256': hashlib.sha256(public.read_bytes()).hexdigest(),
+        'images': published,
+    }
+    data = (json.dumps(release, indent=2, sort_keys=True) + '\n').encode()
+    with tempfile.NamedTemporaryFile(dir=output, prefix='.release-', delete=False) as temp:
+        temporary = Path(temp.name)
+        try:
+            temp.write(data)
+            temp.flush()
+            os.fsync(temp.fileno())
+            os.link(temporary, release_path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['plan', 'validate', 'publish'])
-    parser.add_argument('--image', required=True, choices=sorted(catalog()))
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument('--image', choices=sorted(catalog()))
+    selection.add_argument('--plan-file', type=Path)
     parser.add_argument('--tag', default='local-validation')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    binding = validation_plan(args.plan_file) if args.plan_file else None
+    if args.action == 'publish' and binding is not None:
+        parser.error('publication requires the existing explicit single-image interface')
     if args.action == 'plan' and os.environ.get('CI_CAPTURE_PLAN_CONTEXT') == 'true':
-        from validation_context import capture_plan_inputs
-        capture_plan_inputs(args.image, os.environ)
+        if binding is None:
+            from validation_context import capture_plan_inputs
+            capture_plan_inputs(args.image, os.environ)
+        else:
+            from validation_context import capture_complete_plan
+            capture_complete_plan(binding, os.environ)
     if args.action == 'plan':
-        ordered = plan(args.image)
+        ordered = planned_images(args.image, binding)
         # Pre-flight for the build agents' egress proxy: every host a recipe may contact
         # must be declared in tools/build-egress.json, or the plan fails before any build.
         check_build_egress(ordered)
@@ -619,7 +866,7 @@ def main():
         if args.output is None:
             parser.error('--output required')
         if args.action == 'validate':
-            validate(args.image, args.tag, args.output)
+            validate(args.image, args.tag, args.output, binding=binding)
         else:
             publish(args.image, args.tag, args.output)
 

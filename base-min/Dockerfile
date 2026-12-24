@@ -1,9 +1,9 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # Minimal runtime floor: no shell, no package manager, no busybox.
 # Consumers build their binaries in a separate stage and copy them here.
 
-ARG ALPINE=alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+ARG ALPINE=alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 ARG CA_CERTIFICATES=20261020-r0
 ARG TINI=0.19.0-r3
 
@@ -14,7 +14,11 @@ ARG TINI
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 # hadolint ignore=DL3018
-RUN apk add --no-cache \
+RUN printf '%s\n' \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+        https://dl-cdn.alpinelinux.org/alpine/v3.25/community \
+        > /etc/apk/repositories \
+    && apk add --no-cache \
         ca-certificates=${CA_CERTIFICATES} \
         tini=${TINI} \
     && addgroup -g 1000 ragnarsec \

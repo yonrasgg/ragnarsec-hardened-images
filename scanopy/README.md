@@ -8,7 +8,7 @@ the governed promotion pipeline is the release truth.
 Catalog recipe for the **Scanopy** network-discovery server (canonical
 spelling). This is a private, non-discovering continuity deployment: panel and
 server only, no discovery daemon, no host network, no published port. The
-runtime target is `odin` (`x86_64`).
+runtime target is the AMD64 qualification host (`x86_64`).
 
 ## Build inputs
 
@@ -54,8 +54,10 @@ catalog parity, not as a deployment target.
 
 ## Controls and evidence
 
-- Trivy 0.76.0, `vuln,secret,misconfig`, `HIGH,CRITICAL`, image-config scanners,
-  `--ignorefile /dev/null`: 0 findings for the reviewed layer;
+- Trivy 0.76.0, `vuln,secret,misconfig`, `HIGH,CRITICAL`, image-config scanners:
+  the frozen rootfs keeps libc6 2.41-12+deb13u5 under the owner-approved
+  time-bounded waiver in `vex/ragnarsec-scanopy.trivyignore`
+  (CVE-2026-136270, CVE-2026-146838); no other HIGH/CRITICAL findings remain;
 - `container-structure-test` 2.0.0: 6 file/metadata checks pass;
 - `hadolint` 2.15.1 with `--failure-threshold warning`: clean;
 - no image size budget entry: uncompressed layer is 83.6 MB and is covered by

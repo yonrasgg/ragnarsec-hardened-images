@@ -1,0 +1,78 @@
+{
+  "actor": "userone",
+  "ansible_version": "ansible-playbook [core 2.19.11]\n  config file = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-tarwaiver.20261206T192229Z/capture-workdir/ansible.cfg\n  configured module search path = ['/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-tarwaiver.20261206T192229Z/capture-workdir/home/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']\n  ansible python module location = /usr/lib/python3/dist-packages/ansible\n  ansible collection location = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-tarwaiver.20261206T192229Z/capture-workdir/home/.ansible/collections:/usr/share/ansible/collections\n  executable location = /usr/bin/ansible-playbook\n  python version = 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0] (/usr/bin/python3)\n  jinja version = 3.1.6\n  pyyaml version = 6.0.2 (with libyaml v0.2.5)\n",
+  "ansible_version_sha256": "814858f538ffc26b3201248c80936fd14ea107a0437d81490c4f41d48df2f16d",
+  "chain": {
+    "prev_receipt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seq": 1
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--version"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-tarwaiver.20261206T192229Z/capture-workdir",
+      "finished_at": "2026-12-06T19:22:30Z",
+      "id": "C1",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-06T19:22:30Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "814858f538ffc26b3201248c80936fd14ea107a0437d81490c4f41d48df2f16d",
+      "sudo_required": false
+    },
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--syntax-check",
+        "-i",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-tarwaiver.20261206T192229Z/capture-workdir/inputs/sandbox-inventory.template.ini",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-tarwaiver.20261206T192229Z/capture-workdir/inputs/batch-all-services.yml",
+        "-e",
+        "@/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-tarwaiver.20261206T192229Z/capture-workdir/inputs/batch-services-41.yml",
+        "-e",
+        "batch_publish=false"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-tarwaiver.20261206T192229Z/capture-workdir",
+      "finished_at": "2026-12-06T19:22:31Z",
+      "id": "C2",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-06T19:22:30Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d72a780dcb4b544a0893665dcec88be5485c57623067f576b29d26b678c7f613",
+      "sudo_required": false
+    }
+  ],
+  "completed_at": "2026-12-06T19:22:31Z",
+  "evidence_refs": [
+    "40-Evidence/Audits/change-validation/heimdall/20261206T192229Z-tarwaiver/SHA256SUMS.captures"
+  ],
+  "host_id": "heimdall",
+  "inventory_sha": "20b4cdd906076247179a6b32fdd3e6dc71258272671af1e5719056d6f20700dd",
+  "observed_at": "2026-12-06T19:22:31Z",
+  "outputs_sha256": "6148a90d419072f187916450e0e17f6ca14b310f4180bf7181aaddd5eea947dc",
+  "owner_gates": [],
+  "playbook_sha": "c3a2f81f39eb75f4ad29e43b13cb97b4be27db5f1ab8107634df0459236069c4",
+  "result": "pass",
+  "run_id": "20261206T192229Z-tarwaiver",
+  "schema": "ragnarsec.validation-receipt/1.1",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg2K/+w+q4kPec+J9htKwq/MG9PR\n+IfRJ0K0nRCbRLefoAAAAUcmFnbmFyc2VjLXJlY2VpcHQtdjEAAAAAAAAABnNoYTUxMgAA\nAFMAAAALc3NoLWVkMjU1MTkAAABAqKhpTTmenpFxZzccyvXrQkJXNuxfe0gmZLnVeBgAFm\nDwEGduwRDlrkEre/HXZEF8OUgxBITXDoNuT4yHFRO7Cw==\n-----END SSH SIGNATURE-----\n",
+  "signer": {
+    "identity": "heimdall:userone",
+    "key_id": "heimdall-userone-pilot-ed25519",
+    "mechanism": "ed25519-durable",
+    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINiv/sPquJD3nPifYbSsKvzBvT0fiH0SdCtJ0Qm0S3n6 ragnarsec-receipt-signer@heimdall\n"
+  },
+  "sudo_required": false,
+  "target_commit_sha": "07db22a6c01665727d4f327ed52650d2cc43f4d2",
+  "target_tree_sha": "e0460fea185dae7dd7876862920caa6647ef005c",
+  "tree_assertion": {
+    "expected": "e0460fea185dae7dd7876862920caa6647ef005c",
+    "match": true,
+    "method": "supervisor-captures-and-git-parent",
+    "observed": "e0460fea185dae7dd7876862920caa6647ef005c"
+  },
+  "validation_profile": "syntax-v1"
+}

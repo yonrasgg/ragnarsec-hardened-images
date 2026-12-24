@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 #
 # ragnarsec-wgdashboard — O1 native HTTPS image.
 # HTTPS is served by Gunicorn itself on 0.0.0.0:10086; there is no sidecar,
@@ -9,7 +9,7 @@
 
 # Rebuild the v4.3.4 admin UI on the builder's native architecture.
 # Only the generated static files are copied into the runtime image.
-FROM --platform=$BUILDPLATFORM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS dashboard-ui
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS dashboard-ui
 WORKDIR /frontend/app
 ADD --checksum=sha256:3e14da8d9e3ea94f4bb0c7e8c0f1fbf39a730d57dcc698235acf8427e662c394 \
     https://codeload.github.com/WGDashboard/WGDashboard/tar.gz/0018a9b1e280f8a09a63d63d32866a56047d6570 \
@@ -40,6 +40,16 @@ LABEL org.opencontainers.image.source="https://github.com/yonrasgg/ragnarsec-har
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}" \
       org.opencontainers.image.vendor="RagnarSec"
+
+# Apply pinned Alpine 3.24 security fixes inherited from the upstream image.
+# These versions come from the reviewed 3.24 repositories; no apk upgrade is used.
+RUN apk add --no-cache \
+      busybox=1.37.0-r35 \
+      busybox-binsh=1.37.0-r35 \
+      ssl_client=1.37.0-r35 \
+      libcrypto3=3.5.10-r0 \
+      libssl3=3.5.10-r0 \
+      sqlite-libs=3.54.1-r1
 
 # Remediation of Python dependencies with corrected versions already available
 # offline. Use the ABSOLUTE interpreter of the inherited venv; Trivy reads two

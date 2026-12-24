@@ -1,9 +1,9 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # Upstream Arcane (BSD-3-Clause upstream; wrapper GPL-3.0).
 # Digest pinned to the reviewed multi-arch index; patching means moving to a new
 # upstream digest and re-scanning. Upstream is a shell-less distroless runtime.
-FROM ghcr.io/getarcaneapp/manager:v3.1.1@sha256:f12cfe86238b892956d945681613e9056676ca0cda0d980abacad033ebb72bee
+FROM ghcr.io/getarcaneapp/manager:v3.4.2@sha256:1456af39f66f051633a6d8fd1cbab8f8650464ebb2aff14137270604fc1c5e0c
 
 ARG BUILD_DATE=1970-01-01T00:00:00Z
 ARG VCS_REF=local

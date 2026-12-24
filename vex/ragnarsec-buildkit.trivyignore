@@ -1,0 +1,34 @@
+# Owner-approved waivers 2026-12-06 (buildkit v0.35.1) and 2026-12-24
+# (buildkit v0.35.2): upstream releases bundle Go modules Trivy flags HIGH
+# with no newer release available. Build-time daemon in the isolated CI network.
+# Revisit with each upstream release; entries expire automatically.
+CVE-2026-111943 exp:2027-02-28
+CVE-2026-17106 exp:2027-02-28
+CVE-2026-25679 exp:2027-02-28
+CVE-2026-27145 exp:2027-02-28
+CVE-2026-32280 exp:2027-02-28
+CVE-2026-32281 exp:2027-02-28
+CVE-2026-32283 exp:2027-02-28
+CVE-2026-33811 exp:2027-02-28
+CVE-2026-33814 exp:2027-02-28
+CVE-2026-33818 exp:2027-02-28
+CVE-2026-39820 exp:2027-02-28
+CVE-2026-39821 exp:2027-02-28
+CVE-2026-39822 exp:2027-02-28
+CVE-2026-39836 exp:2027-02-28
+CVE-2026-42499 exp:2027-02-28
+CVE-2026-42504 exp:2027-02-28
+CVE-2026-46600 exp:2027-02-28
+CVE-2026-56853 exp:2027-02-28
+CVE-2026-56858 exp:2027-02-28
+CVE-2026-56859 exp:2027-02-28
+CVE-2026-56860 exp:2027-02-28
+CVE-2026-56862 exp:2027-02-28
+CVE-2026-78661 exp:2027-02-28
+CVE-2026-78667 exp:2027-02-28
+CVE-2026-78669 exp:2027-02-28
+CVE-2026-97031 exp:2027-02-28
+# Owner-approved waiver 2026-12-24: buildkit v0.35.2 (latest) still ships
+# golang.org/x/net v0.62.0; fixed upstream in v0.64.0 but no newer BuildKit
+# release exists. Build-time daemon in the isolated CI network.
+CVE-2026-97044 exp:2027-02-28

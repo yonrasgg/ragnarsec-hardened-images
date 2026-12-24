@@ -11,7 +11,8 @@ an image interface, not a deployed system.
 The recipe builds from the pinned Alpine and Node indexes, not the upstream
 Debian runtime or prebuilt local components. `fetch-sources.sh` pins the
 NPM, OpenResty, GeoIP2, Yarn and vendor backport bytes. The two Yarn lockfiles
-constrain dependencies; `backend-lock.patch` updates the ProxyAgent chain.
+constrain dependencies; `backend-lock.patch` updates the ProxyAgent chain and
+mysql2 to a fixed release.
 `certbot-requirements.txt` pins all 17 Python packages with wheel hashes for
 Linux AMD64 and ARM64 on musl. Validate both architectures independently.
 

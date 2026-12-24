@@ -1,0 +1,78 @@
+{
+  "actor": "userone",
+  "ansible_version": "ansible-playbook [core 2.19.11]\n  config file = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ci-bounded-image-reclaim-final.20261209T044343Z/work/capture-workdir/ansible.cfg\n  configured module search path = ['/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ci-bounded-image-reclaim-final.20261209T044343Z/work/capture-workdir/home/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']\n  ansible python module location = /usr/lib/python3/dist-packages/ansible\n  ansible collection location = /home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ci-bounded-image-reclaim-final.20261209T044343Z/work/capture-workdir/home/.ansible/collections:/usr/share/ansible/collections\n  executable location = /usr/bin/ansible-playbook\n  python version = 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0] (/usr/bin/python3)\n  jinja version = 3.1.6\n  pyyaml version = 6.0.2 (with libyaml v0.2.5)\n",
+  "ansible_version_sha256": "a01fc34b2ade0c232d79e5dd0892c9c951a741c9a868c5c092fe9e9484377cd4",
+  "chain": {
+    "prev_receipt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seq": 1
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--version"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ci-bounded-image-reclaim-final.20261209T044343Z/work/capture-workdir",
+      "finished_at": "2026-12-09T04:43:44Z",
+      "id": "C1",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-09T04:43:43Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a01fc34b2ade0c232d79e5dd0892c9c951a741c9a868c5c092fe9e9484377cd4",
+      "sudo_required": false
+    },
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--syntax-check",
+        "-i",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ci-bounded-image-reclaim-final.20261209T044343Z/work/capture-workdir/inputs/sandbox-inventory.template.ini",
+        "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ci-bounded-image-reclaim-final.20261209T044343Z/work/capture-workdir/inputs/batch-all-services.yml",
+        "-e",
+        "@/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ci-bounded-image-reclaim-final.20261209T044343Z/work/capture-workdir/inputs/batch-services-41.yml",
+        "-e",
+        "batch_publish=false"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/ansible-supervisor-ci-bounded-image-reclaim-final.20261209T044343Z/work/capture-workdir",
+      "finished_at": "2026-12-09T04:43:45Z",
+      "id": "C2",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-09T04:43:44Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "7b68387f88d1c4836addeaca8345061e6583bc689f0571f56d06d98e1a08248a",
+      "sudo_required": false
+    }
+  ],
+  "completed_at": "2026-12-09T04:43:45Z",
+  "evidence_refs": [
+    "40-Evidence/Audits/change-validation/heimdall/20261209T044343Z-ci-bounded-image-reclaim-final/SHA256SUMS.captures"
+  ],
+  "host_id": "heimdall",
+  "inventory_sha": "20b4cdd906076247179a6b32fdd3e6dc71258272671af1e5719056d6f20700dd",
+  "observed_at": "2026-12-09T04:43:45Z",
+  "outputs_sha256": "ba6d162e6c1e1545e9c95bcff275ffde85f5d03ae902735d370bef7ff0298aeb",
+  "owner_gates": [],
+  "playbook_sha": "c3a2f81f39eb75f4ad29e43b13cb97b4be27db5f1ab8107634df0459236069c4",
+  "result": "pass",
+  "run_id": "20261209T044343Z-ci-bounded-image-reclaim-final",
+  "schema": "ragnarsec.validation-receipt/1.1",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg2K/+w+q4kPec+J9htKwq/MG9PR\n+IfRJ0K0nRCbRLefoAAAAUcmFnbmFyc2VjLXJlY2VpcHQtdjEAAAAAAAAABnNoYTUxMgAA\nAFMAAAALc3NoLWVkMjU1MTkAAABAf61eOio6hvDLFWDnUOXvZj8kmi4dUohGvW2Bcm0a5K\nlUBUEukrbUr//hgl/RIN5YIg/iM1QZHf5xTaNptZN7CQ==\n-----END SSH SIGNATURE-----\n",
+  "signer": {
+    "identity": "heimdall:userone",
+    "key_id": "heimdall-userone-pilot-ed25519",
+    "mechanism": "ed25519-durable",
+    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINiv/sPquJD3nPifYbSsKvzBvT0fiH0SdCtJ0Qm0S3n6 ragnarsec-receipt-signer@heimdall\n"
+  },
+  "sudo_required": false,
+  "target_commit_sha": "6df1ec3e20f7d93e8a4cd513950ca1b7cc62f111",
+  "target_tree_sha": "665be86ac13700c007d538496c8e88694d1d95b5",
+  "tree_assertion": {
+    "expected": "665be86ac13700c007d538496c8e88694d1d95b5",
+    "match": true,
+    "method": "supervisor-captures-and-git-parent",
+    "observed": "665be86ac13700c007d538496c8e88694d1d95b5"
+  },
+  "validation_profile": "syntax-v1"
+}

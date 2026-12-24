@@ -24,10 +24,11 @@ Long-lived branches:
 | `staging` | Full validation and human review | reviewed `development` tree | no |
 | `development` | Integration | short-lived branches by pull request | no |
 
-The order is fixed: `development` -> `staging` -> `main`. It is never skipped,
-reversed or shortened, including for urgent fixes and AI-agent work. `main` is
-the repository default branch, so a new pull request must have its base changed
-to `development` before it can be reviewed.
+The order is fixed: short-lived branch -> `development` -> `staging` -> `main`.
+It is never skipped, reversed or shortened, including for urgent fixes and
+AI-agent work. Every change enters `development` through a pull request; direct
+pushes are not accepted. `main` is the repository default branch, so a new pull
+request must have its base changed to `development` before it can be reviewed.
 
 Short-lived branches use `feat/<slug>` for features and `fix/<slug>` for updates
 and corrections. Branch from `development`, open a pull request back to
@@ -43,21 +44,24 @@ Promotion is linear:
    After human review, the owner uses **Create a merge commit** and verifies the resulting signature,
    exact base and source parents, and expected tree.
 3. Draft pull request `staging` -> `main`: recheck the actual `staging` head and
-   current `main` base and qualify the exact candidate again. The protected
-   merge to `main` is intended to be automatic only after required GitHub
-   enforcement is proven to reject stale or incomplete evidence for that route.
-   Until then, leave automation disabled rather than weakening protection.
+   current `main` base and qualify the exact candidate again. After human review,
+   the owner merges the qualified candidate with **Squash and merge** and verifies
+   the resulting signature, base and exact reviewed tree. Automation may prepare
+   and qualify the draft, but it does not merge it.
    Publication is a separate run on the approved `main` revision with `PUBLISH`
    and the Jenkins approval step; deployment is separate from promotion.
 
 A PR with a confirmed promotion failure is closed unmerged and returned to the
-sender for a fix in `development`. Missing, pending, or stale evidence blocks the promotion without
+sender for correction on a new short-lived fix branch and pull request to
+`development`. Missing, pending, or stale evidence blocks the promotion without
 being treated as a failed validation. Never waive a check to preserve a schedule.
 
 Jenkins rejects a `staging` build whose commit is not traceable to
 `development`, and a `main` build whose commit is not traceable to `staging`.
-The integrated tree must match the reviewed source tree. A promotion commit
-retains both the destination and reviewed source as parents. Direct pushes, force
+The integrated tree must match the reviewed source tree. A staging promotion
+retains both the destination and reviewed source as parents. A main promotion
+uses a squash with only the current main base as its parent, preserving linear
+history. Direct pushes, force
 pushes and branch deletion are blocked on the three long-lived branches;
 `staging` and `main` additionally require signed commits.
 
@@ -76,8 +80,8 @@ planners admit its two-parent integration only with the owner as merger, the
 exact reviewed tree, a verified alignment manifest and the required Ansible
 receipt. The ordinary feature squash path still applies.
 
-Only the owner reviews and merges into `staging`; automation prepares
-that draft and its validation, never its merge.
+Only the owner reviews and merges into `staging` and `main`; automation prepares
+those drafts and their validation, never their merge.
 
 Bootstrap exception: the initial catalog was reviewed and signed by the owner
 before the first promotion; subsequent changes follow the full flow.
@@ -102,8 +106,8 @@ python3 tools/promotion_signatures.py --source development --target staging \
 ```
 
 Run the [route checker](tools/promotion_route.py) with Git 2.38 or newer from a
-trusted, complete checkout. Fetch the three branch tips together, simulate both
-squashes, and record the JSON receipt:
+trusted, complete checkout. Fetch the three branch tips together, simulate the
+staging merge followed by the main squash, and record the JSON receipt:
 
 ```sh
 git fetch --atomic --no-tags origin \
@@ -134,6 +138,8 @@ still cover every planned image against the exact head, base, candidate, and
 trusted policy. One image's successful status cannot approve a multi-image
 promotion. Formal deployment additionally requires signed digests, a batch
 preflight, and per-service acceptance and rollback checks.
+
+<a id="reusable-reconciliation-contract"></a>
 
 ### Protected promotion checks
 
@@ -190,6 +196,39 @@ runs. Publication additionally requires owner enablement and approval through
 the protected environment. No persistent Actions artifact uploads or cross-run
 caches are configured. Cost/billing settings are managed outside this catalog;
 workflow limits alone do not prove an account spending cap.
+
+### AI review agents and cost
+
+Review agents are advisory. Codex and Copilot may comment on a pull request, but
+neither approves it: the required checks, the signed Ansible receipt and the
+owner's merge remain the decision. Do not let agent approvals satisfy merge
+requirements.
+
+Two independent budgets apply and must not be conflated:
+
+- Codex is billed by the ChatGPT/OpenAI plan, not by GitHub.
+- Copilot Pro includes 1,500 AI credits per month (1 credit = $0.01 USD) for
+  code review and agents. Jenkins is self-hosted, and Actions minutes are free
+  on this public repository.
+
+Run Copilot code review with `Lite` effort (about $0.25 per review, roughly 60
+reviews per month) with "review new pushes" and "review draft pull requests"
+disabled. The signed receipt is an extra commit on every dependency pull
+request, so reviewing new pushes would double the cost of each one. Keep
+automatic approval off and set the additional-usage budget to stop at the
+included allowance. Request Codex review when a pull request is opened, not on
+every push, for the same reason.
+
+The root `AGENTS.md` is the only assistant-context file admitted to public
+source; it carries review rules and must never include operational context,
+hostnames or credentials. Changes to it follow the same review flow as code,
+and the publication guard admits only that exact root path.
+
+Keep agent instructions short. Review consumption grows with pull-request size
+and repository instructions, so a long `AGENTS.md` is paid on every review.
+Enable agent reviews only after the deterministic pipeline, the receipt and the
+required checks are in place; otherwise reviews are spent on configuration
+failures rather than on code.
 
 ### Automated drafts and Ansible provenance
 

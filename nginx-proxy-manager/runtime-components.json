@@ -17,11 +17,11 @@
   },
   {
     "name": "Node.js",
-    "version": "26.13.1",
+    "version": "26.15.1",
     "type": "application",
-    "purl": "pkg:generic/nodejs@26.13.1",
+    "purl": "pkg:generic/nodejs@26.15.1",
     "path": "/usr/local/bin/node",
-    "source": "https://github.com/nodejs/node/tree/v26.13.1"
+    "source": "https://github.com/nodejs/node/tree/v26.15.1"
   },
   {
     "name": "ngx_http_geoip2_module",

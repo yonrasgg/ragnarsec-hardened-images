@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 _LAYER_BYTES = re.compile(r'^IMAGE_LAYER_BYTES (\S+) (\S+) (\d+)$', re.M)
@@ -47,6 +48,8 @@ def build_summary(output, log_text, commit, target, run_url='', budgets=None):
     facts = parse_log(log_text)
     rows = []
     for r in receipts:
+        if Path(r['sbom']).name != r['sbom'] or (output / r['sbom']).is_symlink():
+            raise ValueError('unsafe-summary-sbom')
         sbom = output / r['sbom']
         sbom_ok = sbom.is_file() and hashlib.sha256(sbom.read_bytes()).hexdigest() == r['sbom_sha256']
         size = facts['layer_bytes'].get((r['name'], r['platform']))
@@ -65,6 +68,55 @@ def build_summary(output, log_text, commit, target, run_url='', budgets=None):
             'policy_warnings': facts['policy_warnings'],
             'all_sbom_hashes_ok': all(r['sbom_hash_ok'] for r in rows) if rows else False,
             'rows': rows}
+
+
+def bind_complete_plan(summary, output, plan_file, context_file, tag):
+    """Fail closed on incomplete coverage before exporting review evidence.
+
+    This verifies internal consistency, not a protected-controller attestation.
+    """
+    import image_ci as ci
+    binding = ci.validation_plan(plan_file)
+    if not re.fullmatch(r'sha-' + re.escape(summary['commit']) + r'-[0-9]+(?:-[a-zA-Z0-9_.-]+)?', tag):
+        raise ValueError('summary-tag-revision-mismatch')
+    if binding['head_sha'] != summary['commit']:
+        raise ValueError('summary-plan-head-mismatch')
+    if set(binding['platforms']) != set(ci.DEFAULT_PLATFORMS):
+        raise ValueError('summary-incomplete-platform-plan')
+    ci.verify_receipts(None, tag, output, binding['platforms'], inspect_images=False, binding=binding)
+    if not summary['all_sbom_hashes_ok']:
+        raise ValueError('summary-sbom-mismatch')
+    summary.update(head_sha=binding['head_sha'], base_sha=binding['base_sha'], tag=tag,
+                   plan_sha256=hashlib.sha256(plan_file.read_bytes()).hexdigest(), complete_plan=True)
+    if context_file is not None:
+        context = json.loads(context_file.read_text())
+        roots = context.get('images') if context.get('schema_version') == 2 else [context.get('image')]
+        if (context.get('kind') != 'jenkins-plan-inputs'
+                or context.get('schema_version') not in (1, 2)
+                or roots != binding['selected_images']
+                or context.get('head_sha') != binding['head_sha']
+                or context.get('base_sha') != binding['base_sha']
+                or context.get('target') != summary['target']
+                or context.get('publish_requested') is not False):
+            raise ValueError('summary-context-mismatch')
+        summary['context_sha256'] = hashlib.sha256(context_file.read_bytes()).hexdigest()
+
+
+def export_evidence(destination, output, plan_file, context_file):
+    """Copy only verified receipts/SBOMs and bindings, never logs or credentials."""
+    receipts = json.loads((output / 'validated.json').read_text())
+    sources = [(output / 'validated.json', 'validated.json'), (plan_file, 'validation-plan.json')]
+    if context_file:
+        sources.append((context_file, 'validation-context.json'))
+    sources += [(output / r['sbom'], r['sbom']) for r in receipts]
+    for source, name in sources:
+        if source.is_symlink() or not source.is_file() or Path(name).name != name:
+            raise ValueError('unsafe-evidence-file')
+        shutil.copyfile(source, destination / name)
+    names = sorted({'summary.json', 'summary.md', *(name for _, name in sources)})
+    (destination / 'SHA256SUMS').write_text(''.join(
+        hashlib.sha256((destination / name).read_bytes()).hexdigest() + '  ' + name + '\n'
+        for name in names))
 
 
 def _fmt_bytes(n):
@@ -102,14 +154,25 @@ def main():
     parser.add_argument('--commit', required=True)
     parser.add_argument('--target', required=True)
     parser.add_argument('--run-url', default='')
+    parser.add_argument('--plan-file', type=Path)
+    parser.add_argument('--context', type=Path)
+    parser.add_argument('--tag')
     parser.add_argument('--write', type=Path, help='directory for summary.md + summary.json')
     args = parser.parse_args()
     s = build_summary(args.output, args.log.read_text(errors='replace'), args.commit, args.target, args.run_url)
+    if args.plan_file:
+        if not args.tag:
+            parser.error('--tag required with --plan-file')
+        bind_complete_plan(s, args.output, args.plan_file, args.context, args.tag)
+    elif args.context or args.tag:
+        parser.error('--context/--tag require --plan-file')
     md = render_markdown(s)
     if args.write:
         args.write.mkdir(parents=True, exist_ok=True)
         (args.write / 'summary.json').write_text(json.dumps(s, indent=2, sort_keys=True) + '\n')
         (args.write / 'summary.md').write_text(md)
+        if args.plan_file:
+            export_evidence(args.write, args.output, args.plan_file, args.context)
     print(md)
 
 

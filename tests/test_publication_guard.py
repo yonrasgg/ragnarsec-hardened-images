@@ -67,7 +67,7 @@ class BoundaryTests(unittest.TestCase):
             guard.scan_tree('/path/that/does/not/exist')
 
     def test_internal_context_paths_blocked_without_opening(self):
-        for name in ['AGENTS.md', 'agents.md', 'AGENTS.override.md', 'context.json',
+        for name in ['agents.md', 'AGENTS.override.md', 'context.json',
                      'routes.yml', '.github/copilot-instructions.md', '.github/agents/a.md',
                      '.agents/skills/demo/SKILL.md', '.codex/settings.json', 'CTX-ROU-001.md']:
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
@@ -75,6 +75,24 @@ class BoundaryTests(unittest.TestCase):
                 findings=guard.scan_tree(tmp)['findings']
                 self.assertTrue(any(f['rule']=='internal-metadata-not-public' for f in findings))
                 self.assertNotIn('private-payload',str(findings))
+
+    def test_root_agents_guide_is_public_but_nested_is_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, 'AGENTS.md').write_text('review rules')
+            nested = Path(tmp, 'docs', 'AGENTS.md')
+            nested.parent.mkdir()
+            nested.write_text('internal payload')
+            findings = guard.scan_tree(tmp)['findings']
+            self.assertEqual([(f['path'], f['rule']) for f in findings],
+                             [('docs/AGENTS.md', 'internal-metadata-not-public')])
+
+    def test_history_allows_only_the_root_agents_guide(self):
+        replies = [subprocess.CompletedProcess([], 0, stdout='false\n'),
+                   subprocess.CompletedProcess([], 0, stdout='AGENTS.md\0README.md\0docs/AGENTS.md\0')]
+        with patch.object(guard.subprocess, 'run', side_effect=replies):
+            findings = guard.scan_history('/fixture')
+        self.assertEqual([(f['path'], f['rule']) for f in findings],
+                         [('docs/AGENTS.md', 'internal-metadata-in-intended-history')])
 
     def test_historical_internal_file_is_rejected_after_deletion(self):
         replies=[subprocess.CompletedProcess([],0,stdout='false\n'),

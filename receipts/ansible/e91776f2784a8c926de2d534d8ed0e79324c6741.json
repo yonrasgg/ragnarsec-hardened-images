@@ -1,0 +1,78 @@
+{
+  "actor": "userone",
+  "ansible_version": "ansible-playbook [core 2.19.11]\n  config file = /home/userone/ragnarsec-optionc-pilot/manual-20261224T001322Z-pr400/capture-workdir/ansible.cfg\n  configured module search path = ['/home/userone/ragnarsec-optionc-pilot/manual-20261224T001322Z-pr400/capture-workdir/home/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']\n  ansible python module location = /usr/lib/python3/dist-packages/ansible\n  ansible collection location = /home/userone/ragnarsec-optionc-pilot/manual-20261224T001322Z-pr400/capture-workdir/home/.ansible/collections:/usr/share/ansible/collections\n  executable location = /usr/bin/ansible-playbook\n  python version = 3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0] (/usr/bin/python3)\n  jinja version = 3.1.6\n  pyyaml version = 6.0.2 (with libyaml v0.2.5)\n",
+  "ansible_version_sha256": "87263d7852b7bcaec930ac9fbcfe1feca7637a8425257e1f5159ee3f71ac55e3",
+  "chain": {
+    "prev_receipt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seq": 1
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--version"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/manual-20261224T001322Z-pr400/capture-workdir",
+      "finished_at": "2026-12-24T00:13:25Z",
+      "id": "C1",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-24T00:13:25Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "87263d7852b7bcaec930ac9fbcfe1feca7637a8425257e1f5159ee3f71ac55e3",
+      "sudo_required": false
+    },
+    {
+      "argv": [
+        "/usr/bin/ansible-playbook",
+        "--syntax-check",
+        "-i",
+        "/home/userone/ragnarsec-optionc-pilot/manual-20261224T001322Z-pr400/capture-workdir/inputs/sandbox-inventory.template.ini",
+        "/home/userone/ragnarsec-optionc-pilot/manual-20261224T001322Z-pr400/capture-workdir/inputs/batch-all-services.yml",
+        "-e",
+        "@/home/userone/ragnarsec-optionc-pilot/manual-20261224T001322Z-pr400/capture-workdir/inputs/batch-services-41.yml",
+        "-e",
+        "batch_publish=false"
+      ],
+      "cwd": "/home/userone/ragnarsec-optionc-pilot/manual-20261224T001322Z-pr400/capture-workdir",
+      "finished_at": "2026-12-24T00:13:26Z",
+      "id": "C2",
+      "owner_gate": false,
+      "rc": 0,
+      "started_at": "2026-12-24T00:13:25Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c733dd95f71794dba81b7facd0cea1637f9656eb425a388603148bc2555e61a5",
+      "sudo_required": false
+    }
+  ],
+  "completed_at": "2026-12-24T00:13:26Z",
+  "evidence_refs": [
+    "40-Evidence/Audits/change-validation/heimdall/20261224T001322Z-pr400/SHA256SUMS.captures"
+  ],
+  "host_id": "heimdall",
+  "inventory_sha": "20b4cdd906076247179a6b32fdd3e6dc71258272671af1e5719056d6f20700dd",
+  "observed_at": "2026-12-24T00:13:26Z",
+  "outputs_sha256": "f09202e8821415795755e4059b6511acc3a763c6b6090ead493bc61ba6acc4c9",
+  "owner_gates": [],
+  "playbook_sha": "c3a2f81f39eb75f4ad29e43b13cb97b4be27db5f1ab8107634df0459236069c4",
+  "result": "pass",
+  "run_id": "20261224T001322Z-pr400",
+  "schema": "ragnarsec.validation-receipt/1.1",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg2K/+w+q4kPec+J9htKwq/MG9PR\n+IfRJ0K0nRCbRLefoAAAAUcmFnbmFyc2VjLXJlY2VpcHQtdjEAAAAAAAAABnNoYTUxMgAA\nAFMAAAALc3NoLWVkMjU1MTkAAABApwvXmgTa/Tr1lhflD6sUDLD8FQhRC1Hn0+Wi5qaThg\nQBxhmCMzt1LdYGeLouNeOrgJRuUbZYZcbapqDQJG3vDA==\n-----END SSH SIGNATURE-----\n",
+  "signer": {
+    "identity": "heimdall:userone",
+    "key_id": "heimdall-userone-pilot-ed25519",
+    "mechanism": "ed25519-durable",
+    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINiv/sPquJD3nPifYbSsKvzBvT0fiH0SdCtJ0Qm0S3n6 ragnarsec-receipt-signer@heimdall\n"
+  },
+  "sudo_required": false,
+  "target_commit_sha": "e91776f2784a8c926de2d534d8ed0e79324c6741",
+  "target_tree_sha": "c8f16751ee576832db06801ff006e8d716b01536",
+  "tree_assertion": {
+    "expected": "c8f16751ee576832db06801ff006e8d716b01536",
+    "match": true,
+    "method": "supervisor-captures-and-git-parent",
+    "observed": "c8f16751ee576832db06801ff006e8d716b01536"
+  },
+  "validation_profile": "syntax-v1"
+}
