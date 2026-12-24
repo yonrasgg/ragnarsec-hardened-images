@@ -414,9 +414,54 @@ GITLEAKS_CONFIG
             test -n "$CI_VALIDATION_IMAGE" || { echo "STOP: release must select one image." >&2; exit 2; }
             python3 tools/release_signing_guard.py
             export PUBLICATION_ENABLED=true
+            test "$(git rev-parse --verify HEAD)" = "$CI_SOURCE_REVISION" || {
+              echo 'STOP: publication checkout changed after native validation.' >&2
+              exit 2
+            }
             printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
             python3 tools/image_ci.py publish --image "$CI_VALIDATION_IMAGE" \
               --tag "$CI_IMAGE_TAG" --output "$VALIDATION_OUTPUT"
+          '''
+        }
+        sh '''
+          set -euo pipefail
+          : "${BUILD_NUMBER:?}"
+          release_dir="$WORKSPACE/.ci/release-$BUILD_NUMBER"
+          test -f "$VALIDATION_OUTPUT/release.json" && test ! -L "$VALIDATION_OUTPUT/release.json"
+          test ! -e "$release_dir" && test ! -L "$release_dir"
+          test ! -L "$WORKSPACE/.ci"
+          install -d -m 700 "$WORKSPACE/.ci" "$release_dir"
+          printf '%s:%s\n' "$BUILD_NUMBER" "$CI_SOURCE_REVISION" > "$release_dir/.created-by-pipeline"
+          python3 tools/release_artifacts.py "$VALIDATION_OUTPUT" "$release_dir"
+        '''
+        archiveArtifacts artifacts: ".ci/release-${env.BUILD_NUMBER}/release.json, .ci/release-${env.BUILD_NUMBER}/*.cdx.json, .ci/release-${env.BUILD_NUMBER}/*.index.json", fingerprint: true
+      }
+      post {
+        cleanup {
+          sh '''
+            if [ -n "${BUILD_NUMBER:-}" ]; then
+              release_dir="$WORKSPACE/.ci/release-$BUILD_NUMBER"
+              if [ -d "$release_dir" ] && [ ! -L "$release_dir" ] && \
+                 [ -f "$release_dir/.created-by-pipeline" ] && \
+                 [ ! -L "$release_dir/.created-by-pipeline" ] && \
+                 [ "$(cat "$release_dir/.created-by-pipeline")" = "$BUILD_NUMBER:$CI_SOURCE_REVISION" ]; then
+                for sbom in "$release_dir/"*.cdx.json; do
+                  if [ -f "$sbom" ] && [ ! -L "$sbom" ]; then
+                    rm -f -- "$sbom"
+                  fi
+                done
+                for index_manifest in "$release_dir/"*.index.json; do
+                  if [ -f "$index_manifest" ] && [ ! -L "$index_manifest" ]; then
+                    rm -f -- "$index_manifest"
+                  fi
+                done
+                if [ -f "$release_dir/release.json" ] && [ ! -L "$release_dir/release.json" ]; then
+                  rm -f -- "$release_dir/release.json"
+                fi
+                rm -f -- "$release_dir/.created-by-pipeline"
+                rmdir -- "$release_dir"
+              fi
+            fi
           '''
         }
       }
