@@ -19,9 +19,11 @@ support status of upstream versions must be checked before building.
 - Last `USER` instruction: `ragnarsec`; verify the effective image user after building.
 - The Dockerfile installs the reviewed upstream Grafana OSS tarball and verifies it
   against a pinned SHA-256 for AMD64 and ARM64.
-- The bundled backend binaries of eight datasource plugins (postgresql, pyroscope,
-  jaeger, loki, mssql, mysql, opentsdb, tempo) are removed because they ship stale
-  Go dependencies. Bake a reviewed plugin if one of those datasources is required.
+- The bundled backend binaries of thirteen datasource plugins (postgresql, pyroscope,
+  jaeger, loki, mssql, mysql, opentsdb, tempo, cloudwatch, azure monitor, influxdb,
+  stackdriver, zipkin) are removed because they ship stale Go dependencies. Bake a
+  reviewed plugin if one of those datasources is required. The used Prometheus
+  backend stays under a scoped waiver until upstream rebuilds its signed plugin.
 - Permission or ownership adjustments are present; review their exact paths and effect in the Dockerfile.
 
 These are static observations, not proof of runtime isolation or vulnerability remediation.

@@ -45,6 +45,21 @@ fileExistenceTests:
   - name: 'No bundled backend tempo'
     path: '/usr/share/grafana/data/plugins-bundled/tempo'
     shouldExist: false
+  - name: 'No bundled backend cloudwatch'
+    path: '/usr/share/grafana/data/plugins-bundled/cloudwatch'
+    shouldExist: false
+  - name: 'No bundled backend grafana-azure-monitor-datasource'
+    path: '/usr/share/grafana/data/plugins-bundled/grafana-azure-monitor-datasource'
+    shouldExist: false
+  - name: 'No bundled backend influxdb'
+    path: '/usr/share/grafana/data/plugins-bundled/influxdb'
+    shouldExist: false
+  - name: 'No bundled backend stackdriver'
+    path: '/usr/share/grafana/data/plugins-bundled/stackdriver'
+    shouldExist: false
+  - name: 'No bundled backend zipkin'
+    path: '/usr/share/grafana/data/plugins-bundled/zipkin'
+    shouldExist: false
 
 commandTests:
   - name: 'Grafana Version'

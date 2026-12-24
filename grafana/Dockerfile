@@ -5,8 +5,10 @@ ARG GRAFANA_IMAGE=grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aa
 # runtime image layer.
 FROM ${GRAFANA_IMAGE} AS grafana-src
 USER root
-RUN for d in grafana-postgresql-datasource grafana-pyroscope-datasource jaeger \
-             loki mssql mysql opentsdb tempo; do \
+RUN for d in cloudwatch grafana-azure-monitor-datasource \
+             grafana-postgresql-datasource grafana-pyroscope-datasource \
+             influxdb jaeger loki mssql mysql opentsdb stackdriver tempo \
+             zipkin; do \
       rm -rf "/usr/share/grafana/data/plugins-bundled/$d"; \
     done
 USER 472:0
@@ -35,10 +37,12 @@ USER root
 COPY --from=grafana-src /usr/share/grafana /usr/share/grafana
 
 # The published tree keeps upstream ownership; force root ownership and drop
-# group/other write. The eight bundled backends with stale Go dependencies were
-# already pruned in the source stage.
-RUN for d in grafana-postgresql-datasource grafana-pyroscope-datasource jaeger \
-             loki mssql mysql opentsdb tempo; do \
+# group/other write. The thirteen bundled backends with stale Go dependencies
+# were already pruned in the source stage.
+RUN for d in cloudwatch grafana-azure-monitor-datasource \
+             grafana-postgresql-datasource grafana-pyroscope-datasource \
+             influxdb jaeger loki mssql mysql opentsdb stackdriver tempo \
+             zipkin; do \
       if [ -e "/usr/share/grafana/data/plugins-bundled/$d" ]; then \
         echo "bundled backend still present: $d" >&2; exit 1; \
       fi; \
