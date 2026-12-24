@@ -26,7 +26,7 @@ RUN --network=none npm run build
 
 # Base digest is pinned and inherited across amd64/arm64. It is the same
 # multi-arch snapshot used by the release-25 lineage (EVD-PRJ-191).
-FROM ghcr.io/wgdashboard/wgdashboard@sha256:8c5b550db4fda04eff06e96af801499be485c73e0912fcf0c1031babca0f7e7b
+FROM ghcr.io/wgdashboard/wgdashboard@sha256:4fc01956ee2cd1e1ceb5d124225dc3f6c02e29167389cc7d72618c2d299cab64
 
 ARG BUILD_DATE=1970-01-01T00:00:00Z
 ARG VCS_REF=local
