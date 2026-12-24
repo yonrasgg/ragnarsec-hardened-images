@@ -8,7 +8,7 @@ describes an image interface, not a deployed system.
 
 ## Build inputs
 
-- `FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a`
+- `FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e`
   (build stage only; the final stage is `scratch`).
 - Pinned packages: `ca-certificates=20261020-r0`, `tini=0.19.0-r3`.
 - No `apk upgrade`: patching means moving to a new Alpine digest and re-pinning.
@@ -35,7 +35,7 @@ no in-place upgrade path by design; `apk upgrade` is forbidden by policy.
 Required before promotion: container-structure test, size budget check, trivy
 scan, SBOM with the five runtime APK packages, and signed digest. Alpine 3.21
 reached its published end of support on 2026-11-01; the build stage is now
-pinned to Alpine 3.24.3. Validation on both architectures remains necessary
+pinned to Alpine 3.25.1. Validation on both architectures remains necessary
 before publication. The Trivy gate also rejects end-of-support OS releases.
 
 No built-image pass is claimed in this document. Definitions are not proof of a
