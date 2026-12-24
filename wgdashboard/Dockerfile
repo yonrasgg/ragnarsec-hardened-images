@@ -41,6 +41,16 @@ LABEL org.opencontainers.image.source="https://github.com/yonrasgg/ragnarsec-har
       org.opencontainers.image.created="${BUILD_DATE}" \
       org.opencontainers.image.vendor="RagnarSec"
 
+# Apply pinned Alpine 3.24 security fixes inherited from the upstream image.
+# These versions come from the reviewed 3.24 repositories; no apk upgrade is used.
+RUN apk add --no-cache \
+      busybox=1.37.0-r35 \
+      busybox-binsh=1.37.0-r35 \
+      ssl_client=1.37.0-r35 \
+      libcrypto3=3.5.10-r0 \
+      libssl3=3.5.10-r0 \
+      sqlite-libs=3.54.1-r1
+
 # Remediation of Python dependencies with corrected versions already available
 # offline. Use the ABSOLUTE interpreter of the inherited venv; Trivy reads two
 # static pip/_vendor/vendor.txt files and two setuptools vendored dist-info
